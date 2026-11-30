@@ -94,7 +94,6 @@
     </div>
     <div class="p-4 space-y-2 border-t border-white/10">
       <a href="checkin.html" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold"><i data-lucide="tablet-smartphone" class="w-4 h-4"></i>입실 체크 태블릿 열기</a>
-      <div class="rounded-xl bg-white/5 p-3 text-[11px] leading-relaxed text-blue-100/80">회원·결제는 아직 <b class="text-white">브로제이</b>에서 받아요. 여기는 보기·할 일·설정용이에요.</div>
       <div class="grid grid-cols-2 gap-2"><button data-tab="settings" class="py-2 rounded-xl text-xs font-bold text-blue-100 hover:bg-white/10 flex items-center justify-center gap-1"><i data-lucide="settings-2" class="w-3.5 h-3.5"></i>설정</button><button id="logout" class="py-2 rounded-xl text-xs font-bold text-blue-100 hover:bg-white/10">로그아웃</button></div>
     </div>
   </aside>
@@ -3172,11 +3171,37 @@ function renderLockers() {
       ${l.auto ? `<div class="mt-0.5 flex items-center gap-0.5 text-[10px] font-extrabold text-indigo-600 whitespace-nowrap"><i data-lucide="repeat" class="w-2.5 h-2.5"></i>월구독</div>
       <div class="text-[10px] font-semibold text-slate-400 tabular-nums whitespace-nowrap">${l.next_billing ? `다음 결제 ${md(l.next_billing)}` : '자동결제'}</div>`
       : `<div class="text-[11px] font-semibold text-slate-500 tabular-nums whitespace-nowrap">${l.sub ? '<span class="text-[10px] font-extrabold text-indigo-600">월구독</span> ' : ''}~${l.ends_on ? l.ends_on.slice(2).replace(/-/g, '.') : ''}</div>
-      <div class="text-[11px] font-bold tabular-nums whitespace-nowrap ${l.state === '임박' || l.state === '만료' ? 'text-rose-600' : 'text-slate-500'}">${left}</div>`}
+      <div class="flex items-center justify-between gap-1 text-[11px] font-bold tabular-nums whitespace-nowrap ${l.state === '임박' || l.state === '만료' ? 'text-rose-600' : 'text-slate-500'}"><span class="truncate">${l.state === '만료' && l.days_left < 0 ? `+${-l.days_left}일` : left}</span>${l.state === '만료' ? `<span role="button" data-no="${l.number}" data-nm="${esc(l.name || '')}" class="lk-rc shrink-0 px-1.5 rounded bg-slate-900 text-white text-[10px] font-extrabold leading-[18px]">회수</span>` : ''}</div>`}
     </button>`;
   }).join('');
   document.querySelectorAll('.lk[data-id]').forEach((b) => b.addEventListener('click', () => openMember(b.dataset.id)));
+  document.querySelectorAll('.lk-rc').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); reclaimSheet(+b.dataset.no, b.dataset.nm); }));
   icons();
+}
+// 락커 회수: 짐 비우고 비밀번호 바꾼 뒤 누르면 빈 칸이 된다
+function reclaimSheet(no, name) {
+  const staffs = ((D && D.staff) || (TD && TD.staff) || []).map((x) => x.name || x);
+  const st = { who: lastStaff.get() || '' };
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[60] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  const chip = (act) => `px-3.5 py-2 rounded-xl text-sm font-bold border ${act ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}`;
+  const draw = () => {
+    w.innerHTML = `<div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+      <div class="text-lg font-extrabold">${no}번 락커 회수</div>
+      <p class="mt-1 text-sm text-slate-600">${name ? `<b>${esc(name)}</b>님이 쓰던 락커예요. ` : ''}짐을 비우고 비밀번호를 바꿨으면 눌러 주세요. 누르면 빈 락커가 돼요.</p>
+      ${staffs.length ? `<div class="mt-4 text-[11px] font-bold text-slate-500">누가 했나요</div><div class="mt-1.5 flex flex-wrap gap-1.5">${staffs.map((x) => `<button data-v="${esc(x)}" class="rc-s ${chip(st.who === x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      <p class="rc-err hidden mt-2 text-sm font-bold text-rose-600"></p>
+      <button class="rc-go mt-4 w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold disabled:opacity-40">회수 완료</button>
+      <button class="rc-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+    w.querySelectorAll('.rc-s').forEach((b) => b.onclick = () => { st.who = b.dataset.v; draw(); });
+    w.querySelector('.rc-x').onclick = () => w.remove();
+    w.querySelector('.rc-go').onclick = async () => {
+      const go = w.querySelector('.rc-go'), er = w.querySelector('.rc-err'); er.classList.add('hidden'); go.disabled = true;
+      try { await crm('lockerReclaim', { locker_no: no, staff: st.who || null }); if (st.who) lastStaff.set(st.who); w.remove(); toast(`${no}번 락커를 회수했어요`); lockerData = await crm('lockerBoard'); renderLockers(); TD = null; }
+      catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; }
+    };
+  };
+  draw(); document.body.appendChild(w);
 }
 
 // 이 폰 주인 고르기 (알림 받는 범위가 직책으로 정해진다)
