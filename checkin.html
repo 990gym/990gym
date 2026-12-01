@@ -127,6 +127,7 @@
       <p class="mt-1 text-slate-500">다음부터는 번호만 누르면 얼굴로 바로 확인돼요</p>
       <div class="camwrap mt-5 relative mx-auto w-64 h-64 rounded-full overflow-hidden bg-slate-200">
         <video id="cam" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <input id="cam-file" type="file" accept="image/*" capture="user" class="hidden">
         <img id="shot" class="hidden absolute inset-0 w-full h-full object-cover" alt="">
         <div id="cam-msg" class="hidden absolute inset-0 flex items-center justify-center p-6 text-sm font-bold text-slate-600"></div>
       </div>
@@ -334,29 +335,72 @@ function done(r, justSaved) {
 }
 
 // ── 사진 ──
-let stream = null, shotData = null;
+// 태블릿 브라우저마다 카메라가 늦게 켜지거나(영상이 안 흐름) 권한이 막혀 있을 수 있다.
+// '찍기'를 눌렀는데 아무 반응이 없는 일이 없게: 켜지는 중이면 기다렸다 찍고, 끝내 안 켜지면 태블릿 카메라 앱으로 찍는다.
+let stream = null, shotData = null, camReady = false, camTry = 0;
+const CAM_ERR = { NotAllowedError: '카메라 권한이 꺼져 있어요', SecurityError: '카메라 권한이 꺼져 있어요', NotFoundError: '카메라를 찾지 못했어요', NotReadableError: '다른 앱이 카메라를 쓰고 있어요', AbortError: '카메라를 켜지 못했어요' };
+function camMsg(t) { const m = $('cam-msg'); if (t) { m.textContent = t; m.classList.remove('hidden'); } else m.classList.add('hidden'); }
+function snapLabel() { $('btn-snap').textContent = camReady ? '찍기' : '카메라로 찍기'; }
+async function startCam() {
+  camReady = false; snapLabel(); const my = ++camTry;
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camMsg('이 화면에서는 카메라를 바로 못 켜요. 찍기를 누르면 카메라가 열려요.'); return; }
+  camMsg('카메라 켜는 중…');
+  try {
+    let s;
+    try { s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false }); }
+    catch (e) { if (e && (e.name === 'OverconstrainedError' || e.name === 'ConstraintNotSatisfiedError')) s = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); else throw e; }
+    if (my !== camTry || $('s-photo').classList.contains('hidden')) { s.getTracks().forEach((t) => t.stop()); return; }
+    stream = s; const v = $('cam'); v.srcObject = s;
+    try { await v.play(); } catch (_) {}
+    for (let i = 0; i < 40 && !v.videoWidth; i++) await new Promise((r) => setTimeout(r, 100));
+    if (my !== camTry) return;
+    if (v.videoWidth) { camReady = true; camMsg(''); } else camMsg('카메라 화면이 안 나와요. 찍기를 누르면 카메라가 열려요.');
+  } catch (e) {
+    if (my !== camTry) return;
+    camMsg(`${CAM_ERR[e && e.name] || '카메라를 켜지 못했어요'}. 찍기를 누르면 카메라가 열려요.`);
+  }
+  snapLabel();
+}
 async function startPhoto() {
   show('photo'); shotData = null;
-  $('shot').classList.add('hidden'); $('after-snap').classList.add('hidden'); $('btn-snap').parentElement.classList.remove('hidden'); $('cam-msg').classList.add('hidden');
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
-    $('cam').srcObject = stream;
-  } catch (e) {
-    $('cam-msg').textContent = '카메라를 쓸 수 없어요. 인포에 말씀해 주세요.'; $('cam-msg').classList.remove('hidden');
-  }
+  $('shot').classList.add('hidden'); $('after-snap').classList.add('hidden'); $('btn-snap').parentElement.classList.remove('hidden');
   idle = setTimeout(() => done(current), 45000);
+  await startCam();
 }
-function stopCam() { if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; } }
+function stopCam() { camTry++; camReady = false; if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; } }
+function showShot(src, mirror) {
+  const img = new Image();
+  img.onload = () => {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, size = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 480;
+    const ctx = c.getContext('2d'); if (mirror) { ctx.translate(480, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(img, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 480, 480);
+    shotData = c.toDataURL('image/jpeg', 0.82);
+    $('shot').src = shotData; $('shot').classList.remove('hidden'); camMsg('');
+    $('btn-snap').parentElement.classList.add('hidden'); $('after-snap').classList.remove('hidden');
+  };
+  img.onerror = () => camMsg('사진을 읽지 못했어요. 다시 찍어 주세요.');
+  img.src = src;
+}
 $('btn-snap').onclick = () => {
-  const v = $('cam'); if (!v.videoWidth) return;
-  const size = Math.min(v.videoWidth, v.videoHeight), c = document.createElement('canvas'); c.width = c.height = 480;
-  const ctx = c.getContext('2d'); ctx.translate(480, 0); ctx.scale(-1, 1);
-  ctx.drawImage(v, (v.videoWidth - size) / 2, (v.videoHeight - size) / 2, size, size, 0, 0, 480, 480);
-  shotData = c.toDataURL('image/jpeg', 0.82);
-  $('shot').src = shotData; $('shot').classList.remove('hidden');
-  $('btn-snap').parentElement.classList.add('hidden'); $('after-snap').classList.remove('hidden');
+  clearTimeout(idle); idle = setTimeout(() => done(current), 45000);
+  const v = $('cam');
+  if (camReady && v.videoWidth) {
+    const size = Math.min(v.videoWidth, v.videoHeight), c = document.createElement('canvas'); c.width = c.height = 480;
+    const ctx = c.getContext('2d'); ctx.translate(480, 0); ctx.scale(-1, 1);
+    ctx.drawImage(v, (v.videoWidth - size) / 2, (v.videoHeight - size) / 2, size, size, 0, 0, 480, 480);
+    shotData = c.toDataURL('image/jpeg', 0.82);
+    $('shot').src = shotData; $('shot').classList.remove('hidden');
+    $('btn-snap').parentElement.classList.add('hidden'); $('after-snap').classList.remove('hidden');
+    return;
+  }
+  // 화면 카메라가 안 켜졌으면 태블릿 카메라 앱으로 (화면 카메라는 끄고 넘겨야 카메라 앱이 열린다)
+  stopCam(); $('cam-file').value = ''; $('cam-file').click();
 };
-$('btn-retake').onclick = () => { shotData = null; $('shot').classList.add('hidden'); $('after-snap').classList.add('hidden'); $('btn-snap').parentElement.classList.remove('hidden'); };
+$('cam-file').onchange = () => {
+  const f = $('cam-file').files && $('cam-file').files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => showShot(rd.result, false); rd.onerror = () => camMsg('사진을 읽지 못했어요. 다시 찍어 주세요.'); rd.readAsDataURL(f);
+};
+$('btn-retake').onclick = () => { shotData = null; $('shot').classList.add('hidden'); $('after-snap').classList.add('hidden'); $('btn-snap').parentElement.classList.remove('hidden'); if (!camReady) startCam(); };
 $('btn-skip').onclick = () => { clearTimeout(idle); done(current); };
 $('btn-save').onclick = async () => {
   if (!shotData) return;
