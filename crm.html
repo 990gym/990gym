@@ -744,7 +744,7 @@
     <div class="flex-1 overflow-y-auto px-5 py-4">
       <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 mb-1"><span class="text-rose-400">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-blue-400">토</span></div>
       <div id="ma-cal" class="grid grid-cols-7 gap-1 tabular-nums"></div>
-      <div class="mt-4 text-xs font-extrabold text-slate-500">입실 시간</div>
+      <div class="mt-4 flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-500">입실 시간 <span class="font-semibold text-slate-400">· 눌러서 취소</span></span><button id="ma-add" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[12px] font-extrabold">＋ 입실 넣기</button></div>
       <div id="ma-list" class="mt-1.5 rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
     </div>
   </div>
@@ -2582,7 +2582,7 @@ function renderDetail(r) {
     </div>
 
     ${r.attTotal ? `<div class="mt-4"><div class="flex justify-between items-baseline text-xs mb-2"><span class="text-sm font-extrabold">최근 8주 출석 <span class="font-semibold text-slate-400 text-xs">빨간 막대 = 안 온 주</span></span><button id="d-att" class="shrink-0 flex items-center gap-1 text-[13px] font-bold text-blue-600 hover:underline"><i data-lucide="calendar-days" class="w-4 h-4"></i>출석 달력 보기</button></div><div id="d-att-chart" class="relative h-28 cursor-pointer" title="눌러서 출석 달력 보기"><canvas id="member-att"></canvas></div></div>`
-      : `<div class="mt-4 p-3.5 rounded-xl border border-dashed border-slate-300 text-[13px] font-semibold text-slate-500 flex items-center justify-between gap-2"><span>${m.last_attended_on ? `최근 8주는 출석이 없어요 · 마지막 ${ymd(m.last_attended_on)}` : '아직 출석 기록이 없어요'}</span>${m.last_attended_on ? '<button id="d-att" class="shrink-0 flex items-center gap-1 font-bold text-blue-600 hover:underline"><i data-lucide="calendar-days" class="w-4 h-4"></i>출석 달력 보기</button>' : ''}</div>`}
+      : `<div class="mt-4 p-3.5 rounded-xl border border-dashed border-slate-300 text-[13px] font-semibold text-slate-500 flex items-center justify-between gap-2"><span>${m.last_attended_on ? `최근 8주는 출석이 없어요 · 마지막 ${ymd(m.last_attended_on)}` : '아직 출석 기록이 없어요'}</span><button id="d-att" class="shrink-0 flex items-center gap-1 font-bold text-blue-600 hover:underline"><i data-lucide="calendar-days" class="w-4 h-4"></i>${m.last_attended_on ? '출석 달력 보기' : '입실 기록 넣기'}</button></div>`}
 
 
     <div class="mt-4">
@@ -2594,9 +2594,9 @@ function renderDetail(r) {
     </div>
 
     ${m.memo ? `<div class="mt-4 p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
-      <span class="text-[11px] font-extrabold text-blue-700 block mb-1">메모 (브로제이 특이사항)</span>
+      <div class="flex items-center justify-between gap-2 mb-1"><span class="text-[11px] font-extrabold text-blue-700">메모 · 특이사항</span><button id="d-memo-edit" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-[12px] font-bold text-blue-700 hover:bg-blue-50">수정</button></div>
       <p class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line">${esc(m.memo || '')}</p>
-    </div>` : ''}
+    </div>` : `<div class="mt-4 flex justify-end"><button id="d-memo-edit" class="text-xs font-bold text-blue-600 hover:underline">＋ 특이사항 메모 적기</button></div>`}
 
     ${subBox(m)}${subLockBox(r)}
 
@@ -2619,6 +2619,7 @@ function renderDetail(r) {
   document.querySelectorAll('.tl-f').forEach((b) => b.onclick = () => { tlFilter = b.dataset.k; tlMore = false; renderDetail(r); });
   const tm = $('tl-more'); if (tm) tm.onclick = () => { tlMore = !tlMore; renderDetail(r); };
   const da = $('d-att'); if (da) da.onclick = () => openMemberAtt(m);
+  const dme = $('d-memo-edit'); if (dme) dme.onclick = () => memoEditSheet(m);
   const dc = $('d-att-chart'); if (dc) dc.onclick = () => openMemberAtt(m);
   document.querySelectorAll('.pedit').forEach((b) => b.onclick = () => openPassEdit(r, b.dataset.pid));
   document.querySelectorAll('.pundo').forEach((b) => b.onclick = () => undoRegister(r, b.dataset.pid));
@@ -2759,7 +2760,7 @@ function renderMemberAtt() {
   const R = MA.data, [y, mo] = R.month.split('-').map(Number);
   $('ma-month').textContent = `${y}년 ${mo}월`;
   $('ma-sub').textContent = `전체 ${fmt(R.total)}번 입실${R.first ? ` · 첫 기록 ${ymd(R.first)}` : ''}`;
-  const days = {}; R.rows.forEach((x) => { const k = new Date(Date.parse(x.at) + 9 * 3600e3), d = k.toISOString().slice(0, 10); (days[d] = days[d] || []).push({ t: k.toISOString().slice(11, 16), via: x.via }); });
+  const days = {}; R.rows.forEach((x) => { const k = new Date(Date.parse(x.at) + 9 * 3600e3), d = k.toISOString().slice(0, 10); (days[d] = days[d] || []).push({ id: x.id, t: k.toISOString().slice(11, 16), via: x.via }); });
   Object.values(days).forEach((v) => v.sort((a, b) => a.t.localeCompare(b.t)));
   $('ma-count').textContent = `${Object.keys(days).length}일 출석`;
   const first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -2770,8 +2771,9 @@ function renderMemberAtt() {
   }
   $('ma-cal').innerHTML = cells;
   const keys = Object.keys(days).sort().reverse();
-  $('ma-list').innerHTML = keys.length ? keys.map((d) => `<div class="flex items-center gap-3 px-3 py-2 text-[13px] tabular-nums"><span class="w-20 shrink-0 font-bold text-slate-700">${+d.slice(5, 7)}.${+d.slice(8)} (${WEEK[new Date(d + 'T00:00:00').getDay()]})</span><span class="font-extrabold">${days[d].map((x) => x.t).join(' · ')}</span>${days[d].length > 1 ? `<span class="text-[11px] font-bold text-slate-400">${days[d].length}번</span>` : ''}<span class="ml-auto text-[11px] font-semibold text-slate-400">${esc(days[d][0].via || '')}</span></div>`).join('')
+  $('ma-list').innerHTML = keys.length ? keys.map((d) => `<div class="flex items-center gap-3 px-3 py-2 text-[13px] tabular-nums"><span class="w-20 shrink-0 font-bold text-slate-700">${+d.slice(5, 7)}.${+d.slice(8)} (${WEEK[new Date(d + 'T00:00:00').getDay()]})</span><span class="flex flex-wrap gap-1">${days[d].map((x) => `<button data-aid="${x.id}" data-d="${d}" data-t="${x.t}" class="ma-t px-2 py-0.5 rounded-md border border-slate-200 font-extrabold hover:border-rose-300 hover:bg-rose-50" title="눌러서 취소">${x.t}${x.via && x.via !== '태블릿' ? `<span class="ml-1 text-[10px] font-bold text-slate-400">${esc(x.via)}</span>` : ''}</button>`).join('')}</span>${days[d].length > 1 ? `<span class="text-[11px] font-bold text-slate-400">${days[d].length}번</span>` : ''}</div>`).join('')
     : '<p class="px-3 py-6 text-center text-sm text-slate-400">이 달에는 출석 기록이 없어요</p>';
+  document.querySelectorAll('.ma-t').forEach((b) => b.onclick = () => attCancelSheet(+b.dataset.aid, b.dataset.d, b.dataset.t));
   $('ma-next').disabled = R.month >= today.slice(0, 7); $('ma-next').classList.toggle('opacity-30', $('ma-next').disabled);
   $('ma-prev').disabled = !!(R.first && R.month <= R.first.slice(0, 7)); $('ma-prev').classList.toggle('opacity-30', $('ma-prev').disabled);
 }
@@ -2779,6 +2781,91 @@ function maShift(n) { const [y, mo] = MA.month.split('-').map(Number); const d =
 $('ma-prev').addEventListener('click', () => maShift(-1));
 $('ma-next').addEventListener('click', () => maShift(1));
 $('ma-close').addEventListener('click', () => $('ma-modal').classList.add('hidden'));
+$('ma-add').addEventListener('click', () => attAddSheet());
+// 입실 기록 고치기 후: 출석부와 열려 있는 회원 상세를 다시 불러온다
+async function maAfter(msg) {
+  toast(msg); D = null; TD = null;
+  try { const r = await crm('member', { id: MA.m.id }); renderDetail(r); } catch (e) {}
+  openMemberAtt(MA.m, MA.month);
+}
+function staffChips(st, cls) {
+  const staffs = ((D && D.staff) || (TD && TD.staff) || []).map((x) => x.name || x);
+  if (!staffs.length) return '';
+  const chip = (act) => `px-3 py-1.5 rounded-xl text-[13px] font-bold border ${act ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700'}`;
+  return `<div class="mt-4 text-[11px] font-bold text-slate-500">누가 했나요</div><div class="mt-1.5 flex flex-wrap gap-1.5">${staffs.map((x) => `<button data-v="${esc(x)}" class="${cls} ${chip(st.who === x)}">${esc(x)}</button>`).join('')}</div>`;
+}
+function attAddSheet() {
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString(), today = now.slice(0, 10);
+  const st = { who: lastStaff.get() || '', date: MA.month && MA.month !== today.slice(0, 7) ? `${MA.month}-01` : today, time: now.slice(11, 16) };
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  const draw = () => {
+    w.innerHTML = `<div class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+      <div class="text-lg font-extrabold">${esc(MA.m.name)}님 입실 넣기</div>
+      <p class="mt-1 text-[13px] text-slate-500">태블릿에서 못 찍고 들어오신 날을 넣어요</p>
+      <div class="mt-4 grid grid-cols-2 gap-2"><label class="block"><span class="text-[11px] font-bold text-slate-500">날짜</span><input type="date" class="aa-d mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold tabular-nums" max="${today}" value="${st.date}"></label>
+      <label class="block"><span class="text-[11px] font-bold text-slate-500">시간</span><input type="time" class="aa-t mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold tabular-nums" value="${st.time}"></label></div>
+      ${staffChips(st, 'aa-s')}
+      <p class="aa-err hidden mt-2 text-sm font-bold text-rose-600"></p>
+      <button class="aa-go mt-4 w-full py-3.5 rounded-xl bg-slate-900 text-white font-extrabold disabled:opacity-40">입실 넣기</button>
+      <button class="aa-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+    w.querySelector('.aa-d').onchange = (e) => { st.date = e.target.value; };
+    w.querySelector('.aa-t').onchange = (e) => { st.time = e.target.value; };
+    w.querySelectorAll('.aa-s').forEach((b) => b.onclick = () => { st.who = b.dataset.v; draw(); });
+    w.querySelector('.aa-x').onclick = () => w.remove();
+    w.querySelector('.aa-go').onclick = async () => {
+      const go = w.querySelector('.aa-go'), er = w.querySelector('.aa-err'); er.classList.add('hidden');
+      st.date = w.querySelector('.aa-d').value; st.time = w.querySelector('.aa-t').value;
+      if (!st.date || !st.time) { er.textContent = '날짜와 시간을 골라 주세요'; er.classList.remove('hidden'); return; }
+      go.disabled = true;
+      try { await crm('attendAdd', { member_id: MA.m.id, date: st.date, time: st.time.slice(0, 5), staff: st.who || null }); if (st.who) lastStaff.set(st.who); w.remove(); MA.month = st.date.slice(0, 7); maAfter(`${+st.date.slice(5, 7)}.${+st.date.slice(8)} ${st.time.slice(0, 5)} 입실을 넣었어요`); }
+      catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; }
+    };
+  };
+  draw(); document.body.appendChild(w);
+}
+function attCancelSheet(aid, d, t) {
+  if (!aid) return;
+  const st = { who: lastStaff.get() || '' };
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  const draw = () => {
+    w.innerHTML = `<div class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+      <div class="text-lg font-extrabold">입실 취소</div>
+      <p class="mt-1 text-sm text-slate-600"><b>${esc(MA.m.name)}</b>님 <b class="tabular-nums">${+d.slice(5, 7)}.${+d.slice(8)} ${esc(t)}</b> 입실 기록을 지울까요? 잘못 찍은 경우에만 지워 주세요.</p>
+      ${staffChips(st, 'ac-s')}
+      <p class="ac-err hidden mt-2 text-sm font-bold text-rose-600"></p>
+      <button class="ac-go mt-4 w-full py-3.5 rounded-xl bg-rose-600 text-white font-extrabold disabled:opacity-40">입실 취소하기</button>
+      <button class="ac-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+    w.querySelectorAll('.ac-s').forEach((b) => b.onclick = () => { st.who = b.dataset.v; draw(); });
+    w.querySelector('.ac-x').onclick = () => w.remove();
+    w.querySelector('.ac-go').onclick = async () => {
+      const go = w.querySelector('.ac-go'), er = w.querySelector('.ac-err'); er.classList.add('hidden'); go.disabled = true;
+      try { await crm('attendRemove', { member_id: MA.m.id, att_id: aid, staff: st.who || null }); if (st.who) lastStaff.set(st.who); w.remove(); maAfter(`${+d.slice(5, 7)}.${+d.slice(8)} ${t} 입실을 취소했어요`); }
+      catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; }
+    };
+  };
+  draw(); document.body.appendChild(w);
+}
+// 회원 메모(특이사항) 고치기
+function memoEditSheet(m) {
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  w.innerHTML = `<div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+    <div class="text-lg font-extrabold">${esc(m.name)}님 메모 · 특이사항</div>
+    <textarea class="me-t mt-3 w-full px-3.5 py-3 rounded-xl border border-slate-300 text-[14px] leading-relaxed outline-none focus:border-blue-500" rows="7" maxlength="2000" placeholder="예: 허리 디스크 주의, 저녁 7시 이후 운동">${esc(m.memo || '')}</textarea>
+    <p class="text-[11px] text-slate-400">비우고 저장하면 메모가 지워져요</p>
+    <p class="me-err hidden mt-2 text-sm font-bold text-rose-600"></p>
+    <button class="me-go mt-3 w-full py-3.5 rounded-xl bg-slate-900 text-white font-extrabold disabled:opacity-40">저장</button>
+    <button class="me-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+  document.body.appendChild(w);
+  w.querySelector('.me-x').onclick = () => w.remove();
+  w.querySelector('.me-go').onclick = async () => {
+    const go = w.querySelector('.me-go'), er = w.querySelector('.me-err'); er.classList.add('hidden'); go.disabled = true;
+    try { const r = await crm('memberMemo', { id: m.id, memo: w.querySelector('.me-t').value, staff: lastStaff.get() || null }); w.remove(); renderDetail(r); toast('메모를 저장했어요'); }
+    catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; }
+  };
+}
 $('ma-modal').addEventListener('click', (e) => { if (e.target.id === 'ma-modal') $('ma-modal').classList.add('hidden'); });
 
 // ── 출석부 ──
@@ -3249,17 +3336,29 @@ function lockerSheet(no) {
     <p class="ls-err hidden mt-2 text-sm font-bold text-rose-600"></p>
     ${l.state === '만료' ? '<button class="ls-rc mt-4 w-full py-3 rounded-xl border border-slate-300 font-extrabold">회수하기</button>' : ''}
     ${l.state === '미배정' ? '<button class="ls-as mt-4 w-full py-3.5 rounded-xl text-white font-extrabold" style="background:#2B5FC7">이 락커 배정하기</button>' : ''}
+    ${l.member_id && ['활성', '임박', '예정', '홀딩'].includes(l.state) ? '<button class="ls-mv mt-4 w-full py-3 rounded-xl border border-slate-300 font-extrabold">다른 락커로 이동</button>' : ''}
     <button class="ls-x mt-2 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
   document.body.appendChild(w);
   w.querySelector('.ls-x').onclick = () => w.remove();
   const mb = w.querySelector('.ls-mem'); if (mb) mb.onclick = () => { w.remove(); openMember(l.member_id); };
   const rc = w.querySelector('.ls-rc'); if (rc) rc.onclick = () => { w.remove(); reclaimSheet(no, l.name || ''); };
   const as = w.querySelector('.ls-as'); if (as) as.onclick = () => { w.remove(); openLockerRegister(no); };
+  const mv = w.querySelector('.ls-mv'); if (mv) mv.onclick = () => { w.remove(); lockerMoveSheet(l); };
   w.querySelector('.ls-save').onclick = async () => {
     const b = w.querySelector('.ls-save'), er = w.querySelector('.ls-err'); er.classList.add('hidden'); b.disabled = true;
     try { await crm('lockerCode', { locker_no: no, code: w.querySelector('.ls-code').value, staff: lastStaff.get() || null }); w.remove(); toast(`${no}번 락커 비밀번호를 저장했어요`); lockerData = await crm('lockerBoard'); renderLockers(); }
     catch (e) { er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; }
   };
+}
+// 락커 이동: 판에서 빈 칸을 고르면 기간·결제는 그대로 번호만 옮긴다
+function lockerMoveSheet(l) {
+  lockerPicker({ title: `${l.number}번 락커 이동`, sub: `<b>${esc(l.name || '')}</b>님 · 옮길 빈 락커를 골라 주세요. 기간·결제는 그대로예요`, okLabel: (n) => `${l.number}번 → ${n}번으로 이동`,
+    onOk: async (n) => {
+      const r = await crm('lockerMove', { from: l.number, to: n, staff: lastStaff.get() || null });
+      toast(`${r.name || ''}님 ${r.from}번 → ${r.to}번으로 옮겼어요${r.code ? ` · ${r.to}번 비밀번호 ${r.code}` : ' · 새 락커 비밀번호를 알려 주세요'}`);
+      lockersLoaded = false; TD = null; D = null;
+      try { lockerData = await crm('lockerBoard'); if (!$('tab-lockers') || !$('tab-lockers').classList.contains('hidden')) renderLockers(); } catch (e) {}
+    } });
 }
 // 락커 판의 빈 칸에서 바로 배정: 등록 창을 락커 상품 + 그 번호로 열고, 회원만 고르면 된다
 async function openLockerRegister(no) {
