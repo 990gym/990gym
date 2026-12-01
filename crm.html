@@ -2504,11 +2504,13 @@ function renderDetail(r) {
   const isLive = (p) => ['사용 중', '예정', '홀딩'].includes(p.status) || (kindOf(p) === 'PT' && !['무효', '환불'].includes(p.status) && (p.remaining_count || 0) > 0);
   const liveH = hist.filter(isLive), pastH = hist.filter((p) => !isLive(p));
   const shown = histOpen ? liveH.concat(pastH) : liveH;
+  const pendSet = new Set((r.lockerPending || []).map((x) => x.pass_id));
+  const lockNoOf = (p) => { if (!/락커/.test(p.product_name || '') || pendSet.has(p.id)) return null; const l = (r.lockers || []).find((x) => x.billing !== '구독 애드온' && ['사용 중', '예정', '홀딩'].includes(x.status) && (!x.ends_on || !p.starts_on || x.ends_on >= p.starts_on) && (!p.ends_on || !x.starts_on || x.starts_on <= p.ends_on)); return l ? l.locker_no : null; };
   const passLi = (p, i, n) => { const k = kindOf(p); const days = spanDays(p.starts_on, p.ends_on); return `
           <li class="relative pl-5 pb-3 last:pb-0">
             ${i < n - 1 ? '<span class="absolute left-[5px] top-3 bottom-0 w-px bg-slate-200"></span>' : ''}
             <span class="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full border-2 border-white ring-1 ring-slate-300 ${['사용 중', '예정', '홀딩'].includes(p.status) ? 'bg-blue-600' : 'bg-slate-300'}"></span>
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-bold text-slate-500 tabular-nums">${ymd(p.registered_on || p.starts_on)}</span><span class="hchip ${k === 'PT' && isTrialPT(p) ? 'bg-rose-50 text-rose-600 border border-rose-200' : HIST_CHIP[k] || HIST_CHIP['이전 상품']}">${k === 'PT' && isTrialPT(p) ? '체험 PT' : k}</span>${p.status !== '만료' ? `<span class="hchip bg-white text-slate-600 border border-slate-300">${esc(p.status)}</span>` : ''}${promoOf[p.id] ? `<span class="hchip bg-amber-50 text-amber-700 border border-amber-200">${esc(promoOf[p.id].why)}</span>` : ''}${k !== '월구독' && methodOf[p.id] ? `<span class="hchip bg-slate-100 text-slate-700">${esc(methodOf[p.id])}</span>` : ''}<span class="ml-auto flex items-center gap-3">${!p.legacy_id ? `<button data-pid="${p.id}" class="pundo text-[11px] font-bold text-slate-500 hover:underline">등록 취소</button>` : ''}${isLive(p) ? `<button data-pid="${p.id}" class="prefund text-[11px] font-bold text-rose-600 hover:underline">환불</button>` : ''}<button data-pid="${p.id}" class="pedit text-[11px] font-bold text-blue-600 hover:underline">수정</button></span></div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-bold text-slate-500 tabular-nums">${ymd(p.registered_on || p.starts_on)}</span><span class="hchip ${k === 'PT' && isTrialPT(p) ? 'bg-rose-50 text-rose-600 border border-rose-200' : HIST_CHIP[k] || HIST_CHIP['이전 상품']}">${k === 'PT' && isTrialPT(p) ? '체험 PT' : k}</span>${p.status !== '만료' ? `<span class="hchip bg-white text-slate-600 border border-slate-300">${esc(p.status)}</span>` : ''}${promoOf[p.id] ? `<span class="hchip bg-amber-50 text-amber-700 border border-amber-200">${esc(promoOf[p.id].why)}</span>` : ''}${k !== '월구독' && methodOf[p.id] ? `<span class="hchip bg-slate-100 text-slate-700">${esc(methodOf[p.id])}</span>` : ''}${lockNoOf(p) ? `<span class="hchip bg-purple-900 text-white">${lockNoOf(p)}번</span>` : pendSet.has(p.id) ? `<span class="hchip bg-amber-50 text-amber-700 border border-amber-200">번호 없음</span>` : ''}<span class="ml-auto flex items-center gap-3">${pendSet.has(p.id) ? `<button data-pid="${p.id}" class="plock text-[11px] font-extrabold hover:underline" style="color:#B45309">락커 배정</button>` : ''}${!p.legacy_id ? `<button data-pid="${p.id}" class="pundo text-[11px] font-bold text-slate-500 hover:underline">등록 취소</button>` : ''}${isLive(p) ? `<button data-pid="${p.id}" class="prefund text-[11px] font-bold text-rose-600 hover:underline">환불</button>` : ''}<button data-pid="${p.id}" class="pedit text-[11px] font-bold text-blue-600 hover:underline">수정</button></span></div>
             <div class="mt-0.5 flex items-baseline justify-between gap-2"><span class="text-[13px] font-semibold text-slate-800">${esc(p.product_name)}${p.total_count ? ` <span class="text-slate-500">· ${p.remaining_count ?? '-'}/${p.total_count}회</span>` : ''}</span>${p.price_paid ? `<span class="text-[13px] font-extrabold tabular-nums shrink-0">${promoOf[p.id] ? `<span class="mr-1 text-[11px] font-semibold text-slate-400 line-through">${fmt(promoOf[p.id].list)}</span>` : ''}${fmt(p.price_paid)}원</span>` : ''}</div>
             ${p.starts_on ? `<div class="mt-0.5 flex items-center gap-1 text-xs font-semibold text-slate-500 tabular-nums"><i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>${k === 'PT' ? `${ymd(p.starts_on)} 시작${p.ends_on ? ` · 환불 기한 ${ymd(p.ends_on)}` : ''}` : `${ymd(p.starts_on)} ~ ${ymd(p.ends_on)}${days ? ` · ${days}일` : ''}`}</div>` : ''}
           </li>`; };
@@ -2586,7 +2588,7 @@ function renderDetail(r) {
     <div class="mt-4">
       <div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold">이력</span><span class="text-xs text-slate-400">결제 · 연락 · 문의 · 메모 (방문은 출석 달력에서)</span></div>
       <div class="mt-2 flex flex-wrap gap-1">${tlKinds.map((k) => `<button data-k="${k}" class="tl-f px-2.5 py-1 rounded-lg text-[12px] font-bold ${k === tlFilter ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${k}${k === '전체' ? '' : ` ${TL.filter((x) => x.t === k).length}`}</button>`).join('')}</div>
-      <ol class="mt-2.5 space-y-2">${tlCut.map((e) => `<li class="flex gap-2 items-start"><span class="shrink-0 w-[38px] text-[11px] font-bold text-slate-400 tabular-nums pt-0.5">${md(e.at.slice(0, 10))}</span><span class="shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${TLC[e.t]}">${e.t}</span><span class="text-[13px] leading-snug text-slate-800 flex-1 min-w-0">${e.text}${e.who ? ` <span class="text-slate-400">· ${esc(e.who)}</span>` : ''}</span>${e.right ? `<span class="shrink-0 text-[13px] font-extrabold tabular-nums">${e.right}</span>` : ''}</li>`).join('') || '<li class="text-[13px] text-slate-400">아직 기록이 없어요</li>'}</ol>
+      <ol class="mt-2.5 space-y-2">${tlCut.map((e) => `<li class="flex gap-2 items-start"><span class="shrink-0 text-[11px] font-bold text-slate-400 tabular-nums pt-0.5" style="width:52px">${e.at.slice(2, 10).replace(/-/g, '.')}</span><span class="shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${TLC[e.t]}">${e.t}</span><span class="text-[13px] leading-snug text-slate-800 flex-1 min-w-0">${e.text}${e.who ? ` <span class="text-slate-400">· ${esc(e.who)}</span>` : ''}</span>${e.right ? `<span class="shrink-0 text-[13px] font-extrabold tabular-nums">${e.right}</span>` : ''}</li>`).join('') || '<li class="text-[13px] text-slate-400">아직 기록이 없어요</li>'}</ol>
       ${tlShown.length > 10 ? `<button id="tl-more" class="mt-2 w-full py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">${tlMore ? '접기' : `${tlShown.length - 10}건 더 보기`}</button>` : ''}
       <div id="memo-box" class="hidden mt-2"><textarea id="memo-text" rows="2" maxlength="500" placeholder="예: 다음 주 화요일 재등록 상담 오시기로 함" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea><div class="mt-1.5 flex gap-2"><select id="memo-staff" class="px-2 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select><button id="memo-save" class="ml-auto px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">메모 저장</button></div></div>
     </div>
@@ -2596,7 +2598,7 @@ function renderDetail(r) {
       <p class="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line">${esc(m.memo || '')}</p>
     </div>` : ''}
 
-    ${subBox(m)}${subLockBox(r)}${lockPendBox(r)}
+    ${subBox(m)}${subLockBox(r)}
 
     <div class="mt-4 grid grid-cols-3 gap-2">
       <button id="d-register2" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">등록 · 결제</button>
@@ -2621,12 +2623,7 @@ function renderDetail(r) {
   document.querySelectorAll('.pedit').forEach((b) => b.onclick = () => openPassEdit(r, b.dataset.pid));
   document.querySelectorAll('.pundo').forEach((b) => b.onclick = () => undoRegister(r, b.dataset.pid));
   document.querySelectorAll('.prefund').forEach((b) => b.onclick = () => refundSheet(r, b.dataset.pid));
-  document.querySelectorAll('.lp-save').forEach((b) => b.onclick = async () => {
-    const pid = b.dataset.pid, inp = document.querySelector(`.lp-no[data-pid="${pid}"]`), er = document.querySelector(`.lp-err[data-pid="${pid}"]`);
-    er.classList.add('hidden'); b.disabled = true;
-    try { const no = inp.value.replace(/\D/g, ''); renderDetail(await crm('lockerPlace', { pass_id: pid, locker_no: no, staff: lastStaff.get() || null })); toast(`${no}번 락커를 배정했어요`); D = null; loadDash().catch(() => {}); lockersLoaded = false; }
-    catch (e) { er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; }
-  });
+  document.querySelectorAll('.plock').forEach((b) => b.onclick = () => lockPlaceSheet(r, b.dataset.pid));
   if ($('sl-save')) $('sl-save').onclick = async () => { const b = $('sl-save'), er = $('sl-err'); er.classList.add('hidden'); b.disabled = true; try { renderDetail(await crm('subLocker', { member_id: r.member.id, locker_no: $('sl-no').value.replace(/\D/g, ''), staff: lastStaff.get() || null })); toast('구독 락커를 배정했어요'); D = null; loadDash().catch(() => {}); lockersLoaded = false; } catch (e) { er.textContent = e.message; er.classList.remove('hidden'); } finally { b.disabled = false; } };
   $('d-register').onclick = $('d-register2').onclick = () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); };
   icons();
@@ -2903,7 +2900,9 @@ function pickProductDefaults() {
   RG.end = p.months ? addMonths(RG.start, p.months) : '';
   RG.sessions = p.sessions ? String(p.sessions) : '';
   RG.amount = p.list_price != null ? String(p.list_price) : '';
+  RG.lmonths = /락커/.test(p.name) ? (p.months || 1) : null;
   if (/락커/.test(p.name) && RG.r) { const l = RG.r.lockers.filter((x) => ['사용 중', '예정', '홀딩'].includes(x.status)).sort((a, b) => String(b.ends_on).localeCompare(String(a.ends_on)))[0]; RG.locker = l ? String(l.locker_no) : ''; }
+  if (/락커/.test(p.name) && RG.lockPreset) RG.locker = RG.lockPreset; // 락커 판에서 고른 번호
   if (grpOf(p.name, p.category) === 'PT' && RG.r && !RG.trainer) RG.trainer = RG.r.member.trainer || '';
 }
 const rgPill = (on, extra = '') => `px-3 py-2 rounded-xl text-[13px] font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'} ${extra}`;
@@ -2940,9 +2939,11 @@ function renderRegister() {
     <div class="mt-1.5 flex flex-wrap gap-1.5"><button data-s="today" class="rgs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">오늘부터</button><button data-s="tomorrow" class="rgs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">내일부터</button>${cont ? `<button data-s="cont" class="rgs px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-700">지금 이용권 끝난 다음 날 (${md(cont)})</button>` : ''}</div>
     ${cont && RG.start === cont ? '<p class="mt-1 text-xs font-bold text-blue-700">지금 이용권이 끝나는 다음 날부터 이어서 시작해요</p>' : ''}
     ${isPT ? `<div class="mt-2 grid grid-cols-2 gap-2"><div>${rgLabel('횟수')}<input id="rg-sess" value="${esc(RG.sessions)}" inputmode="numeric" class="${rgInput}"></div><div>${rgLabel('담당 트레이너')}<select id="rg-tr" class="${rgInput}"><option value="">나중에 정하기</option>${rgStaff().map((x) => `<option ${x.name === RG.trainer ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div></div>` : ''}
-    ${isLocker ? `<div class="mt-2">${rgLabel('락커 번호', RG.locker ? '(지금 쓰는 락커)' : '(비우면 나중에 배정)')}<input id="rg-lock" value="${esc(RG.locker)}" inputmode="numeric" class="${rgInput}"></div>` : ''}`;
+    ${isLocker && RG.r && (RG.r.lockerPending || []).length ? `<div class="mt-3 p-3.5 rounded-xl text-[13px]" style="background:#FFF7E6;border:1px solid #F5D9A8"><div class="font-extrabold" style="color:#92400E">이미 결제한 락커가 있어요 · 결제 없이 번호만 배정할 수 있어요</div>${RG.r.lockerPending.map((x) => `<button data-pid="${x.pass_id}" class="rg-lp mt-2 w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-white border text-left" style="border-color:#F5D9A8"><span class="font-bold">${esc(x.product_name)} · ${x.starts_on ? md(x.starts_on) : '-'} ~ ${x.ends_on ? md(x.ends_on) : '-'}</span><span class="shrink-0 text-xs font-extrabold" style="color:#B45309">${RG.locker ? `${esc(RG.locker)}번 배정` : '번호 고르기'}</span></button>`).join('')}<p class="rg-lp-err hidden mt-1.5 text-xs font-bold text-rose-600"></p></div>` : ''}
+    ${isLocker ? `<div class="mt-3">${rgLabel('몇 개월', `(1개월 ${won(lockUnit(p))})`)}<div class="flex items-center gap-2"><button data-d="-1" class="rglm w-12 h-11 rounded-xl border border-slate-300 bg-white text-xl font-extrabold text-slate-700 disabled:opacity-30" ${(RG.lmonths || 1) <= 1 ? 'disabled' : ''}>−</button><div class="w-24 text-center text-[17px] font-extrabold tabular-nums">${RG.lmonths || 1}개월</div><button data-d="1" class="rglm w-12 h-11 rounded-xl border border-slate-300 bg-white text-xl font-extrabold text-slate-700 disabled:opacity-30" ${(RG.lmonths || 1) >= 24 ? 'disabled' : ''}>+</button></div></div>
+    <div class="mt-3">${rgLabel('락커 번호', RG.locker ? '' : '(비우면 나중에 배정)')}<div class="flex gap-2"><button id="rg-lock-pick" class="${rgInput} text-left font-extrabold flex items-center justify-between"><span>${RG.locker ? `${esc(RG.locker)}번` : '<span style="color:#94A3B8">락커 판에서 고르기</span>'}</span><span class="text-xs font-bold" style="color:#2B5FC7">${RG.locker ? '바꾸기' : '판 열기'}</span></button>${RG.locker ? '<button id="rg-lock-clear" class="shrink-0 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-500">비우기</button>' : ''}</div></div>` : ''}`;
   // 4. 금액·결제
-  const list0 = p ? p.list_price : null;
+  const list0 = rgList();
   const s4 = !ready ? '' : `<div class="grid grid-cols-2 gap-2 items-end"><div>${rgLabel('받은 금액 (원)', list0 != null ? `정가 ${won(list0)}` : '')}<input id="rg-amt" value="${RG.amount ? fmt(numOf(RG.amount)) : ''}" inputmode="numeric" class="${rgInput} text-[16px] font-extrabold"></div>
       <div id="rg-reason-w" class="${list0 != null && numOf(RG.amount) !== list0 ? '' : 'hidden'}">${rgLabel('할인 이유', '(선택)')}<input id="rg-reason" value="${esc(RG.reason)}" maxlength="100" placeholder="예: 지인 할인, 이벤트" class="${rgInput}"></div></div>
     <div class="mt-3">${rgLabel('결제 방법')}<div class="grid grid-cols-4 gap-1.5">${['카드', '현금', '계좌이체', '나눠서'].map((x) => `<button data-v="${x}" class="rgm ${rgPill(RG.method === x, 'px-1')}">${x}</button>`).join('')}</div></div>
@@ -3031,8 +3032,16 @@ function bindRegister() {
   on('.rgs', 'click', (e) => { const v = e.currentTarget.dataset.s; RG.start = v === 'today' ? addDaysISO(0) : v === 'tomorrow' ? addDaysISO(1) : rgContinue(); rgRecalcEnd(); renderRegister(); });
   on('#rg-sess', 'input', (e) => { RG.sessions = e.target.value.replace(/\D/g, ''); });
   on('#rg-tr', 'change', (e) => { RG.trainer = e.target.value; });
-  on('#rg-lock', 'input', (e) => { RG.locker = e.target.value.replace(/\D/g, ''); });
-  on('#rg-amt', 'input', (e) => { const n = numOf(e.target.value); RG.amount = e.target.value.trim() === '' ? '' : String(n); e.target.value = RG.amount === '' ? '' : fmt(n); const l0 = RG.prod ? RG.prod.list_price : null; $('rg-reason-w')?.classList.toggle('hidden', !(l0 != null && n !== l0)); rgSplitLeft(); rgSaveLabel(); });
+  on('.rglm', 'click', (e) => { const n = Math.max(1, Math.min(24, (RG.lmonths || 1) + +e.currentTarget.dataset.d)); RG.lmonths = n; RG.end = addMonths(RG.start, n); RG.amount = String(lockUnit(RG.prod) * n); renderRegister(); });
+  on('#rg-lock-pick', 'click', () => lockerPicker({ title: '락커 고르기', sub: `${RG.start ? md(RG.start) : ''} ~ ${RG.end ? md(RG.end) : ''} · 빈 락커를 눌러 주세요`, member_id: rgMember() ? rgMember().id : null, current: RG.locker, okLabel: (n) => `${n}번으로 정하기`, onOk: async (n) => { RG.locker = String(n); renderRegister(); } }));
+  on('#rg-lock-clear', 'click', () => { RG.locker = ''; renderRegister(); });
+  on('.rg-lp', 'click', async (e) => {
+    const pid = e.currentTarget.dataset.pid, er = document.querySelector('.rg-lp-err'), r0 = RG.r;
+    const place = async (n) => { const res = await crm('lockerPlace', { pass_id: pid, locker_no: n, staff: RG.staff || lastStaff.get() || null }); $('reg-modal').classList.add('hidden'); toast(`${n}번 락커를 배정했어요`); D = null; loadDash().catch(() => {}); lockersLoaded = false; if (current === 'lockers') { try { lockerData = await crm('lockerBoard'); renderLockers(); } catch (e2) {} } else if (selected === res.member.id) renderDetail(res); };
+    if (!RG.locker) { lockPlaceSheet(r0, pid); return; }
+    try { e.currentTarget.disabled = true; await place(RG.locker); } catch (err) { er.textContent = err.message; er.classList.remove('hidden'); e.currentTarget.disabled = false; }
+  });
+  on('#rg-amt', 'input', (e) => { const n = numOf(e.target.value); RG.amount = e.target.value.trim() === '' ? '' : String(n); e.target.value = RG.amount === '' ? '' : fmt(n); const l0 = rgList(); $('rg-reason-w')?.classList.toggle('hidden', !(l0 != null && n !== l0)); rgSplitLeft(); rgSaveLabel(); });
   on('#rg-reason', 'input', (e) => { RG.reason = e.target.value; });
   on('.rgm', 'click', (e) => { RG.method = e.currentTarget.dataset.v; renderRegister(); });
   on('.rgsp', 'input', (e) => { const n = numOf(e.target.value); RG.split[e.target.dataset.k] = e.target.value.trim() === '' ? '' : String(n); e.target.value = RG.split[e.target.dataset.k] === '' ? '' : fmt(n); rgSplitLeft(); rgSaveLabel(); });
@@ -3042,6 +3051,7 @@ function bindRegister() {
 }
 function rgRecalcEnd() {
   if (RG.cat === '직접') return rgCustomEnd();
+  if (RG.prod && /락커/.test(RG.prod.name) && RG.lmonths) { RG.end = addMonths(RG.start, RG.lmonths); return; }
   RG.end = RG.prod && RG.prod.months ? addMonths(RG.start, RG.prod.months) : RG.end;
 }
 function rgCustomEnd() { const n = +RG.custom.months; RG.end = ['PT', '체험'].includes(RG.custom.category) ? '' : n ? addMonths(RG.start, n) : ''; }
@@ -3060,7 +3070,7 @@ function rgSplitLeft() {
 function rgSaveLabel() {
   const btn = $('rg-save'); const amt = numOf(RG.amount);
   const who = rgMember() ? rgMember().name : RG.mode === 'new' ? RG.nm.name.trim() : '';
-  const what = RG.prod ? RG.prod.name : RG.cat === '직접' ? RG.custom.name.trim() : '';
+  const what = RG.prod ? (/락커/.test(RG.prod.name) && RG.lmonths ? `${RG.prod.name} ${RG.lmonths}개월` : RG.prod.name) : RG.cat === '직접' ? RG.custom.name.trim() : '';
   btn.textContent = who && what ? `${who}님 · ${what} · ${won(amt)} 등록하기` : '등록하기';
 }
 $('rg-close').onclick = () => $('reg-modal').classList.add('hidden');
@@ -3075,7 +3085,7 @@ $('rg-save').onclick = async () => {
   if (!RG.prod && !(RG.cat === '직접' && RG.custom.name.trim())) return fail('상품을 골라주세요');
   if (RG.amount === '') return fail('받은 금액을 적어주세요');
   if (numOf(RG.amount) > 0 && !RG.method) return fail('결제 방법을 골라주세요');
-  const body = { starts_on: RG.start, ends_on: RG.end || null, sessions: RG.sessions || null, trainer: RG.trainer || null, locker_no: RG.locker || null, amount: numOf(RG.amount), discount_reason: RG.reason.trim() || null, method: RG.method, split: RG.split, method_note: RG.note.trim() || null, kind: RG.kind || null, staff: RG.staff || null };
+  const body = { starts_on: RG.start, ends_on: RG.end || null, sessions: RG.sessions || null, trainer: RG.trainer || null, locker_no: RG.locker || null, months: RG.prod && /락커/.test(RG.prod.name) ? RG.lmonths || null : null, amount: numOf(RG.amount), discount_reason: RG.reason.trim() || null, method: RG.method, split: RG.split, method_note: RG.note.trim() || null, kind: RG.kind || null, staff: RG.staff || null };
   if (m) body.member_id = m.id; else { body.new_member = { name: RG.nm.name.trim(), phone: RG.nm.phone, gender: RG.nm.gender || null, birth: RG.nm.birth || null, source: RG.nm.source || null }; if (RG.inq) body.inquiry_id = RG.inq; }
   if (RG.prod) body.product_id = RG.prod.id; else body.custom = { name: RG.custom.name.trim(), category: RG.custom.category, months: RG.custom.months, sessions: RG.custom.sessions };
   btn.disabled = true; const label = btn.textContent; btn.textContent = '저장 중…';
@@ -3084,7 +3094,7 @@ $('rg-save').onclick = async () => {
     const r = await crm('register', body);
     $('reg-modal').classList.add('hidden');
     toast(r.registered && r.registered.again ? '이미 저장된 등록이에요' : `${r.member.name}님 등록했어요`);
-    D = null; loadDash().catch(() => {}); listLoaded = false; salesLoaded = false; rpLoaded = false;
+    D = null; loadDash().catch(() => {}); listLoaded = false; salesLoaded = false; rpLoaded = false; lockersLoaded = false;
     selected = r.member.id;
     if (current !== 'members') go('members');
     try { await loadList(); } catch (e2) {}
@@ -3117,13 +3127,48 @@ function subLockBox(r) {
     <div class="mt-2 flex gap-2"><input id="sl-no" inputmode="numeric" placeholder="락커 번호" class="w-28 px-3 py-2 rounded-lg border border-blue-200 bg-white font-bold outline-none focus:border-blue-600"><button id="sl-save" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold">배정</button></div>
     <p id="sl-err" class="hidden mt-1.5 text-xs font-bold text-rose-600"></p></div>`;
 }
-// 락커를 결제만 하고 번호를 아직 안 정한 것
-function lockPendBox(r) {
-  return (r.lockerPending || []).map((p) => `<div class="mt-2 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13px]"><div class="font-extrabold text-amber-800">락커 결제는 됐어요 · 번호를 정해주세요</div>
-    <div class="mt-0.5 text-xs text-amber-900/70">${esc(p.product_name)} · ${p.starts_on ? md(p.starts_on) : '-'} ~ ${p.ends_on ? md(p.ends_on) : '-'}</div>
-    <div class="mt-2 flex gap-2"><input data-pid="${p.pass_id}" inputmode="numeric" placeholder="락커 번호" class="lp-no w-28 px-3 py-2 rounded-lg border border-amber-200 bg-white font-bold outline-none focus:border-amber-500"><button data-pid="${p.pass_id}" class="lp-save px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold">배정</button></div>
-    <p data-pid="${p.pass_id}" class="lp-err hidden mt-1.5 text-xs font-bold text-rose-600"></p></div>`).join('');
+// 락커를 결제만 하고 번호를 아직 안 정한 것 → 이용권 줄의 '락커 배정'으로 번호를 넣는다
+function lockPlaceSheet(r, pid) {
+  const p = (r.lockerPending || []).find((x) => x.pass_id === pid); if (!p) return;
+  lockerPicker({ title: '락커 배정', sub: `${esc(p.product_name)} · ${p.starts_on ? md(p.starts_on) : '-'} ~ ${p.ends_on ? md(p.ends_on) : '-'} · 결제는 새로 생기지 않아요`, member_id: r.member.id, okLabel: (n) => `${n}번 배정`,
+    onOk: async (n) => { const res = await crm('lockerPlace', { pass_id: pid, locker_no: n, staff: lastStaff.get() || null }); renderDetail(res); toast(`${n}번 락커를 배정했어요`); D = null; loadDash().catch(() => {}); lockersLoaded = false; } });
 }
+// 실물 락커 판에서 빈 락커 고르기 (락커 화면과 같은 배치: 세로 8칸씩)
+async function lockerPicker({ title, sub, member_id, current, okLabel, onOk }) {
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  w.innerHTML = `<div class="w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl p-5 text-sm" style="padding-bottom:max(20px, env(safe-area-inset-bottom))"><div class="text-lg font-extrabold">${title}</div><p class="mt-1 text-slate-500">불러오는 중…</p></div>`;
+  document.body.appendChild(w);
+  let L;
+  try { lockerData = await crm('lockerBoard'); L = lockerData.lockers; } catch (e) { w.querySelector('p').textContent = e.message; w.onclick = (ev) => { if (ev.target === w) w.remove(); }; return; }
+  let pick = current ? +current : null;
+  const can = (l) => l.state === '미배정' || (member_id && l.member_id === member_id && l.state !== '고장');
+  const draw = () => {
+    const cell = (l) => {
+      if (can(l)) { const on = pick === l.number; return `<button data-no="${l.number}" class="lpk h-[48px] rounded-lg font-black tabular-nums text-[15px]" style="${on ? 'background:#2B5FC7;color:#fff;border:2px solid #2B5FC7' : 'background:#fff;color:#1E40AF;border:2px solid #BFD0F5'}">${l.number}</button>`; }
+      const tag = l.state === '고장' ? '고장' : l.state === '만료' ? '회수 전' : esc((l.name || '').slice(0, 3));
+      return `<div class="h-[48px] rounded-lg px-1 py-1 overflow-hidden leading-tight" style="background:${l.state === '만료' ? '#FDECEC' : '#F1F5F9'};color:#94A3B8"><div class="text-[12px] font-black tabular-nums">${l.number}</div><div class="text-[10px] font-bold truncate">${tag}</div></div>`;
+    };
+    const free = L.filter((l) => l.state === '미배정').length;
+    w.innerHTML = `<div class="w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] flex flex-col" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+      <div class="text-lg font-extrabold">${title}</div><p class="mt-1 text-[13px] text-slate-500">${sub || ''}</p>
+      <div class="mt-2 flex items-center gap-3 text-[11px] font-bold text-slate-500"><span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#fff;border:2px solid #BFD0F5"></span>빈 락커 ${free}개</span><span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#F1F5F9"></span>사용 중</span><span class="flex items-center gap-1"><span class="w-3 h-3 rounded" style="background:#FDECEC"></span>만료 · 회수 전</span></div>
+      <div class="lpk-wrap mt-3 overflow-x-auto pb-1"><div class="grid grid-flow-col gap-1" style="grid-template-rows:repeat(8,auto);grid-auto-columns:54px">${L.map(cell).join('')}</div></div>
+      <p class="lpk-err hidden mt-2 text-sm font-bold text-rose-600"></p>
+      <button class="lpk-go mt-3 w-full py-3.5 rounded-xl text-white font-extrabold disabled:opacity-40" style="background:#0F172A" ${pick ? '' : 'disabled'}>${pick ? okLabel(pick) : '빈 락커를 골라주세요'}</button>
+      <button class="lpk-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+    w.querySelectorAll('.lpk').forEach((b) => b.onclick = () => { const x = w.querySelector('.lpk-wrap').scrollLeft; pick = +b.dataset.no; draw(); w.querySelector('.lpk-wrap').scrollLeft = x; });
+    w.querySelector('.lpk-x').onclick = () => w.remove();
+    w.querySelector('.lpk-go').onclick = async () => {
+      const go = w.querySelector('.lpk-go'), er = w.querySelector('.lpk-err'); er.classList.add('hidden'); go.disabled = true;
+      try { await onOk(pick); w.remove(); } catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; }
+    };
+  };
+  draw();
+  if (pick) { const b = w.querySelector(`.lpk[data-no="${pick}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+}
+const rgList = () => (!RG.prod ? null : /락커/.test(RG.prod.name) && RG.lmonths ? lockUnit(RG.prod) * RG.lmonths : RG.prod.list_price);
+const lockUnit = (p) => (p && p.list_price != null ? Math.round(p.list_price / (p.months || 1)) : 10000);
 function subBox(m) {
   const sb = m.subscription;
   if (!sb && m.sub !== '구독 중') return `<div class="mt-4 flex items-center justify-between gap-2 text-[13px]"><span class="text-slate-500">홈페이지 월구독 없음</span><button id="sub-link" class="text-xs font-bold text-blue-600 hover:underline">가족 구독에 연결</button></div>`;
@@ -3176,9 +3221,9 @@ function renderLockers() {
   g.style.gridTemplateColumns = ''; g.classList.add('grid-flow-col');
   $('locker-grid').innerHTML = L.map((l) => {
     const dim = lockerFilter !== '전체' && l.state !== lockerFilter ? 'opacity-25' : '';
-    if (l.state === '미배정') return `<div class="rounded-lg border ${LCARD['미배정']} px-2 py-1.5 h-[82px] overflow-hidden ${dim}"><div class="text-[13px] font-black text-slate-400 tabular-nums">${l.number}</div></div>`;
+    if (l.state === '미배정') return `<button data-no="${l.number}" class="lk text-left rounded-lg border ${LCARD['미배정']} px-2 py-1.5 h-[82px] overflow-hidden hover:ring-2 hover:ring-blue-300 ${dim}"><div class="text-[13px] font-black text-slate-400 tabular-nums">${l.number}</div>${l.code ? '<div class="mt-1 text-[10px] font-bold text-slate-400">🔑 비번 있음</div>' : ''}</button>`;
     const left = l.days_left == null ? '' : l.days_left < 0 ? `${-l.days_left}일 지남` : l.days_left === 0 ? '오늘 만료' : `${l.days_left}일 남음`;
-    return `<button ${l.member_id ? `data-id="${l.member_id}"` : ''} class="lk text-left rounded-lg border ${LCARD[l.state]} px-2 py-1.5 h-[82px] overflow-hidden hover:ring-2 hover:ring-blue-300 ${dim}">
+    return `<button data-no="${l.number}" class="lk text-left rounded-lg border ${LCARD[l.state]} px-2 py-1.5 h-[82px] overflow-hidden hover:ring-2 hover:ring-blue-300 ${dim}">
       <div class="flex items-center justify-between gap-1"><span class="text-[13px] font-black tabular-nums">${l.number}</span><span class="px-1.5 rounded text-[10px] font-extrabold leading-4 ${LBADGE[l.state] || ''}">${l.state}</span></div>
       <div class="mt-0.5 text-[13px] font-extrabold truncate">${esc(l.name || '')}</div>
       ${l.auto ? `<div class="mt-0.5 flex items-center gap-0.5 text-[10px] font-extrabold text-indigo-600 whitespace-nowrap"><i data-lucide="repeat" class="w-2.5 h-2.5"></i>월구독</div>
@@ -3187,9 +3232,43 @@ function renderLockers() {
       <div class="flex items-center justify-between gap-1 text-[11px] font-bold tabular-nums whitespace-nowrap ${l.state === '임박' || l.state === '만료' ? 'text-rose-600' : 'text-slate-500'}"><span class="truncate">${l.state === '만료' && l.days_left < 0 ? `+${-l.days_left}일` : left}</span>${l.state === '만료' ? `<span role="button" data-no="${l.number}" data-nm="${esc(l.name || '')}" class="lk-rc shrink-0 px-1.5 rounded bg-slate-900 text-white text-[10px] font-extrabold leading-[18px]">회수</span>` : ''}</div>`}
     </button>`;
   }).join('');
-  document.querySelectorAll('.lk[data-id]').forEach((b) => b.addEventListener('click', () => openMember(b.dataset.id)));
+  document.querySelectorAll('.lk[data-no]').forEach((b) => b.addEventListener('click', () => lockerSheet(+b.dataset.no)));
   document.querySelectorAll('.lk-rc').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); reclaimSheet(+b.dataset.no, b.dataset.nm); }));
   icons();
+}
+// 락커 한 칸: 누가 쓰는지, 비밀번호 보기·바꾸기, 회수
+function lockerSheet(no) {
+  const l = lockerData.lockers.find((x) => x.number === no); if (!l) return;
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[60] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  const who = l.member_id ? `<div class="mt-3 flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="min-w-0"><div class="font-extrabold truncate">${esc(l.name || '')}</div><div class="text-xs text-slate-500 tabular-nums">${l.starts_on ? l.starts_on.slice(2).replace(/-/g, '.') : ''} ~ ${l.ends_on ? l.ends_on.slice(2).replace(/-/g, '.') : ''} · ${esc(l.state)}</div></div><button class="ls-mem shrink-0 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold">회원 보기</button></div>` : `<p class="mt-2 text-sm text-slate-500">${l.state === '고장' ? '고장으로 표시된 락커예요' : '빈 락커예요'}</p>`;
+  w.innerHTML = `<div class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5 text-sm" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+    <div class="text-lg font-extrabold">${no}번 락커</div>${who}
+    <div class="mt-4 text-[11px] font-bold text-slate-500">락커 비밀번호${l.code_at ? ` <span class="font-semibold text-slate-400">· ${l.code_at.slice(2, 10).replace(/-/g, '.')} 바꿈</span>` : ''}</div>
+    <div class="mt-1.5 flex gap-2"><input class="ls-code flex-1 min-w-0 px-3.5 py-3 rounded-xl border border-slate-300 text-xl font-extrabold tabular-nums tracking-widest outline-none focus:border-blue-500 placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal" inputmode="numeric" maxlength="20" value="${esc(l.code || '')}" placeholder="비밀번호 적기"><button class="ls-save shrink-0 px-4 rounded-xl text-white font-extrabold" style="background:#0F172A">저장</button></div>
+    <p class="ls-err hidden mt-2 text-sm font-bold text-rose-600"></p>
+    ${l.state === '만료' ? '<button class="ls-rc mt-4 w-full py-3 rounded-xl border border-slate-300 font-extrabold">회수하기</button>' : ''}
+    ${l.state === '미배정' ? '<button class="ls-as mt-4 w-full py-3.5 rounded-xl text-white font-extrabold" style="background:#2B5FC7">이 락커 배정하기</button>' : ''}
+    <button class="ls-x mt-2 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+  document.body.appendChild(w);
+  w.querySelector('.ls-x').onclick = () => w.remove();
+  const mb = w.querySelector('.ls-mem'); if (mb) mb.onclick = () => { w.remove(); openMember(l.member_id); };
+  const rc = w.querySelector('.ls-rc'); if (rc) rc.onclick = () => { w.remove(); reclaimSheet(no, l.name || ''); };
+  const as = w.querySelector('.ls-as'); if (as) as.onclick = () => { w.remove(); openLockerRegister(no); };
+  w.querySelector('.ls-save').onclick = async () => {
+    const b = w.querySelector('.ls-save'), er = w.querySelector('.ls-err'); er.classList.add('hidden'); b.disabled = true;
+    try { await crm('lockerCode', { locker_no: no, code: w.querySelector('.ls-code').value, staff: lastStaff.get() || null }); w.remove(); toast(`${no}번 락커 비밀번호를 저장했어요`); lockerData = await crm('lockerBoard'); renderLockers(); }
+    catch (e) { er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; }
+  };
+}
+// 락커 판의 빈 칸에서 바로 배정: 등록 창을 락커 상품 + 그 번호로 열고, 회원만 고르면 된다
+async function openLockerRegister(no) {
+  await openRegister(null);
+  if (!RG) return;
+  const prod = (PRODUCTS || []).find((x) => x.category === '부가' && /락커/.test(x.name));
+  RG.lockPreset = String(no); RG.cat = '부가';
+  if (prod) { RG.prod = prod; pickProductDefaults(); }
+  renderRegister();
 }
 // 락커 회수: 짐 비우고 비밀번호 바꾼 뒤 누르면 빈 칸이 된다
 function reclaimSheet(no, name) {
@@ -3203,14 +3282,17 @@ function reclaimSheet(no, name) {
       <div class="text-lg font-extrabold">${no}번 락커 회수</div>
       <p class="mt-1 text-sm text-slate-600">${name ? `<b>${esc(name)}</b>님이 쓰던 락커예요. ` : ''}짐을 비우고 비밀번호를 바꿨으면 눌러 주세요. 누르면 빈 락커가 돼요.</p>
       ${staffs.length ? `<div class="mt-4 text-[11px] font-bold text-slate-500">누가 했나요</div><div class="mt-1.5 flex flex-wrap gap-1.5">${staffs.map((x) => `<button data-v="${esc(x)}" class="rc-s ${chip(st.who === x)}">${esc(x)}</button>`).join('')}</div>` : ''}
+      <div class="mt-4 text-[11px] font-bold text-slate-500">바꾼 비밀번호 <span class="font-semibold text-slate-400">(선택)</span></div>
+      <input class="rc-code mt-1.5 w-full px-3.5 py-3 rounded-xl border border-slate-300 text-lg font-extrabold tabular-nums tracking-widest outline-none focus:border-blue-500 placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal" inputmode="numeric" maxlength="20" placeholder="새 비밀번호" value="${esc(st.code || '')}">
       <p class="rc-err hidden mt-2 text-sm font-bold text-rose-600"></p>
       <button class="rc-go mt-4 w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold disabled:opacity-40">회수 완료</button>
       <button class="rc-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+    w.querySelector('.rc-code').oninput = (e) => { st.code = e.target.value; };
     w.querySelectorAll('.rc-s').forEach((b) => b.onclick = () => { st.who = b.dataset.v; draw(); });
     w.querySelector('.rc-x').onclick = () => w.remove();
     w.querySelector('.rc-go').onclick = async () => {
       const go = w.querySelector('.rc-go'), er = w.querySelector('.rc-err'); er.classList.add('hidden'); go.disabled = true;
-      try { await crm('lockerReclaim', { locker_no: no, staff: st.who || null }); if (st.who) lastStaff.set(st.who); w.remove(); toast(`${no}번 락커를 회수했어요`); lockerData = await crm('lockerBoard'); renderLockers(); TD = null; }
+      try { await crm('lockerReclaim', { locker_no: no, staff: st.who || null, code: st.code || null }); if (st.who) lastStaff.set(st.who); w.remove(); toast(`${no}번 락커를 회수했어요`); lockerData = await crm('lockerBoard'); renderLockers(); TD = null; }
       catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; }
     };
   };
