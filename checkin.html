@@ -129,12 +129,15 @@
         <video id="cam" autoplay playsinline muted class="w-full h-full object-cover"></video>
         <input id="cam-file" type="file" accept="image/*" capture="user" class="hidden">
         <img id="shot" class="hidden absolute inset-0 w-full h-full object-cover" alt="">
-        <div id="cam-msg" class="hidden absolute inset-0 flex items-center justify-center p-6 text-sm font-bold text-slate-600"></div>
+        <div id="cam-msg" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-[15px] font-bold text-slate-600"></div>
+        <div id="cam-ring" class="pointer-events-none absolute inset-3 rounded-full border-[3px] border-dashed border-white/80"></div>
       </div>
+      <p id="cam-tip" class="mt-3 text-[15px] font-bold text-slate-600">얼굴이 동그라미 안에 들어오게 해 주세요</p>
       <div class="mt-6 grid grid-cols-2 gap-3">
         <button id="btn-skip" class="py-4 rounded-2xl bg-slate-100 text-slate-700 text-lg font-extrabold">다음에 할게요</button>
         <button id="btn-snap" class="py-4 rounded-2xl bg-blue-600 text-white text-lg font-extrabold">찍기</button>
       </div>
+      <p id="cam-why" class="hidden mt-2 text-[11px] text-slate-400"></p>
       <div id="after-snap" class="hidden mt-3 grid grid-cols-2 gap-3">
         <button id="btn-retake" class="py-4 rounded-2xl bg-slate-100 text-slate-700 text-lg font-extrabold">다시 찍기</button>
         <button id="btn-save" class="py-4 rounded-2xl bg-blue-600 text-white text-lg font-extrabold">이 사진으로 저장</button>
@@ -339,11 +342,19 @@ function done(r, justSaved) {
 // '찍기'를 눌렀는데 아무 반응이 없는 일이 없게: 켜지는 중이면 기다렸다 찍고, 끝내 안 켜지면 태블릿 카메라 앱으로 찍는다.
 let stream = null, shotData = null, camReady = false, camTry = 0;
 const CAM_ERR = { NotAllowedError: '카메라 권한이 꺼져 있어요', SecurityError: '카메라 권한이 꺼져 있어요', NotFoundError: '카메라를 찾지 못했어요', NotReadableError: '다른 앱이 카메라를 쓰고 있어요', AbortError: '카메라를 켜지 못했어요' };
-function camMsg(t) { const m = $('cam-msg'); if (t) { m.textContent = t; m.classList.remove('hidden'); } else m.classList.add('hidden'); }
-function snapLabel() { $('btn-snap').textContent = camReady ? '찍기' : '카메라로 찍기'; }
+const FACE = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+// 회원에게는 쉬운 안내만, 왜 화면 카메라가 안 켜졌는지는 아래 작은 글씨로 (직원 확인용)
+function camMsg(t, why) {
+  const m = $('cam-msg');
+  if (t) { m.innerHTML = `<span class="text-slate-400">${FACE}</span><span>${t}</span>`; m.classList.remove('hidden'); } else m.classList.add('hidden');
+  $('cam-why').textContent = why ? `직원 확인용: ${why}` : ''; $('cam-why').classList.toggle('hidden', !why);
+  $('cam-tip').textContent = camReady ? '얼굴이 동그라미 안에 들어오게 해 주세요' : '카메라가 열리면 얼굴을 화면 가운데에 맞추고 찍어 주세요';
+  $('cam-ring').classList.toggle('hidden', !camReady);
+}
+function snapLabel() { $('btn-snap').textContent = camReady ? '찍기' : '얼굴 찍기'; }
 async function startCam() {
   camReady = false; snapLabel(); const my = ++camTry;
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camMsg('이 화면에서는 카메라를 바로 못 켜요. 찍기를 누르면 카메라가 열려요.'); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camMsg('얼굴 찍기를 눌러 주세요', '이 브라우저는 화면 카메라를 못 써요'); return; }
   camMsg('카메라 켜는 중…');
   try {
     let s;
@@ -354,10 +365,10 @@ async function startCam() {
     try { await v.play(); } catch (_) {}
     for (let i = 0; i < 40 && !v.videoWidth; i++) await new Promise((r) => setTimeout(r, 100));
     if (my !== camTry) return;
-    if (v.videoWidth) { camReady = true; camMsg(''); } else camMsg('카메라 화면이 안 나와요. 찍기를 누르면 카메라가 열려요.');
+    if (v.videoWidth) { camReady = true; camMsg(''); } else camMsg('얼굴 찍기를 눌러 주세요', '카메라 화면이 안 나와요');
   } catch (e) {
     if (my !== camTry) return;
-    camMsg(`${CAM_ERR[e && e.name] || '카메라를 켜지 못했어요'}. 찍기를 누르면 카메라가 열려요.`);
+    camMsg('얼굴 찍기를 눌러 주세요', `${CAM_ERR[e && e.name] || '카메라를 켜지 못했어요'}${e && e.name === 'NotAllowedError' ? ' · 아이패드 설정에서 이 사이트 카메라를 허용하면 동그라미 안에 바로 나와요' : ''}`);
   }
   snapLabel();
 }
@@ -375,7 +386,7 @@ function showShot(src, mirror) {
     const ctx = c.getContext('2d'); if (mirror) { ctx.translate(480, 0); ctx.scale(-1, 1); }
     ctx.drawImage(img, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 480, 480);
     shotData = c.toDataURL('image/jpeg', 0.82);
-    $('shot').src = shotData; $('shot').classList.remove('hidden'); camMsg('');
+    $('shot').src = shotData; $('shot').classList.remove('hidden'); camMsg(''); $('cam-ring').classList.add('hidden'); $('cam-tip').textContent = '이 사진으로 저장할까요?';
     $('btn-snap').parentElement.classList.add('hidden'); $('after-snap').classList.remove('hidden');
   };
   img.onerror = () => camMsg('사진을 읽지 못했어요. 다시 찍어 주세요.');
@@ -389,7 +400,7 @@ $('btn-snap').onclick = () => {
     const ctx = c.getContext('2d'); ctx.translate(480, 0); ctx.scale(-1, 1);
     ctx.drawImage(v, (v.videoWidth - size) / 2, (v.videoHeight - size) / 2, size, size, 0, 0, 480, 480);
     shotData = c.toDataURL('image/jpeg', 0.82);
-    $('shot').src = shotData; $('shot').classList.remove('hidden');
+    $('shot').src = shotData; $('shot').classList.remove('hidden'); $('cam-ring').classList.add('hidden'); $('cam-tip').textContent = '이 사진으로 저장할까요?';
     $('btn-snap').parentElement.classList.add('hidden'); $('after-snap').classList.remove('hidden');
     return;
   }
@@ -400,7 +411,7 @@ $('cam-file').onchange = () => {
   const f = $('cam-file').files && $('cam-file').files[0]; if (!f) return;
   const rd = new FileReader(); rd.onload = () => showShot(rd.result, false); rd.onerror = () => camMsg('사진을 읽지 못했어요. 다시 찍어 주세요.'); rd.readAsDataURL(f);
 };
-$('btn-retake').onclick = () => { shotData = null; $('shot').classList.add('hidden'); $('after-snap').classList.add('hidden'); $('btn-snap').parentElement.classList.remove('hidden'); if (!camReady) startCam(); };
+$('btn-retake').onclick = () => { shotData = null; $('shot').classList.add('hidden'); $('after-snap').classList.add('hidden'); $('btn-snap').parentElement.classList.remove('hidden'); camMsg(''); if (!camReady) startCam(); };
 $('btn-skip').onclick = () => { clearTimeout(idle); done(current); };
 $('btn-save').onclick = async () => {
   if (!shotData) return;
