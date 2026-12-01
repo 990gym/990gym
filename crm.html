@@ -2955,7 +2955,7 @@ const RG_CATS = [['헬스 기간권', '헬스'], ['GX 무제한', 'GX'], ['PT', 
 const grpOf = (name, cat) => { const n = String(name || ''); if (cat === 'PT' || /PT|피티/i.test(n)) return 'PT'; if (cat === 'GX 무제한' || cat === 'GX' || /GX|스피닝|줌바|요가|필라|VIP|V\.I\.P|올엑세스|올액세스/.test(n)) return 'GX'; if (cat === '월구독' || /구독/.test(n)) return '월구독'; if (cat === '헬스 기간권' || /헬스|개월/.test(n)) return '헬스'; return '기타'; };
 const numOf = (v) => Number(String(v ?? '').replace(/[^\d]/g, '')) || 0;
 async function openRegister(r) {
-  RG = { r: r || null, mode: 'find', q: '', results: [], inq: null, inqPicked: null, inqQ: '', inqFound: null, inqAll: false, nm: { name: '', phone: '', gender: '', birth: '', source: '' }, cat: '헬스 기간권', prod: null, custom: { name: '', category: '헬스 기간권', months: '1', sessions: '' }, start: addDaysISO(0), end: '', sessions: '', trainer: '', locker: '', amount: '', reason: '', method: '', split: {}, note: '', kind: '', staff: lastStaff.get() || '' };
+  RG = { r: r || null, mode: 'find', q: '', results: [], inq: null, inqPicked: null, inqQ: '', inqFound: null, inqAll: false, nm: { name: '', phone: '', gender: '', birth: '', source: '' }, cat: '헬스 기간권', prod: null, custom: { name: '', category: '헬스 기간권', months: '1', sessions: '' }, start: addDaysISO(0), end: '', sessions: '', trainer: '', locker: '', amount: '', reason: '', method: '', split: {}, note: '', kind: '', staff: lastStaff.get() || '', paid: addDaysISO(0) };
   $('rg-err').classList.add('hidden');
   $('reg-modal').classList.remove('hidden');
   $('rg-body').innerHTML = '<p class="py-8 text-center text-slate-500">불러오는 중…</p>';
@@ -3035,6 +3035,7 @@ function renderRegister() {
       <div id="rg-reason-w" class="${list0 != null && numOf(RG.amount) !== list0 ? '' : 'hidden'}">${rgLabel('할인 이유', '(선택)')}<input id="rg-reason" value="${esc(RG.reason)}" maxlength="100" placeholder="예: 지인 할인, 이벤트" class="${rgInput}"></div></div>
     <div class="mt-3">${rgLabel('결제 방법')}<div class="grid grid-cols-4 gap-1.5">${['카드', '현금', '계좌이체', '나눠서'].map((x) => `<button data-v="${x}" class="rgm ${rgPill(RG.method === x, 'px-1')}">${x}</button>`).join('')}</div></div>
     ${RG.method === '나눠서' ? `<div class="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="grid grid-cols-3 gap-2">${['카드', '현금', '계좌이체'].map((k) => `<div>${rgLabel(k)}<input data-k="${k}" value="${RG.split[k] ? fmt(numOf(RG.split[k])) : ''}" inputmode="numeric" class="rgsp ${rgInput}"></div>`).join('')}</div><p id="rg-split-left" class="mt-1.5 text-xs font-bold"></p></div>` : ''}
+    <div class="mt-2">${rgLabel('결제일', RG.paid === addDaysISO(0) ? '(오늘)' : '')}<input id="rg-paid" type="date" value="${RG.paid}" max="${addDaysISO(0)}" class="${rgInput} tabular-nums">${RG.paid !== addDaysISO(0) ? `<p class="mt-1 text-xs font-bold text-amber-700">매출에 ${+RG.paid.slice(5, 7)}월 ${+RG.paid.slice(8)}일 결제로 들어가요</p>` : ''}</div>
     <div class="mt-2">${rgLabel('결제 메모', '(선택)')}<input id="rg-note" value="${esc(RG.note)}" maxlength="100" placeholder="네이버페이·제로페이는 '카드'로 고르고 여기 적어주세요" class="${rgInput}"></div>`;
   // 5. 마무리
   const auto = rgAutoKind(), kind = RG.kind || auto;
@@ -3133,6 +3134,7 @@ function bindRegister() {
   on('.rgm', 'click', (e) => { RG.method = e.currentTarget.dataset.v; renderRegister(); });
   on('.rgsp', 'input', (e) => { const n = numOf(e.target.value); RG.split[e.target.dataset.k] = e.target.value.trim() === '' ? '' : String(n); e.target.value = RG.split[e.target.dataset.k] === '' ? '' : fmt(n); rgSplitLeft(); rgSaveLabel(); });
   on('#rg-note', 'input', (e) => { RG.note = e.target.value; });
+  on('#rg-paid', 'change', (e) => { RG.paid = e.target.value || addDaysISO(0); renderRegister(); });
   on('.rgk', 'click', (e) => { RG.kind = e.currentTarget.dataset.k; renderRegister(); });
   on('#rg-staff', 'change', (e) => { RG.staff = e.target.value; });
 }
@@ -3172,7 +3174,8 @@ $('rg-save').onclick = async () => {
   if (!RG.prod && !(RG.cat === '직접' && RG.custom.name.trim())) return fail('상품을 골라주세요');
   if (RG.amount === '') return fail('받은 금액을 적어주세요');
   if (numOf(RG.amount) > 0 && !RG.method) return fail('결제 방법을 골라주세요');
-  const body = { starts_on: RG.start, ends_on: RG.end || null, sessions: RG.sessions || null, trainer: RG.trainer || null, locker_no: RG.locker || null, months: RG.prod && /락커/.test(RG.prod.name) ? RG.lmonths || null : null, amount: numOf(RG.amount), discount_reason: RG.reason.trim() || null, method: RG.method, split: RG.split, method_note: RG.note.trim() || null, kind: RG.kind || null, staff: RG.staff || null };
+  const body = { starts_on: RG.start, ends_on: RG.end || null, sessions: RG.sessions || null, trainer: RG.trainer || null, locker_no: RG.locker || null, months: RG.prod && /락커/.test(RG.prod.name) ? RG.lmonths || null : null, amount: numOf(RG.amount), discount_reason: RG.reason.trim() || null, method: RG.method, split: RG.split, method_note: RG.note.trim() || null, kind: RG.kind || null, staff: RG.staff || null, paid_on: RG.paid || null };
+  if (RG.paid && RG.paid > addDaysISO(0)) return fail('결제일은 오늘 이후로 할 수 없어요');
   if (m) body.member_id = m.id; else { body.new_member = { name: RG.nm.name.trim(), phone: RG.nm.phone, gender: RG.nm.gender || null, birth: RG.nm.birth || null, source: RG.nm.source || null }; if (RG.inq) body.inquiry_id = RG.inq; }
   if (RG.prod) body.product_id = RG.prod.id; else body.custom = { name: RG.custom.name.trim(), category: RG.custom.category, months: RG.custom.months, sessions: RG.custom.sessions };
   btn.disabled = true; const label = btn.textContent; btn.textContent = '저장 중…';
