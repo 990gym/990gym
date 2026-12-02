@@ -396,13 +396,87 @@
   /* PC 에서는 줄을 누르면 회원 창이 열리므로 관리 칸을 두지 않는다 (폰은 화살표로 남긴다) */
   .sub-table .col-actions { display: none; }
   .sub-table th:nth-last-child(2), .sub-table td:nth-last-child(2) { padding-right: 24px; }
+  /* ===== 4차 — 팝업 창·로그인·유입 분석도 같은 말투로 ===== */
+  #login-screen { background: var(--gray); }
+  .login-box { border-radius: 24px; padding: 40px 32px; box-shadow: 0 12px 40px rgba(25,31,40,0.08); max-width: calc(100vw - 32px); }
+  .login-logo { font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .login-btn { height: 48px; padding: 0; border-radius: 12px; background: var(--blue); font-weight: 500; }
+  .login-btn:hover { background: #1B64DA; }
+  .modal-overlay { background: rgba(25,31,40,0.34); }
+  .modal { border-radius: 24px; padding: 28px; box-shadow: 0 24px 60px rgba(25,31,40,0.18); }
+  .modal-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .modal-desc { line-height: 1.6; color: #6B7684; }
+  .modal-btns { gap: 10px; }
+  .modal-btn { flex: 1; height: 46px; padding: 0 18px; border-radius: 12px; font-size: 14.5px; font-weight: 500; }
+  .modal-btn-cancel { background: var(--gray); color: var(--text-mid); }
+  .modal-btn-cancel:hover { background: var(--border); }
+  .modal-btn-confirm { flex: 2; background: var(--rose); }
+  .modal-btn-confirm.green { background: var(--emerald); }
+  .modal-btn-confirm.orange, .modal-btn-confirm.blue { background: var(--blue); }
+  /* 입력칸 — 회색으로 채우고, 누르면 흰 바탕 + 파란 테두리 */
+  .login-box input, .plan-select, .churn-input, .billing-row input, .billing-row select,
+  .modal input[type="date"], .modal input[type="number"], .modal input[type="text"], .modal input[type="password"], .modal select {
+    height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid transparent; background: var(--gray);
+    font-size: 14.5px; color: var(--text); font-family: inherit; outline: none; transition: all .15s ease; }
+  .login-box input:focus, .plan-select:focus, .churn-input:focus, .billing-row input:focus, .billing-row select:focus,
+  .modal input:focus, .modal select:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,130,246,0.12); }
+  .billing-row label { color: #6B7684; font-size: 13px; font-weight: 500; }
+  .billing-quick button { height: 32px; padding: 0 12px; border: none; border-radius: 999px; background: var(--gray);
+    color: var(--text-mid); font-weight: 500; }
+  .billing-quick button:hover { background: var(--border); }
+  .billing-preview, .pause-usage, .history-note { border-radius: 14px; background: var(--grey-50); padding: 12px 14px; }
+  .pause-usage.over { background: var(--amber-bg); color: #92400E; }
+  .billing-error { color: var(--rose); }
+  .addon-opt { border: 1.5px solid transparent; border-radius: 14px; background: var(--grey-50); padding: 14px 16px; }
+  .addon-opt:has(input:checked) { background: var(--blue-bg); border-color: var(--blue); }
+  .addon-opt input, .start-check input { accent-color: var(--blue); }
+  /* 회원 창 */
+  .history-modal { padding: 26px 26px 18px; }
+  .history-close { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; }
+  .history-close:hover { background: var(--gray); color: var(--text); }
+  .history-summary div { border-radius: 14px; background: var(--grey-50); padding: 12px 14px; }
+  .history-summary b { font-weight: 600; color: var(--text); }
+  .history-actions { border-top-color: var(--gray); gap: 8px; padding-top: 14px; }
+  .att-box { border-top-color: var(--gray); }
+  .att-crm { border: none; background: var(--gray); border-radius: 8px; color: var(--text-mid); }
+  .att-crm:hover { background: var(--border); }
+  .att-weeks > div { border-radius: 4px 4px 0 0; }
+  .timeline::before { background: var(--border); }
+  .tl-title { font-weight: 600; }
+  /* 작업 버튼 — 원색 대신 옅은 바탕 + 같은 계열 글자 */
+  .action-btn { height: 34px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500; }
+  .btn-plan, .btn-billing { background: var(--blue-bg); color: var(--blue-text); }
+  .btn-start, .btn-activate { background: var(--emerald-bg); color: var(--emerald); }
+  .btn-addon { background: var(--violet-bg); color: var(--violet); }
+  .btn-pause { background: var(--gray); color: var(--text-mid); }
+  .btn-consent, .btn-cancel { background: var(--rose-bg); color: var(--rose); }
+  .badge-failed { background: var(--amber-bg); color: var(--amber); }
+  .badge-paused { background: var(--gray); color: var(--text-mid); }
+  .resume-date { color: var(--text-light); }
+  .churn-inline { height: 30px; border: none; border-radius: 8px; background: var(--gray); }
+  .signup-toast { background: rgba(25,31,40,0.94); border-radius: 16px; }
+  /* 유입 분석 */
+  .tf-table th, .tf-recent th { background: #fff; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12.5px;
+    color: var(--text-light); padding: 13px 16px; border-bottom: 1px solid var(--gray); }
+  .tf-table td, .tf-recent td { padding: 13px 16px; border-bottom: 1px solid var(--gray); color: var(--text-mid);
+    font-variant-numeric: tabular-nums; }
+  .tf-table th:first-child, .tf-table td:first-child, .tf-recent th:first-child, .tf-recent td:first-child { padding-left: 24px; color: var(--text); }
+  .tf-table th:last-child, .tf-table td:last-child, .tf-recent th:last-child, .tf-recent td:last-child { padding-right: 24px; }
+  .tf-table tr.tf-total td { background: var(--grey-50); font-weight: 600; color: var(--text); }
+  .tf-sub, .tf-note { border-top-color: var(--gray); }
+  .tf-recent td.tf-yes { color: var(--emerald); font-weight: 600; }
+  .tf-recent td.tf-no { color: var(--text-light); }
+  .tf-sep { background: var(--border); }
+  .loading, .empty { color: var(--text-light); font-size: 14px; }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
     .main { padding: 16px 12px; }
     .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
     .header-right { flex-wrap: wrap; gap: 8px; }
-    .modal { padding: 24px 20px; }
+    .modal { padding: 24px 20px; border-radius: 22px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .tf-table th:first-child, .tf-table td:first-child, .tf-recent td:first-child, .tf-table td:last-child, .tf-recent td:last-child { padding-left: 0; padding-right: 0; }
+    .tf-table td, .tf-recent td { padding: 2px 0; border: none; }
     .table-header { flex-wrap: wrap; gap: 10px; padding: 16px; }
     .table-tools { width: 100%; }
     .search-wrap { flex: 1; min-width: 140px; }
@@ -511,6 +585,15 @@
     .header { position: relative; }
     .session-timer { position: absolute; top: 16px; right: 12px; font-size: 12px; white-space: nowrap; line-height: 28px; }
     /* 카드 */
+    /* 유입 분석은 폰에서도 흰 카드 한 장으로 (회원 목록만 카드가 따로 뜬다) */
+    #traffic.table-wrap { background: #fff; border-radius: 20px; box-shadow: var(--shadow-card); overflow: hidden; }
+    #traffic .table-header { border-radius: 0; padding: 18px 18px 6px; }
+    #traffic .table-title { order: 0; flex: 0 0 100%; font-size: 18px; }
+    #traffic .tf-controls { order: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; padding-bottom: 8px; }
+    #traffic .tf-controls::-webkit-scrollbar { display: none; }
+    #traffic .tf-btn, #traffic .refresh-btn { flex-shrink: 0; order: 0; }
+    #traffic .tf-table tr, #traffic .tf-recent tr { padding: 12px 18px; border-bottom-color: var(--gray); }
+    #traffic .tf-sub, #traffic .tf-note, #traffic .tf-more { padding-left: 18px; padding-right: 18px; }
     .c20 { display: none; }
     .phone-btn svg { opacity: 1; }
     .sub-table td.col-options::before { display: none; }
