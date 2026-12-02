@@ -11,64 +11,102 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>990짐 상담 신청 관리</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* 구독 관리자(admin.html)와 같은 색·글꼴·모양 */
   :root {
-    --navy: #1a2744;
-    --blue: #285FC7;
-    --gray: #f5f6fa;
-    --text: #222;
-    --text-light: #666;
-    --border: #e0e4ef;
-    --green: #22c55e;
-    --red: #ef4444;
-    --purple: #8b5cf6;
+    --navy: #191F28; --blue: #3182F6; --blue-bg: #E8F3FF; --blue-text: #1B64DA;
+    --gray: #F2F4F6; --grey-50: #F9FAFB; --text: #191F28; --text-mid: #4E5968; --text-light: #8B95A1;
+    --border: #E5E8EB; --green: #00A859; --emerald-bg: #E8F8F0; --red: #F04452; --rose-bg: #FFF0F0;
+    --amber: #D97706; --amber-bg: #FFF7E6; --purple: #7C3AED;
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.03); --shadow-hover: 0 6px 20px rgba(0,0,0,0.05);
   }
-  body { font-family: 'Noto Sans KR', sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
-  #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--navy); }
-  .login-box { background: white; border-radius: 16px; padding: 48px 40px; width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-  .login-logo { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
-  .login-sub { font-size: 13px; color: var(--text-light); margin-bottom: 32px; }
-  .login-box input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; outline: none; transition: border-color 0.2s; }
-  .login-box input:focus { border-color: var(--blue); }
-  .login-btn { width: 100%; padding: 13px; background: var(--navy); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 16px; font-family: inherit; transition: background 0.2s; }
-  .login-btn:hover { background: var(--blue); }
+  body { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; background: var(--gray); color: var(--text); min-height: 100vh; }
+  button, input { font-family: inherit; }
+  #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--gray); }
+  .login-box { background: #fff; border-radius: 24px; padding: 40px 32px; width: 360px; max-width: calc(100vw - 32px); box-shadow: 0 12px 40px rgba(25,31,40,0.08); }
+  .login-logo { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .login-sub { font-size: 13px; color: var(--text-light); margin-bottom: 28px; }
+  .login-box input { width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid transparent; border-radius: 14px; background: var(--gray);
+    font-size: 14.5px; outline: none; transition: all .15s ease; }
+  .login-box input:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,130,246,0.12); }
+  .login-btn { width: 100%; height: 48px; background: var(--blue); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 500;
+    cursor: pointer; margin-top: 14px; transition: background .15s; }
+  .login-btn:hover { background: #1B64DA; }
   .login-error { color: var(--red); font-size: 13px; margin-top: 8px; display: none; }
   #admin-screen { display: none; }
-  .header { background: var(--navy); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; }
-  .header-logo { color: white; font-size: 18px; font-weight: 700; }
-  .header-right { display: flex; align-items: center; gap: 12px; }
-  .header-link { background: rgba(255,255,255,0.1); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; text-decoration: none; display: inline-block; }
-  .header-link:hover { background: rgba(255,255,255,0.2); }
-  .session-timer { color: rgba(255,255,255,0.6); font-size: 13px; }
-  .logout-btn { background: rgba(255,255,255,0.1); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; }
-  .logout-btn:hover { background: rgba(255,255,255,0.2); }
-  .main { padding: 32px; max-width: 1000px; margin: 0 auto; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
-  .stat-card { background: white; border-radius: 12px; padding: 24px; border: 1px solid var(--border); }
-  .stat-label { font-size: 13px; color: var(--text-light); margin-bottom: 8px; }
-  .stat-value { font-size: 28px; font-weight: 700; color: var(--navy); }
+  .header { padding: 28px 32px 0; max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .header-logo { font-size: 24px; font-weight: 600; letter-spacing: -0.025em; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-link, .logout-btn { background: #fff; color: var(--text-mid); border: none; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+    font-size: 13px; font-weight: 500; text-decoration: none; display: inline-block; box-shadow: var(--shadow-card); white-space: nowrap; }
+  .header-link:hover, .logout-btn:hover { background: var(--grey-50); color: var(--text); }
+  .session-timer { color: var(--text-light); font-size: 13px; white-space: nowrap; }
+  .main { padding: 24px 32px 48px; max-width: 1000px; margin: 0 auto; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: #fff; border-radius: 20px; padding: 18px 22px; box-shadow: var(--shadow-card); }
+  .stat-label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: #6B7684; margin-bottom: 6px; }
+  .stat-label::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #B0B8C1; }
+  .stat-card.pending .stat-label::after { background: var(--amber); }
+  .stat-card.done .stat-label::after { background: var(--green); }
+  .stat-value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--text) !important; font-variant-numeric: tabular-nums; }
   .stat-sub { font-size: 12px; color: var(--text-light); margin-top: 4px; }
-  .table-wrap { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
-  .table-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-  .table-title { font-size: 16px; font-weight: 600; }
-  .refresh-btn { background: var(--gray); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); }
-  .refresh-btn:hover { background: var(--border); }
+  .table-wrap { background: #fff; border-radius: 24px; box-shadow: var(--shadow-card); overflow: hidden; }
+  .table-header { padding: 20px 24px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .table-title { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .refresh-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--gray);
+    border: none; border-radius: 12px; cursor: pointer; color: var(--text-mid); }
+  .refresh-btn:hover { background: var(--border); color: var(--text); }
   table { width: 100%; border-collapse: collapse; }
-  th { background: var(--gray); padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; }
-  td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { background: #fff; padding: 13px 16px; text-align: left; font-size: 12.5px; font-weight: 500; color: var(--text-light); border-bottom: 1px solid var(--gray); white-space: nowrap; }
+  td { padding: 15px 16px; border-bottom: 1px solid var(--gray); font-size: 14px; color: var(--text-mid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:first-child, td:first-child { padding-left: 24px; }
+  th:last-child, td:last-child { padding-right: 24px; text-align: right; }
+  td.col-name { font-size: 14.5px; font-weight: 600; color: var(--text); }
   tr:last-child td { border-bottom: none; }
-  tr:hover td { background: #fafbff; }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-  .badge-active { background: #dcfce7; color: #16a34a; }
-  .badge-new { background: #ede9fe; color: #7c3aed; }
-  .action-btn { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; font-family: inherit; transition: opacity 0.2s; margin-right: 4px; }
-  .action-btn:hover { opacity: 0.8; }
-  .btn-done { background: #ede9fe; color: #7c3aed; }
-  .btn-undo { background: #fef3c7; color: #d97706; }
-  .loading { text-align: center; padding: 48px; color: var(--text-light); }
-  .empty { text-align: center; padding: 48px; color: var(--text-light); }
-  @media (max-width: 768px) { .stats { grid-template-columns: repeat(2, 1fr); } .main { padding: 16px; } table { font-size: 13px; } th, td { padding: 10px 12px; } }
+  td.col-phone a { color: inherit; text-decoration: none; }
+  tbody tr:hover td { background: var(--grey-50); }
+  tr.is-new td.col-name::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); margin-right: 8px; vertical-align: middle; }
+  .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .badge-active { background: var(--emerald-bg); color: var(--green); }
+  .badge-new { background: var(--amber-bg); color: var(--amber); }
+  .action-btn { height: 34px; padding: 0 12px; border-radius: 10px; border: none; cursor: pointer; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .btn-done { background: var(--blue); color: #fff; }
+  .btn-done:hover { background: #1B64DA; }
+  .btn-undo { background: var(--gray); color: var(--text-mid); }
+  .btn-undo:hover { background: var(--border); }
+  .loading, .empty { text-align: center; padding: 48px; color: var(--text-light); font-size: 14px; }
+  @media (max-width: 768px) {
+    .header { padding: 16px 12px 0; flex-wrap: wrap; position: relative; }
+    .header-logo { font-size: 20px; }
+    .header-right { width: 100%; }
+    .session-timer { position: absolute; top: 16px; right: 12px; font-size: 12px; line-height: 28px; }
+    .header-link, .logout-btn { padding: 7px 12px; font-size: 12.5px; }
+    .main { padding: 14px 12px 40px; }
+    .stats { gap: 10px; margin-bottom: 14px; }
+    .stat-card { padding: 12px 14px; border-radius: 16px; }
+    .stat-value { font-size: 20px; }
+    .stat-sub { font-size: 11px; }
+    /* 한 건 = 카드 한 장 */
+    .table-wrap { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+    .table-header { background: #fff; border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow-card); }
+    table, tbody { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; background: #fff; border-radius: 20px;
+      padding: 18px 20px; margin-bottom: 14px; border: 1px solid rgba(25,31,40,0.04);
+      box-shadow: 0 2px 4px rgba(25,31,40,0.06), 0 14px 32px rgba(25,31,40,0.14); }
+    tbody tr:hover td { background: transparent; }
+    td { display: block; padding: 0 !important; border: none; text-align: left !important; white-space: normal; }
+    td.col-name { grid-column: 1; grid-row: 1; font-size: 17px; }
+    td.col-status { grid-column: 2; grid-row: 1; justify-self: end; }
+    td.col-phone { grid-column: 1; grid-row: 2; font-size: 13.5px; }
+    td.col-phone a { color: var(--blue-text); text-decoration: none; }
+    td.col-date { grid-column: 1 / -1; grid-row: 3; font-size: 12.5px; color: var(--text-light); margin-top: 2px; }
+    td.col-act { grid-column: 1 / -1; grid-row: 4; margin-top: 12px; }
+    td.col-act .action-btn { width: 100%; height: 44px; border-radius: 12px; font-size: 14px; }
+    .empty, .loading { background: #fff; border-radius: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -85,10 +123,10 @@
 
 <div id="admin-screen">
   <div class="header">
-    <div class="header-logo">📋 상담 신청 관리</div>
+    <div class="header-logo">상담 신청</div>
     <div class="header-right">
       <span class="session-timer" id="session-timer"></span>
-      <a href="admin.html" class="header-link">← 구독 관리</a>
+      <a href="admin.html" class="header-link">구독 관리</a>
       <button class="logout-btn" onclick="doLogout()">로그아웃</button>
     </div>
   </div>
@@ -99,14 +137,14 @@
         <div class="stat-value" id="stat-total">-</div>
         <div class="stat-sub">누적</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card pending">
         <div class="stat-label">미처리</div>
-        <div class="stat-value" id="stat-pending" style="color:var(--purple)">-</div>
+        <div class="stat-value" id="stat-pending">-</div>
         <div class="stat-sub">대기중</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card done">
         <div class="stat-label">연락완료</div>
-        <div class="stat-value" id="stat-done" style="color:var(--green)">-</div>
+        <div class="stat-value" id="stat-done">-</div>
         <div class="stat-sub">처리됨</div>
       </div>
     </div>
@@ -114,7 +152,7 @@
     <div class="table-wrap">
       <div class="table-header">
         <div class="table-title">상담 신청 목록</div>
-        <button class="refresh-btn" onclick="loadInquiries()">🔄 새로고침</button>
+        <button class="refresh-btn" onclick="loadInquiries()" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36" stroke-linecap="round"/><path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div id="inquiry-body">
         <div class="loading">불러오는 중...</div>
@@ -237,7 +275,11 @@ async function loadInquiries() {
       const actionBtn = i.contacted
         ? `<button class="action-btn btn-undo" onclick="toggleContacted('${i.id}', false)">미처리</button>`
         : `<button class="action-btn btn-done" onclick="toggleContacted('${i.id}', true)">연락완료</button>`;
-      html += `<tr><td><strong>${escHtml(i.name)}</strong></td><td>${escHtml(i.phone)}</td><td>${date}</td><td>${statusBadge}</td><td>${actionBtn}</td></tr>`;
+      // 번호는 하이픈을 넣어 읽기 쉽게, 누르면 바로 전화 (폰)
+      const d = String(i.phone || '').replace(/\D/g, '');
+      const phone = d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : (i.phone || '-');
+      const phoneCell = d ? `<a href="tel:${escHtml(d)}">${escHtml(phone)}</a>` : escHtml(phone);
+      html += `<tr class="${i.contacted ? '' : 'is-new'}"><td class="col-name">${escHtml(i.name)}</td><td class="col-phone">${phoneCell}</td><td class="col-date">${date}</td><td class="col-status">${statusBadge}</td><td class="col-act">${actionBtn}</td></tr>`;
     });
     html += '</tbody></table>';
     document.getElementById('inquiry-body').innerHTML = html;
