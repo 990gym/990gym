@@ -119,9 +119,10 @@
   .dday.late { color: var(--red); font-weight: 600; }
   .col-join, .col-start, .col-cancelled, .col-email { color: var(--text-light); }
   .v-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; justify-self: start; min-width: 0; }
-  .plan-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .plan-basic { background: var(--gray); color: var(--text-light); border: 1px solid var(--border); }
-  .plan-standard { background: #dbeafe; color: #1d4ed8; }
+  .plan-chip { display: inline-block; padding: 2px 9px; border-radius: 4px; font-size: 12px; font-weight: 700;
+    white-space: nowrap; letter-spacing: -0.2px; }
+  .plan-basic { background: white; color: #475569; box-shadow: inset 0 0 0 1.5px #cbd5e1; }
+  .plan-standard { background: var(--blue); color: white; }
   .plan-premium { background: var(--navy); color: white; }
   .m-status { display: none; }
   .btn-manage { background: var(--gray); color: var(--text); border: 1px solid var(--border); }
@@ -155,10 +156,15 @@
   .todo-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: white; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
   .todo-item small { color: var(--text-light); margin-left: 6px; }
   .todo-item.urgent { border-left: 4px solid #dc2626; }
-  .promo-tag { display: inline-block; margin: 2px 0 0 4px; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-  .promo-wait { background: #fce7f3; color: #db2777; }
-  .promo-ok { background: #dcfce7; color: #16a34a; }
-  .addon-tag { display: inline-block; margin: 2px 0 0 4px; padding: 1px 7px; border-radius: 10px; background: #ede9fe; color: #7c3aed; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  /* 플랜 · 부가서비스 · 프로모션은 성격이 달라 모양부터 다르게 한다.
+     플랜은 한 사람에 하나(등급) → 사각 칩 / 부가서비스는 덧붙인 것 → 점선 알약 /
+     프로모션은 조치가 필요한 상태 → 칩이 아니라 아이콘 + 색 글자 */
+  .promo-tag { display: inline-flex; align-items: center; gap: 3px; padding: 0; background: none;
+    border-radius: 0; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .promo-wait { color: #db2777; }
+  .promo-ok { color: #16a34a; }
+  .addon-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: transparent;
+    border: 1px dashed #b39ff5; color: #7c3aed; font-size: 11px; font-weight: 600; white-space: nowrap; }
   .addon-opt { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; cursor: pointer; }
   .addon-opt input { width: 18px; height: 18px; margin: 0; }
   .addon-opt span { flex: 1; }
@@ -1090,7 +1096,7 @@ function renderTable() {
       <td class="col-name" data-label="이름"><button class="name-link" onclick="openHistory('${s.id}')" title="구독 이력 보기">${escHtml(s.name||'-')}</button><span class="m-status">${statusBadge}</span></td>
       <td class="col-phone" data-label="연락처">${escHtml(fmtPhone(s.phone))}</td>
       <td class="col-email" data-label="이메일">${escHtml(s.email||'-')}</td>
-      <td class="col-plan" data-label="플랜"><span class="v-wrap">${planChip(s.plan)}${validAddons(s).map(a => `<span class="addon-tag">+${ADDONS[a].short}</span>`).join('')}${s.promo ? (s.price_consent_at ? '<span class="promo-tag promo-ok">첫달50% · 정가동의</span>' : '<span class="promo-tag promo-wait">첫달50% · 동의대기</span>') : ''}</span></td>
+      <td class="col-plan" data-label="플랜"><span class="v-wrap">${planChip(s.plan)}${validAddons(s).map(a => `<span class="addon-tag">+${ADDONS[a].short}</span>`).join('')}${s.promo ? (s.price_consent_at ? '<span class="promo-tag promo-ok">✓ 첫달50% 정가동의</span>' : '<span class="promo-tag promo-wait">⚠ 첫달50% 동의대기</span>') : ''}</span></td>
       <td class="col-status" data-label="상태">${statusBadge}</td>
       <td class="col-churn" data-label="이탈사유">${churnCell}</td>
       <td class="col-join" data-label="가입일">${date}</td>
