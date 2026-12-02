@@ -181,11 +181,7 @@
   .opt-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .opt-none-m { display: none; }
   .m-status { display: none; }
-  .btn-manage { display: inline-flex; align-items: center; justify-content: center; padding: 4px;
-    background: none; border: none; color: #94a3b8; }
-  .btn-manage:hover { background: none; color: var(--blue); opacity: 1; }
-  .btn-manage svg { display: block; filter: drop-shadow(0 1.5px 1px rgba(15, 23, 42, 0.45)) drop-shadow(0 0 0.5px rgba(255,255,255,0.9)); }
-  .btn-manage:hover .gear-body { fill: var(--blue); }
+  .btn-manage { display: inline-flex; align-items: center; justify-content: center; border: none; }
   /* 기본은 꼭 필요한 칸만. '자세히'로 나머지를 편다 */
   .sub-table.lean .col-email, .sub-table.lean .col-churn, .sub-table.lean .col-cancelled { display: none; }
   .lean-btn { background: var(--gray); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text-light); }
@@ -288,6 +284,69 @@
   @media (max-width: 1100px) { .col-email { display: none; } }
   @media (max-width: 1024px) { .col-join { display: none; } }
   @media (max-width: 1200px) { .col-start { display: none; } }
+  /* ===== 토스풍 2차 — 테두리 대신 여백·그림자·둥근 모서리로 구획 ===== */
+  :root { --blue: #3182F6; --blue-bg: #E8F3FF; --blue-text: #1B64DA; --emerald: #00A859; --emerald-bg: #E8F8F0;
+    --rose: #F04452; --rose-bg: #FFF0F0; --amber-bg: #FFF7E6; --violet-bg: #F3E8FF; --grey-50: #F9FAFB;
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.03); --shadow-hover: 0 6px 20px rgba(0,0,0,0.05); }
+  .stat-card { border: none; border-radius: 20px; box-shadow: var(--shadow-card); outline: 2px solid transparent;
+    transition: transform .16s ease, box-shadow .16s ease, outline-color .16s ease; }
+  .stat-card[data-k] { cursor: pointer; }
+  .stat-card[data-k]:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .stat-card.on { outline-color: var(--blue); background: #FAFCFF; }
+  .table-wrap { border: none; border-radius: 24px; box-shadow: var(--shadow-card); }
+  .table-title { display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: -0.02em; }
+  .count-pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: var(--blue-bg);
+    color: var(--blue-text); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .table-header { border-bottom: none; padding-bottom: 14px; }
+  .search-input { height: 40px; width: 240px; padding: 0 30px 0 38px; border-radius: 14px; border: 1.5px solid transparent;
+    background: var(--gray) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B95A1' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 13px center / 16px; }
+  .search-input:focus { background-color: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,130,246,0.14); }
+  .lean-btn, .refresh-btn, .sort-select { height: 40px; padding: 0 14px; border: none; border-radius: 12px;
+    background: var(--gray); color: var(--text-mid); font-weight: 500; }
+  .lean-btn:hover, .refresh-btn:hover { background: var(--border); color: var(--text); }
+  .status-tab, .plan-filter, .chip-toggle { height: 36px; border: none; border-radius: 999px; background: var(--gray); }
+  .status-tab:hover, .chip-toggle:hover { background: var(--border); }
+  .status-tab.on { background: var(--navy); color: #fff; }
+  .chip-toggle.on { background: var(--blue-bg); color: var(--blue-text); }
+  .filter-row { border-bottom: 1px solid var(--gray); }
+  .sub-table th { background: #fff; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12.5px;
+    color: var(--text-light); padding: 13px 16px; border-bottom: 1px solid var(--gray); }
+  .sub-table th.sortable:hover { background: var(--grey-50); }
+  .sub-table td { padding: 15px 16px; border-bottom: 1px solid var(--gray); color: var(--text-mid); }
+  .sub-table th:first-child, .sub-table td:first-child { padding-left: 24px; }
+  .sub-table th:last-child, .sub-table td:last-child { padding-right: 24px; }
+  .sub-table tbody tr:hover td { background: var(--grey-50); }
+  .sub-table td.col-name { max-width: none; white-space: nowrap; }
+  .ident { display: inline-flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 600; flex-shrink: 0; }
+  .av-0 { background: #E8F3FF; color: #1B64DA; } .av-1 { background: #E8F8F0; color: #00A859; }
+  .av-2 { background: #F3E8FF; color: #7C3AED; } .av-3 { background: #FFF7E6; color: #D97706; }
+  .av-4 { background: #FFF0F0; color: #F04452; }
+  .sub-table .name-link { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .sub-table tbody tr:hover .name-link { color: var(--blue); }
+  .badge { padding: 4px 10px; border-radius: 999px; font-weight: 500; }
+  .badge-active { background: var(--emerald-bg); color: var(--emerald); }
+  .badge-cancelled { background: var(--rose-bg); color: var(--rose); }
+  .plan-badge { padding: 4px 10px; border-radius: 8px; font-size: 12.5px; }
+  .plan-badge.basic { background: var(--gray); color: var(--text-mid); }
+  .plan-badge.standard { background: var(--blue-bg); color: var(--blue-text); font-size: 12.5px; }
+  .plan-badge.premium { background: var(--violet-bg); border: none; font-size: 12.5px; }
+  .addon-chip { padding: 4px 9px; border-radius: 8px; border-color: var(--border); color: var(--text-mid); }
+  .promo-tag { padding: 4px 9px; border-radius: 8px; }
+  .promo-tag .warn-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .promo-tag svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .v-strong { font-weight: 600; color: var(--text); }
+  .dday { padding: 2px 7px; border-radius: 6px; font-size: 11.5px; background: var(--gray); }
+  .dday.soon { background: var(--blue-bg); color: var(--blue-text); }
+  .dday.urgent { background: var(--amber-bg); color: var(--amber); }
+  .btn-manage { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--gray); color: var(--text-mid);
+    font-size: 12.5px; font-weight: 500; }
+  .btn-manage:hover { background: var(--border); color: var(--text); opacity: 1; }
+  .btn-manage .mg-chev { display: none; width: 16px; height: 16px; color: #B0B8C1; }
+  .mini-toast { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 12px 18px;
+    background: rgba(25,31,40,0.92); font-size: 13.5px; }
+  .mini-toast svg { width: 16px; height: 16px; color: #34D399; flex-shrink: 0; }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
@@ -304,46 +363,59 @@
        머리(이름·연락처 | 상태·톱니) → 플랜 상자 → 날짜 3칸 */
     .sub-table thead { display: none; }
     .sub-table, .sub-table tbody { display: block; width: 100%; }
-    .sub-table tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
-      padding: 14px; border-bottom: 1px solid var(--border); align-items: start; }
-    .sub-table tr:last-child { border-bottom: none; }
-    .sub-table td { display: block; padding: 0; border: none; white-space: normal;
+    .table-wrap { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+    .table-header { background: #fff; border-radius: 20px 20px 0 0; }
+    .filter-row { background: #fff; border-radius: 0 0 20px 20px; border-bottom: none; margin-bottom: 12px;
+      box-shadow: var(--shadow-card); }
+    .sub-table tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: #fff;
+      padding: 16px 18px; border-radius: 20px; margin-bottom: 12px; box-shadow: var(--shadow-card); align-items: start; }
+    .sub-table tr:last-child { margin-bottom: 0; }
+    .sub-table tbody tr:hover td { background: transparent; }
+    .sub-table tbody tr:active { transform: scale(0.985); }
+    .avatar { display: none; }
+    .sub-table th:first-child, .sub-table td:first-child, .sub-table td:last-child { padding-left: 0; padding-right: 0; }
+    .btn-manage { background: none; padding: 0; height: auto; }
+    .btn-manage .mg-text { display: none; }
+    .btn-manage .mg-chev { display: block; }
+    .search-input { width: 100%; }
+    .sub-table td { display: block; padding: 0; border: none; white-space: normal; background: transparent;
       min-width: 0; max-width: none; font-size: 13px; }
     .sub-table td::before { content: attr(data-m); display: block; font-size: 11px;
       color: var(--text-light); margin-bottom: 2px; }
     /* 머리 */
     .sub-table td.col-name { grid-column: 1 / 3; grid-row: 1; }
     .sub-table td.col-name::before { display: none; }
-    .sub-table td.col-name .name-link { font-size: 15px; font-weight: 600; }
+    .sub-table td.col-name .name-link { font-size: 16px; font-weight: 600; }
+    .sub-table td.col-phone .phone-btn { color: var(--text-light); }
     .sub-table td.col-phone { grid-column: 1 / 3; grid-row: 2; }
     .sub-table td.col-phone::before { display: none; }
     .sub-table td.col-actions { grid-column: 3; grid-row: 1 / 3; display: flex;
       justify-content: flex-end; align-items: center; gap: 6px; }
     .sub-table td.col-actions::before { display: none; }
     .m-status { display: inline-flex; }
+    .m-status .resume-date { display: none; }   /* 재시작일은 '다음결제일' 칸에 이미 있다 */
     .sub-table td.col-status { display: none; }          /* 머리로 올렸다 */
     /* 플랜 상자 — 플랜과 옵션을 한 덩어리로 묶어 날짜와 분리한다 */
     .sub-table td.col-plan, .sub-table td.col-options { grid-column: 1 / -1;
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      background: var(--subtle); border: 1px solid var(--border-subtle); padding: 0 12px; }
+      background: var(--grey-50); border: none; padding: 0 14px; }
     .sub-table td.col-plan::before, .sub-table td.col-options::before { margin-bottom: 0; }
-    .sub-table td.col-plan { grid-row: 3; margin-top: 10px; border-bottom: none;
-      border-radius: 10px 10px 0 0; padding-top: 9px; padding-bottom: 7px; }
-    .sub-table td.col-options { grid-row: 4; border-top: 1px solid var(--border);
-      border-radius: 0 0 10px 10px; padding-top: 8px; padding-bottom: 10px; }
+    .sub-table td.col-plan { grid-row: 3; margin-top: 12px; justify-content: space-between;
+      border-radius: 14px 14px 0 0; padding-top: 11px; padding-bottom: 9px; }
+    .sub-table td.col-options { grid-row: 4; border-radius: 0 0 14px 14px; padding-top: 9px; padding-bottom: 11px;
+      box-shadow: inset 0 1px 0 var(--border); }
     .opt-none-d { display: none; }
     .opt-none-m { display: inline; font-size: 12px; color: var(--text-light); }
     /* 옵션이 없으면 줄을 접어 카드를 한 줄만큼 줄인다 */
     .sub-table tr.no-opt td.col-options { display: none; }
-    .sub-table tr.no-opt td.col-plan { border-radius: 10px; border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 10px; }
+    .sub-table tr.no-opt td.col-plan { border-radius: 14px; padding-bottom: 11px; }
     /* 날짜 3칸 */
     .sub-table td.col-join { grid-column: 1; grid-row: 5; }
     .sub-table td.col-start { grid-column: 2; grid-row: 5; }
     .sub-table td.col-billing { grid-column: 3; grid-row: 5; }
     .sub-table td.col-join, .sub-table td.col-start, .sub-table td.col-billing {
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle);
-      font-size: 12.5px; color: var(--text-mid); }
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gray);
+      font-size: 13px; color: var(--text-mid); }
     .sub-table td.col-billing .v-wrap { flex-wrap: wrap; gap: 4px; }
     /* '자세히'로 펴는 칸 */
     .sub-table td.col-email { grid-column: 1 / -1; grid-row: 6; margin-top: 10px; }
@@ -386,11 +458,6 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="gear-grad" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#9aa8bb"/><stop offset="1" stop-color="#5b6880"/>
-  </linearGradient>
-</defs></svg>
 
 <div id="login-screen">
   <div class="login-box">
@@ -417,22 +484,22 @@
   </div>
   <div class="main">
     <div class="stats">
-      <div class="stat-card">
+      <div class="stat-card" data-k="전체" onclick="setStatusFilter('전체')" title="눌러서 목록 걸러 보기">
         <div class="stat-label">전체 구독자</div>
         <div class="stat-value" id="stat-total">-</div>
         <div class="stat-sub">누적</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" data-k="활성" onclick="setStatusFilter('활성')" title="눌러서 목록 걸러 보기">
         <div class="stat-label">활성 구독자</div>
         <div class="stat-value" id="stat-active" style="color:var(--green)">-</div>
         <div class="stat-sub" id="stat-active-sub">현재</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" data-k="해지" onclick="setStatusFilter('해지')" title="눌러서 목록 걸러 보기">
         <div class="stat-label">해지 회원</div>
         <div class="stat-value" id="stat-cancelled" style="color:var(--red)">-</div>
         <div class="stat-sub">누적</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" data-k="결제실패" onclick="setStatusFilter('결제실패')" title="눌러서 목록 걸러 보기">
         <div class="stat-label">결제실패</div>
         <div class="stat-value" id="stat-failed" style="color:var(--orange)">-</div>
         <div class="stat-sub">현재 · 카드 확인 필요</div>
@@ -452,7 +519,7 @@
 
     <div class="table-wrap">
       <div class="table-header">
-        <div class="table-title">구독 회원 목록</div>
+        <div class="table-title">구독 회원 목록<span class="count-pill" id="sub-count"></span></div>
         <div class="table-tools">
           <span class="search-count" id="search-count"></span>
           <div class="search-wrap">
@@ -1041,6 +1108,10 @@ const STATUS_TABS = [
   { key: '전체',     always: true,  match: () => true },
   { key: '활성',     always: true,  match: s => s.status === 'active' },
   { key: '동의대기', always: false, match: s => isPromoWaiting(s) },
+  { key: '7일 내 결제', always: false, match: s => {
+      if (s.status !== 'active' || !s.next_billing_date) return false;
+      const d = diffDaysYmd(todayKST(), String(s.next_billing_date).slice(0, 10));
+      return d >= 0 && d <= 7; } },
   { key: '쉬는 중',  always: false, match: s => s.status === 'paused' },
   { key: '결제실패', always: false, match: s => s.status === 'payment_failed' },
   { key: '해지',     always: false, match: s => s.status === 'cancelled' }
@@ -1056,6 +1127,7 @@ function toggleLockerOnly() {
 }
 
 function renderStatusTabs() {
+  document.querySelectorAll('.stat-card[data-k]').forEach(c => c.classList.toggle('on', c.dataset.k === statusFilter));
   const box = document.getElementById('status-tabs');
   if (!box) return;
   box.innerHTML = STATUS_TABS.map(t => {
@@ -1157,13 +1229,21 @@ function dDayTag(ymd) {
   const d = diffDaysYmd(todayKST(), String(ymd).slice(0, 10));
   if (!Number.isFinite(d)) return '';
   if (d < 0) return `<span class="dday late">${-d}일 지남</span>`;
-  if (d === 0) return '<span class="dday soon">오늘</span>';
-  if (d <= 7) return `<span class="dday soon">${d}일 뒤</span>`;
+  if (d === 0) return '<span class="dday urgent">오늘</span>';
+  if (d <= 3) return `<span class="dday urgent">${d}일 뒤</span>`;   // 코앞은 주황
+  if (d <= 7) return `<span class="dday soon">${d}일 뒤</span>`;     // 이번 주는 파랑
   return `<span class="dday">${d}일 뒤</span>`;
 }
 
 const SVG_CROWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5v-2z"/></svg>';
 const SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4" stroke-linecap="round"/></svg>';
+const SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SVG_CHEV = '<svg class="mg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function avatarOf(s) {
+  const key = String(s.id || s.name || '');
+  let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return `<span class="avatar av-${h % 5}">${escHtml(String(s.name || '?').charAt(0))}</span>`;
+}
 const SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
 
 // 플랜은 등급이 올라갈수록 형태가 올라간다 — 점 → 알약 → 테두리+왕관.
@@ -1181,8 +1261,8 @@ function optionsCell(s) {
   const parts = validAddons(s).map(a => `<span class="addon-chip">${SVG_LOCK}${escHtml(ADDONS[a].short)}</span>`);
   if (s.promo) {
     parts.push(s.price_consent_at
-      ? '<span class="promo-tag promo-ok">첫달50% · 정가동의</span>'
-      : '<span class="promo-tag promo-wait">첫달50% · 동의대기</span>');
+      ? `<span class="promo-tag promo-ok">${SVG_CHECK}첫달 50% · 정가동의</span>`
+      : '<span class="promo-tag promo-wait"><span class="warn-dot"></span>첫달 50% · 동의대기</span>');
   }
   if (!parts.length) return '<span class="opt-none-d">-</span><span class="opt-none-m">추가 옵션 없음</span>';
   return `<span class="opt-wrap">${parts.join('')}</span>`;
@@ -1201,7 +1281,7 @@ let miniToastTimer = null;
 function flashToast(msg) {
   let el = document.getElementById('mini-toast');
   if (!el) { el = document.createElement('div'); el.id = 'mini-toast'; el.className = 'mini-toast'; document.body.appendChild(el); }
-  el.textContent = msg; el.classList.add('on');
+  el.innerHTML = SVG_CHECK + '<span></span>'; el.lastChild.textContent = msg; el.classList.add('on');
   if (miniToastTimer) clearTimeout(miniToastTimer);
   miniToastTimer = setTimeout(() => el.classList.remove('on'), 2200);
 }
@@ -1211,6 +1291,8 @@ function renderTable() {
   const list = visibleSubscribers();
   const countEl = document.getElementById('search-count');
   if (countEl) countEl.textContent = (searchQuery || '').trim() ? `${list.length}명 검색됨` : '';
+  const pill = document.getElementById('sub-count');
+  if (pill) pill.textContent = `총 ${list.length}명`;
   if (!subscribers.length) {
     document.getElementById('table-body').innerHTML = '<div class="empty">등록된 구독자가 없습니다.</div>';
     return;
@@ -1261,7 +1343,7 @@ function renderTable() {
     }
     const hasOpt = validAddons(s).length > 0 || !!s.promo;
     html += `<tr class="${hasOpt ? '' : 'no-opt'}" onclick="openHistory('${s.id}')">
-      <td class="col-name" data-label="이름"><button class="name-link" onclick="event.stopPropagation(); openHistory('${s.id}')" title="구독 이력 보기">${escHtml(s.name||'-')}</button></td>
+      <td class="col-name" data-label="이름"><span class="ident">${avatarOf(s)}<button class="name-link" onclick="event.stopPropagation(); openHistory('${s.id}')" title="구독 이력 보기">${escHtml(s.name||'-')}</button></span></td>
       <td class="col-phone" data-label="연락처" data-m="연락처"><button class="phone-btn" onclick="event.stopPropagation(); copyPhone('${escHtml(fmtPhone(s.phone))}', nameOf('${s.id}'))" title="연락처 복사"><span>${escHtml(fmtPhone(s.phone))}</span>${SVG_COPY}</button></td>
       <td class="col-email" data-label="이메일">${escHtml(s.email||'-')}</td>
       <td class="col-plan" data-label="플랜" data-m="플랜"><span class="v-wrap">${planChip(s.plan)}</span></td>
@@ -1272,7 +1354,7 @@ function renderTable() {
       <td class="col-start" data-label="운동시작일" data-m="운동시작일">${startDate}</td>
       <td class="col-cancelled" data-label="해지일" data-m="해지">${cancelledAt}</td>
       <td class="col-billing" data-label="다음결제일" data-m="다음결제일">${nextBilling}</td>
-      <td class="col-actions" data-label="관리"><div class="actions"><span class="m-status">${statusBadge}</span><button class="action-btn btn-manage" onclick="openHistory('${s.id}')" title="관리" aria-label="관리"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path class="gear-body" fill="url(#gear-grad)" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.9 2h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.47a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.49.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path></svg></button></div></td>
+      <td class="col-actions" data-label="관리"><div class="actions"><span class="m-status">${statusBadge}</span><button class="action-btn btn-manage" onclick="event.stopPropagation(); openHistory('${s.id}')" title="관리" aria-label="관리"><span class="mg-text">관리</span>${SVG_CHEV}</button></div></td>
     </tr>`;
   });
   html += '</tbody></table>';
