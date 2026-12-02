@@ -847,8 +847,10 @@ function token() { const k = keptToken(); if (k) return k; try { return sessionS
 // 서울 서버가 대답을 못 하면 알아서 미국 서버로 다시 보낸다 (고치는 요청은 서버에 닿지 않았을 때만)
 const FAST = window.CRM_API_BASE ? null : 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/crm';
 const VIA_US = ['notionSync', 'pushKey', 'pushSubscribe', 'pushTest', 'reportPush']; // 출석 알림은 입실 태블릿과 같은 미국 서버에서
+let REV = null, tdStale = false, detailSig = ''; // REV: 서버가 알려 준 '마지막으로 바뀐 시각' (다른 기기에서 바뀐 것을 알아채는 데 쓴다)
 async function call(path, body) {
   const t = token();
+  if (path === 'crm' && REV && body.action !== 'rev' && READS.includes(body.action)) body = { ...body, rev: REV };
   const opt = { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(body) };
   let res = null;
   if (path === 'crm' && FAST && !VIA_US.includes(body.action)) {
@@ -862,10 +864,11 @@ async function call(path, body) {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && body.action !== 'login') { logout(); throw new Error('로그인이 필요해요'); }
   if (!res.ok) throw new Error(data.error || `오류 (${res.status})`);
+  if (data && data._rev) { if (REV != null && data._rev > REV) REV = data._rev; delete data._rev; }
   return data;
 }
 // 보기 요청 목록 (서울 서버가 안 될 때 미국 서버로 다시 보내도 되는 것)
-const READS = ['pushKey', 'pushWho', 'memberAttendance', 'smsTemplates', 'doneLog', 'renewEngine', 'renewCheck', 'todayQueue', 'products', 'regInquiries', 'dashboard', 'members', 'member', 'revenue', 'salesDays', 'salesYear', 'reportV2', 'report', 'inquiryList', 'ptBoard', 'lockerBoard', 'msgRules', 'staffList', 'financeGet', 'attendanceDay', 'subSearch', 'staffAttendance'];
+const READS = ['rev', 'pushKey', 'pushWho', 'memberAttendance', 'smsTemplates', 'doneLog', 'renewEngine', 'renewCheck', 'todayQueue', 'products', 'regInquiries', 'dashboard', 'members', 'member', 'revenue', 'salesDays', 'salesYear', 'reportV2', 'report', 'inquiryList', 'ptBoard', 'lockerBoard', 'msgRules', 'staffList', 'financeGet', 'attendanceDay', 'subSearch', 'staffAttendance'];
 const crm = (action, params = {}) => call('crm', { action, ...params });
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2600); }
 
@@ -1011,6 +1014,7 @@ function go(tab, fromHistory) {
   $('more-sheet').classList.add('hidden');
   $('page-title').textContent = TITLES[tab];
   window.scrollTo(0, 0);
+  if (tab === 'today' && tdStale) { tdStale = false; loadToday(); }
   if (tab === 'lockers' && !lockersLoaded) loadLockers();
   if (tab === 'members' && !listLoaded) loadList();
   if (tab === 'sales' && !salesLoaded) loadSales();
@@ -2431,13 +2435,13 @@ const passLabel = (m) => esc(m.pass_name || m.usage_tag || '-') + (m.pt_name ? '
 // 처음 등록 2주 안: '신규' 네모 대신 눈에 띄는 동그란 NEW (며칠째인지 함께)
 const newDay = (m) => { if (!m.first_started_on) return null; const d = Math.floor((Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) - Date.parse(m.first_started_on)) / 864e5) + 1; return d <= 14 ? d : null; };
 const newTag = () => '';
-async function loadList(append = false) {
+async function loadList(append = false, silent = false) {
   listLoaded = true; renderChips();
   if (!append && !selected) $('detail').classList.add('hidden'); // 폰: 고른 회원이 없으면 상세를 숨긴다 (넓은 화면은 lg:block 으로 항상 보임)
   const label = listState.q ? `'${esc(listState.q)}' 검색` : listState.stage === '유지' ? '유지 · 정착 + 2주 미출석' : (CHIPS.find((c) => c[0] === listState.stage) || CHIPS[0])[1];
   $('list-title').innerHTML = label + (listState.q ? ` <button id="list-inq" class="ml-2 text-xs font-bold text-blue-600 hover:underline">문의 기록에서 찾기 →</button>` : '');
   const li = $('list-inq'); if (li) li.onclick = () => openInquiry(listState.q);
-  if (!append) { $('list').innerHTML = $('mtable').innerHTML = ''; $('list').innerHTML = '<p class="p-6 text-center text-sm text-slate-500">불러오는 중…</p>'; $('mtable').innerHTML = '<tr><td colspan="7" class="p-6 text-center text-sm text-slate-500">불러오는 중…</td></tr>'; }
+  if (!append && !silent) { $('list').innerHTML = $('mtable').innerHTML = ''; $('list').innerHTML = '<p class="p-6 text-center text-sm text-slate-500">불러오는 중…</p>'; $('mtable').innerHTML = '<tr><td colspan="7" class="p-6 text-center text-sm text-slate-500">불러오는 중…</td></tr>'; }
   try {
     const r = await crm('members', { stage: listState.stage, q: listState.q, offset: listState.offset, limit: 60, sort: listSort.key, dir: listSort.dir });
     listSort = { key: r.sort, dir: r.dir }; renderSortUI();
@@ -2550,6 +2554,7 @@ async function openMember(id, fromList, fromHistory, byClick) {
   try { const r = await crm('member', { id }); renderDetail(r); if (byClick && mpWide() && selected === id) mpOpen(r); } catch (e) { box.innerHTML = `<p class="text-sm text-rose-600 font-bold text-center py-10">${esc(e.message)}</p>`; }
 }
 function renderDetail(r) {
+  detailSig = sigOf(r);
   const m = r.member, box = $('detail');
   const active = r.passes.filter((p) => ['사용 중', '예정', '홀딩'].includes(p.status));
   const main = active.filter((p) => kindOf(p) !== 'PT').sort((a, b) => String(b.ends_on).localeCompare(String(a.ends_on)))[0];
@@ -3162,12 +3167,52 @@ function renderAttendance() {
 }
 // 출석부를 오늘 날짜로 열어 둔 동안에는 30초마다 조용히 새로 고친다 (실시간 현황판)
 let atBusy = false;
-setInterval(async () => {
+async function atRefresh() {
   if (atBusy || document.hidden || $('att-modal').classList.contains('hidden') || !AT || AT.date !== AT.today) return;
   atBusy = true;
   try { const a = await crm('attendanceDay', { date: AT.date }); if (!$('att-modal').classList.contains('hidden') && AT && a.date === atDate) { const sc = $('at-list').scrollTop; AT = a; renderAttendance(); icons(); $('at-list').scrollTop = sc; } } catch (e) {}
   atBusy = false;
-}, 30000);
+}
+setInterval(atRefresh, 30000);
+
+// ── 다른 기기에서 바뀐 것도 바로 보이게 ──
+// 10초마다 서버에 '마지막으로 바뀐 시각'만 가볍게 묻는다. 달라졌으면 지금 보고 있는 화면을 조용히 다시 불러온다.
+// 무언가 입력하거나 창을 띄워 둔 동안에는 건드리지 않고, 끝나면 그때 불러온다. 화면을 안 보고 있을 때(다른 탭·화면 꺼짐)는 묻지 않는다.
+let liveWait = false, liveBusyNow = false;
+const sigOf = (r) => { try { return JSON.stringify({ ...r, member: { ...r.member, photo_url: null } }); } catch (e) { return String(Math.random()); } };
+function liveHold() {
+  if (['done-modal', 'pass-modal', 'reg-modal', 'sub-modal', 'ma-modal'].some((id) => $(id) && !$(id).classList.contains('hidden'))) return true;
+  if ([...document.querySelectorAll('body > div.fixed.inset-0')].some((w) => !['att-modal', 'mpage', 'login', 'app', 'toast', 'more-sheet'].includes(w.id) && !w.classList.contains('hidden') && !w.id)) return true; // 떠 있는 시트
+  const a = document.activeElement;
+  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(a.id === 'm-q' && !a.value));
+}
+async function liveRefresh() {
+  if (liveBusyNow) { liveWait = true; return; }
+  atRefresh(); // 출석부는 열려 있으면 바로
+  if (liveHold()) { liveWait = true; return; }
+  liveWait = false; liveBusyNow = true;
+  try {
+    salesLoaded = false; rpLoaded = false; inqLoaded = current === 'inquiry'; ptLoaded = current === 'pt' ? ptLoaded : false; lockersLoaded = current === 'lockers'; listLoaded = current === 'members' ? listLoaded : false;
+    const jobs = [loadDash()];
+    if (current === 'today') jobs.push(loadToday()); else tdStale = true;
+    if (current === 'members') { if (listState.offset === 0) jobs.push(loadList(false, true)); else listLoaded = false; }
+    if (current === 'lockers') jobs.push(crm('lockerBoard').then((d) => { lockerData = d; renderLockers(); }));
+    if (current === 'inquiry') jobs.push(loadInquiries());
+    const mid = MP.open ? MP.id : (current === 'members' && selected ? selected : null);
+    if (mid) jobs.push(crm('member', { id: mid }).then((r) => { if (liveHold()) return; if ((MP.open ? MP.id : selected) === mid && sigOf(r) !== detailSig) { renderDetail(r); if (MP.open) mpLoadAtt(MP.month); } })); // 그 회원에게 바뀐 게 없으면 그대로 둔다
+    await Promise.allSettled(jobs);
+  } catch (e) {}
+  liveBusyNow = false;
+}
+let revBusy = false;
+async function revCheck() {
+  if (revBusy || document.hidden || !token() || $('app').classList.contains('hidden')) return;
+  revBusy = true;
+  try { const r = await crm('rev'); if (REV == null) REV = r.t; else if (r.t > REV) { REV = r.t; await liveRefresh(); } else if (liveWait && !liveHold()) await liveRefresh(); } catch (e) {}
+  revBusy = false;
+}
+setInterval(revCheck, 10000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revCheck(); });
 $('at-close').onclick = () => $('att-modal').classList.add('hidden');
 $('att-modal').addEventListener('click', (e) => { if (e.target.id === 'att-modal') $('att-modal').classList.add('hidden'); });
 $('at-prev').onclick = () => { atTab = 'all'; openAttendance(addDays(atDate, -1)); };
