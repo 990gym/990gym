@@ -134,6 +134,8 @@
   .billing-row label { width: 84px; color: var(--text-light); flex-shrink: 0; white-space: nowrap; }
   .billing-row input { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; outline: none; min-width: 0; }
   .billing-row input:focus { border-color: var(--blue); }
+  .billing-row select { flex: 1; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; outline: none; min-width: 0; background: white; color: var(--text); }
+  .billing-row select:focus { border-color: var(--blue); }
   .billing-quick { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   .billing-quick button { padding: 6px 10px; border: 1px solid var(--border); background: white; border-radius: 6px; font-size: 12px; font-family: inherit; cursor: pointer; }
   .billing-quick button:hover { background: var(--gray); }
@@ -480,6 +482,14 @@
       <label>새 결제일</label>
       <input type="date" id="billing-date" oninput="onBillingDateInput()">
     </div>
+    <div class="billing-row">
+      <label>바꾸는 이유</label>
+      <select id="billing-reason-select" onchange="onBillingReasonChange()"></select>
+    </div>
+    <div class="billing-row" id="billing-reason-etc-row" style="display:none;">
+      <label></label>
+      <input type="text" id="billing-reason-etc" maxlength="60" placeholder="이유를 적어 주세요" oninput="renderBillingPreview()">
+    </div>
     <div class="billing-preview" id="billing-preview"></div>
     <div class="billing-error" id="billing-error"></div>
     <div style="font-size:12px;color:var(--text-light);margin-top:10px;">자동결제는 결제일 당일 오후 6시에 진행됩니다. 오늘 이전 날짜는 저장할 수 없습니다.</div>
@@ -542,6 +552,8 @@ const monthlyAmount = (s) => (PLAN_PRICES[s.plan] || 0) + validAddons(s).reduce(
 // 스피닝 첫 달 50%: 손님이 정가 전환에 동의해야 다음 달 결제됨 (동의 없으면 결제일에 자동 종료)
 const isPromoWaiting = (s) => !!s.promo && !s.price_consent_at;
 const expectedAmount = (s) => (isPromoWaiting(s) ? 0 : monthlyAmount(s));
+// 결제일을 왜 옮겼는지 — 이력에 남는다
+const BILLING_REASONS = ['회원 요청(며칠만 미루기)', '운동 시작이 늦어짐', '시설 문제 보상', '결제 실패 후 재시도', '등록 실수 정정', '기타'];
 const CHURN_REASONS = ['기간권 전환', '이사', '개인사정', '운동중단', '부상', '가격 부담', '타 시설 이동', '기타'];
 const SESSION_TIMEOUT = 2 * 60 * 60 * 1000;   // 2시간 동안 아무 조작이 없으면 자동 로그아웃 (인포 데스크라 회원 정보 보호)
 
@@ -1300,7 +1312,8 @@ async function confirmAddonChange() {
 // subscription_events 표(Supabase 트리거가 자동 기록)를 시간순으로 보여준다.
 // 표가 아직 없으면 subscribers 의 가입일/해지일만으로 간단히 보여준다.
 const EVENT_LABELS = {
-  signup: '가입', cancel: '해지', return: '복귀', payment_failed: '결제 실패', plan_change: '플랜 변경', pause: '쉬어가기'
+  signup: '가입', cancel: '해지', return: '복귀', payment_failed: '결제 실패', plan_change: '플랜 변경', pause: '쉬어가기',
+  start_date: '운동시작일 설정', billing_change: '결제일 조정'
 };
 
 function fmtKstDate(iso) {
@@ -1396,6 +1409,8 @@ function renderHistory(s, events, tableMissing) {
     else if (e.event_type === 'plan_change') detail = `${e.from_plan || '?'} → ${e.plan || '?'}`;
     else if (e.event_type === 'cancel') detail = `사유: ${e.reason || '미입력'}`;
     else if (e.event_type === 'payment_failed') detail = '자동결제가 되지 않았어요 (잔액 부족·카드 만료 등)';
+    else if (e.event_type === 'start_date') detail = e.reason || '';
+    else if (e.event_type === 'billing_change') detail = `사유: ${e.reason || '미입력'}`;
     if (e.note && !isUnknownDate(e) && !isEstimated(e)) detail += detail ? ` · ${e.note}` : e.note;
     const date = isUnknownDate(e) ? '날짜 미상' : fmtKstDate(t) + (isEstimated(e) ? ' 무렵' : '');
     return `<li class="tl-item tl-${escHtml(e.event_type)}">
@@ -1581,6 +1596,11 @@ function openBillingModal(id) {
   dateInput.min = addDaysYmd(today, 1);
   dateInput.value = '';
   document.getElementById('billing-days').value = '';
+  const rsel = document.getElementById('billing-reason-select');
+  rsel.innerHTML = '<option value="">선택해 주세요</option>' + BILLING_REASONS.map(r => `<option value="${r}">${r}</option>`).join('');
+  rsel.value = '';
+  document.getElementById('billing-reason-etc').value = '';
+  document.getElementById('billing-reason-etc-row').style.display = 'none';
   renderBillingPreview();
   document.getElementById('billing-modal').classList.add('active');
 }
@@ -1591,6 +1611,18 @@ function closeBillingModal() {
   btn.disabled = false;
   btn.textContent = '변경';
   currentBillingAction = null;
+}
+
+function onBillingReasonChange() {
+  const v = document.getElementById('billing-reason-select').value;
+  document.getElementById('billing-reason-etc-row').style.display = v === '기타' ? 'flex' : 'none';
+  renderBillingPreview();
+}
+function billingReasonValue() {
+  const v = document.getElementById('billing-reason-select').value;
+  if (!v) return '';
+  if (v !== '기타') return v;
+  return document.getElementById('billing-reason-etc').value.trim();
 }
 
 function setBillingDays(n) {
@@ -1646,6 +1678,8 @@ async function confirmBillingChange() {
   const newDate = document.getElementById('billing-date').value;
   const err = billingError(newDate);
   if (err) { renderBillingPreview(); alert(err); return; }
+  const reason = billingReasonValue();
+  if (!reason) { alert('결제일을 바꾸는 이유를 골라 주세요. 나중에 이력에서 확인할 수 있어요.'); return; }
   const fromToday = diffDaysYmd(todayKST(), newDate);
   if (fromToday > 92 && !confirm(`오늘부터 ${fromToday}일 뒤입니다. 그동안 결제가 없습니다. 맞나요?`)) return;
   if (a.current && newDate < a.current && !confirm('결제일을 앞당기는 변경입니다. 맞나요?')) return;
@@ -1655,7 +1689,7 @@ async function confirmBillingChange() {
   btn.textContent = '처리중...';
   const { id, name } = a;
   try {
-    const out = await api('updateSubscriber', { id, fields: { next_billing_date: newDate } }).catch(() => ({}));
+    const out = await api('updateSubscriber', { id, fields: { next_billing_date: newDate }, reason }).catch(() => ({}));
     const saved = out.subscriber && String(out.subscriber.next_billing_date).slice(0, 10);
     closeBillingModal();
     if (saved === newDate) {
