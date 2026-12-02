@@ -110,6 +110,13 @@
   .btn-plan { background: #fef3c7; color: #d97706; }
   .btn-billing { background: #dbeafe; color: #2563eb; }
   .btn-start { background: #dcfce7; color: #15803d; }
+  .btn-manage { background: var(--gray); color: var(--text); border: 1px solid var(--border); }
+  .btn-manage:hover { background: var(--border); }
+  /* 기본은 꼭 필요한 칸만. '자세히'로 나머지를 편다 */
+  .sub-table.lean .col-email, .sub-table.lean .col-churn, .sub-table.lean .col-cancelled { display: none; }
+  .lean-btn { background: var(--gray); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text-light); }
+  .lean-btn.on { background: var(--navy); color: white; border-color: var(--navy); }
+  .history-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 2px; border-top: 1px solid var(--border); margin-top: 12px; }
   .start-check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text); cursor: pointer; }
   .start-check input { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
   .btn-addon { background: #ede9fe; color: #7c3aed; }
@@ -325,6 +332,7 @@
             <option value="status:asc">상태별</option>
             <option value="plan:asc">플랜별</option>
           </select>
+          <button class="lean-btn" id="lean-btn" onclick="toggleLean()" title="이메일 · 이탈사유 · 해지일 칸을 함께 보기">＋ 자세히</button>
           <button class="refresh-btn" onclick="loadSubscribers()">🔄 새로고침</button>
         </div>
       </div>
@@ -387,6 +395,7 @@
       <button class="history-close" onclick="closeHistoryModal()" aria-label="닫기">×</button>
     </div>
     <div class="history-summary" id="history-summary"></div>
+    <div class="history-actions" id="history-actions"></div>
     <div class="history-body" id="history-body"></div>
   </div>
 </div>
@@ -808,6 +817,7 @@ function nameOf(id) { const s = subscribers.find(x => String(x.id) === String(id
 
 // ── 목록 검색 · 정렬 ───────────────────────────────────────────
 // 이미 받아 둔 목록을 화면에서만 걸러내고 줄세운다 (서버에 다시 묻지 않음)
+let leanMode = true;      // true = 꼭 필요한 칸만
 let searchQuery = '';
 let sortKey = '';            // '' = 서버가 준 기본 순서
 let sortDir = 'asc';
@@ -833,6 +843,14 @@ function clearSearch() {
   if (el) el.value = '';
   onSearchInput('');
   if (el) el.focus();
+}
+
+function toggleLean() {
+  leanMode = !leanMode;
+  const b = document.getElementById('lean-btn');
+  b.textContent = leanMode ? '＋ 자세히' : '− 간단히';
+  b.classList.toggle('on', !leanMode);
+  renderTable();
 }
 
 function toggleSort(key) {
@@ -895,6 +913,27 @@ function thSort(key, label, cls) {
   return `<th class="sortable${on ? ' sorted' : ''}${cls ? ' ' + cls : ''}" onclick="toggleSort('${key}')">${label}<span class="sort-arrow">${arrow}</span></th>`;
 }
 
+// 회원 창(이름 클릭)에서 쓰는 작업 버튼. 목록에는 '관리 ⋯' 하나만 둔다.
+// 회원 창 위에 다른 창을 겹치지 않도록, 작업을 고르면 회원 창을 먼저 닫는다
+function fromHistory(fn) { closeHistoryModal(); setTimeout(fn, 0); }
+
+function actionButtonsFor(s) {
+  return s.status === 'active'
+      ? `<button class="action-btn btn-plan" onclick="openPlanModal('${s.id}', nameOf('${s.id}'), '${s.plan}')">플랜변경</button>
+         ${isPromoWaiting(s)
+           ? `<button class="action-btn btn-consent" onclick="copyConsentMessage('${s.id}')">계속하기 문자</button>`
+           : `<button class="action-btn btn-addon" onclick="openAddonModal('${s.id}')">옵션</button>`}
+         <button class="action-btn btn-start" onclick="openStartModal('${s.id}')">시작일</button>
+         <button class="action-btn btn-billing" onclick="openBillingModal('${s.id}')">결제일</button>
+         ${isPromoWaiting(s) ? '' : `<button class="action-btn btn-pause" onclick="openPauseModal('${s.id}')">쉬어가기</button>`}
+         <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
+      : s.status === 'paused'
+        ? `<button class="action-btn btn-pause" onclick="openPauseModal('${s.id}')">재시작일 변경</button>
+           <button class="action-btn btn-activate" onclick="openResumeNowModal('${s.id}')">지금 다시 시작</button>
+           <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
+      : `<button class="action-btn btn-activate" onclick="openActivateModal('${s.id}', nameOf('${s.id}'))">복구</button>`;
+}
+
 function renderTable() {
   const list = visibleSubscribers();
   const countEl = document.getElementById('search-count');
@@ -907,13 +946,13 @@ function renderTable() {
     document.getElementById('table-body').innerHTML = '<div class="empty">검색 결과가 없습니다.</div>';
     return;
   }
-  let html = `<table class="sub-table"><thead><tr>`
+  let html = `<table class="sub-table${leanMode ? ' lean' : ''}"><thead><tr>`
     + thSort('name', '이름')
     + thSort('phone', '연락처')
     + thSort('email', '이메일', 'col-email')
     + thSort('plan', '플랜')
     + thSort('status', '상태')
-    + thSort('churn_reason', '이탈사유')
+    + thSort('churn_reason', '이탈사유', 'col-churn')
     + thSort('created_at', '가입일', 'col-join')
     + thSort('start_date', '운동시작일', 'col-start')
     + thSort('cancelled_at', '해지일', 'col-cancelled')
@@ -931,20 +970,7 @@ function renderTable() {
       : s.status === 'payment_failed'
         ? '<span class="badge badge-failed">결제실패</span>'
         : '<span class="badge badge-cancelled">해지</span>';
-    const actionBtns = s.status === 'active'
-      ? `<button class="action-btn btn-plan" onclick="openPlanModal('${s.id}', nameOf('${s.id}'), '${s.plan}')">플랜변경</button>
-         ${isPromoWaiting(s)
-           ? `<button class="action-btn btn-consent" onclick="copyConsentMessage('${s.id}')">계속하기 문자</button>`
-           : `<button class="action-btn btn-addon" onclick="openAddonModal('${s.id}')">옵션</button>`}
-         <button class="action-btn btn-start" onclick="openStartModal('${s.id}')">시작일</button>
-         <button class="action-btn btn-billing" onclick="openBillingModal('${s.id}')">결제일</button>
-         ${isPromoWaiting(s) ? '' : `<button class="action-btn btn-pause" onclick="openPauseModal('${s.id}')">쉬어가기</button>`}
-         <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
-      : s.status === 'paused'
-        ? `<button class="action-btn btn-pause" onclick="openPauseModal('${s.id}')">재시작일 변경</button>
-           <button class="action-btn btn-activate" onclick="openResumeNowModal('${s.id}')">지금 다시 시작</button>
-           <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
-      : `<button class="action-btn btn-activate" onclick="openActivateModal('${s.id}', nameOf('${s.id}'))">복구</button>`;
+    const actionBtns = actionButtonsFor(s);
     let churnCell = '-';
     if (s.status === 'cancelled') {
       const cur = s.churn_reason || '';
@@ -968,7 +994,7 @@ function renderTable() {
       <td class="col-start" data-label="운동시작일">${startDate}</td>
       <td class="col-cancelled" data-label="해지일">${cancelledAt}</td>
       <td data-label="다음결제일">${nextBilling}</td>
-      <td class="col-actions" data-label="관리"><div class="actions">${actionBtns}</div></td>
+      <td class="col-actions" data-label="관리"><div class="actions"><button class="action-btn btn-manage" onclick="openHistory('${s.id}')">관리 ⋯</button></div></td>
     </tr>`;
   });
   html += '</tbody></table>';
@@ -1359,6 +1385,9 @@ async function openHistory(id) {
   document.getElementById('history-title').textContent = `${s.name || '-'}님 구독 이력`;
   document.getElementById('history-meta').textContent = `${s.phone || '-'} · 현재 ${s.plan || '-'} · ${statusTxt}`;
   document.getElementById('history-summary').innerHTML = '';
+  // 작업 버튼은 목록이 아니라 여기에 모아 둔다
+  document.getElementById('history-actions').innerHTML =
+    actionButtonsFor(s).replace(/onclick="/g, 'onclick="fromHistory(() => ') .replace(/\)">/g, '))">');
   document.getElementById('history-modal').classList.add('active');
 
   let events = null, tableMissing = false;
