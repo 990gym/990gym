@@ -119,18 +119,18 @@
   .dday.late { color: var(--red); font-weight: 600; }
   .col-join, .col-start, .col-cancelled, .col-email { color: var(--text-light); }
   .v-wrap { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; justify-self: start; min-width: 0; }
-  .plan-chip { display: inline-block; padding: 2px 9px; border-radius: 4px; font-size: 12px; font-weight: 700;
-    white-space: nowrap; letter-spacing: -0.2px; }
-  .plan-basic { background: white; color: #475569; box-shadow: inset 0 0 0 1.5px #cbd5e1; }
-  .plan-standard { background: var(--blue); color: white; }
-  .plan-premium { background: var(--navy); color: white; }
+  /* 플랜은 테두리 없이 형광펜으로 칠한 느낌. 진하기로 등급이 보이게 */
+  .plan-chip { display: inline-block; padding: 0 3px; font-size: 13px; font-weight: 700; white-space: nowrap;
+    letter-spacing: -0.2px; background-repeat: no-repeat; background-size: 100% 62%; background-position: 0 92%; }
+  .plan-basic { color: #475569; background-image: linear-gradient(#e2e8f0, #e2e8f0); }
+  .plan-standard { color: #1e40af; background-image: linear-gradient(#bfdbfe, #bfdbfe); }
+  .plan-premium { color: #1e3a8a; background-image: linear-gradient(#93c5fd, #93c5fd); }
   .m-status, .promo-tag.m-promo { display: none; }
   .head-tags { display: inline-flex; align-items: center; gap: 8px; }
-  .btn-manage { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; color: var(--text-light); }
-  .btn-manage:hover { background: var(--border); color: var(--text); }
-  .btn-manage svg { display: block; }
-  .btn-manage { background: var(--gray); color: var(--text); border: 1px solid var(--border); }
-  .btn-manage:hover { background: var(--border); }
+  .btn-manage { display: inline-flex; align-items: center; justify-content: center; padding: 4px;
+    background: none; border: none; color: #94a3b8; }
+  .btn-manage:hover { background: none; color: var(--blue); opacity: 1; }
+  .btn-manage svg { display: block; filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.35)); }
   /* 기본은 꼭 필요한 칸만. '자세히'로 나머지를 편다 */
   .sub-table.lean .col-email, .sub-table.lean .col-churn, .sub-table.lean .col-cancelled { display: none; }
   .lean-btn { background: var(--gray); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text-light); }
@@ -1110,7 +1110,7 @@ function renderTable() {
       <td class="col-start" data-label="운동시작일" data-m="시작">${startDate}</td>
       <td class="col-cancelled" data-label="해지일" data-m="해지">${cancelledAt}</td>
       <td class="col-billing" data-label="다음결제일" data-m="결제">${nextBilling}</td>
-      <td class="col-actions" data-label="관리"><div class="actions"><button class="action-btn btn-manage" onclick="openHistory('${s.id}')" title="관리" aria-label="관리"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button></div></td>
+      <td class="col-actions" data-label="관리"><div class="actions"><button class="action-btn btn-manage" onclick="openHistory('${s.id}')" title="관리" aria-label="관리"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.9 2h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.47a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.49.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"></path></svg></button></div></td>
     </tr>`;
   });
   html += '</tbody></table>';
