@@ -4028,8 +4028,10 @@ function pushHelp(msg) {
 async function start() {
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   const h = location.hash.slice(1);
-  try { history.replaceState({ tab: TITLES[h] ? h : 'today' }, '', location.href); } catch (e) {}
-  trimDash(); go(TITLES[h] ? h : 'today', true); icons();
+  const mm = /^m=([0-9a-f-]{36})$/i.exec(h); // crm.html#m=<회원 id>: 구독 관리자 화면 등에서 그 회원을 바로 연다
+  try { history.replaceState({ tab: mm ? 'members' : TITLES[h] ? h : 'today' }, '', mm ? `${location.pathname}${location.search}#members` : location.href); } catch (e) {}
+  trimDash(); go(mm ? 'members' : TITLES[h] ? h : 'today', true); icons();
+  if (mm) openMember(mm[1], false, false, true);
   loadToday();
   if (h === 'att') { atTab = 'all'; openAttendance(addDaysISO(0)); } // 출석 알림을 눌러서 열었으면 출석부부터
   try { await loadDash(); } catch (e) { toast(e.message); }
