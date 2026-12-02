@@ -392,6 +392,10 @@
   .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .filter-row .lean-btn { margin-left: auto; height: 36px; border-radius: 999px; }
   .filter-row .sort-select { height: 36px; border-radius: 999px; }
+  .session-timer { white-space: nowrap; flex-shrink: 0; }
+  /* PC 에서는 줄을 누르면 회원 창이 열리므로 관리 칸을 두지 않는다 (폰은 화살표로 남긴다) */
+  .sub-table .col-actions { display: none; }
+  .sub-table th:nth-last-child(2), .sub-table td:nth-last-child(2) { padding-right: 24px; }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
@@ -490,7 +494,7 @@
     .status-tab, .plan-filter, .filter-row .lean-btn, .filter-row .sort-select { flex-shrink: 0; height: 36px; }
     .filter-row .lean-btn { margin-left: 0; }
     /* 요약 카드와 머리 버튼도 한 줄로 밀어 보게 — 첫 회원이 바로 보이도록 */
-    .stats { display: flex; overflow-x: auto; gap: 10px; scrollbar-width: none; margin: 0 0 14px; padding: 2px; }
+    .stats { display: flex; overflow-x: auto; gap: 10px; scrollbar-width: none; margin: 0 0 12px; padding: 4px 3px; }
     .stats::-webkit-scrollbar { display: none; }
     .stats .stat-card { flex: 0 0 128px; padding: 12px 14px; border-radius: 16px; }
     .stats .stat-card.stat-revenue { flex-basis: 150px; }
@@ -499,6 +503,9 @@
     .header-right { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
     .header-right::-webkit-scrollbar { display: none; }
     .header-link, .logout-btn { flex-shrink: 0; white-space: nowrap; padding: 7px 12px; font-size: 12.5px; }
+    /* 자동 로그아웃 안내가 버튼 사이에서 눌려 세로로 서던 것 — 제목 옆으로 올린다 */
+    .header { position: relative; }
+    .session-timer { position: absolute; top: 16px; right: 12px; font-size: 12px; white-space: nowrap; line-height: 28px; }
     /* 카드 */
     .c20 { display: none; }
     .phone-btn svg { opacity: 1; }
@@ -1397,7 +1404,7 @@ function renderTable() {
     + thSort('start_date', '운동시작일', 'col-start')
     + thSort('cancelled_at', '해지일', 'col-cancelled')
     + thSort('next_billing_date', '다음결제일')
-    + `<th>관리</th></tr></thead><tbody>`;
+    + `<th class="col-actions">관리</th></tr></thead><tbody>`;
   list.forEach(s => {
     const yy = (v) => v.length === 10 ? `<span class="c20">20</span>${v.slice(2)}` : v;
     const date = yy(fmtDateShort(s.created_at));
