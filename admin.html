@@ -116,6 +116,18 @@
   .sub-table.lean .col-email, .sub-table.lean .col-churn, .sub-table.lean .col-cancelled { display: none; }
   .lean-btn { background: var(--gray); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text-light); }
   .lean-btn.on { background: var(--navy); color: white; border-color: var(--navy); }
+  /* CRM 출석 요약 */
+  .att-box { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+  .att-head { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .att-crm { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--blue); text-decoration: none; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; }
+  .att-crm:hover { background: var(--gray); }
+  .att-line { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+  .att-sub { font-size: 12px; color: var(--text-light); }
+  .att-weeks { display: flex; align-items: flex-end; gap: 5px; height: 52px; margin: 12px 0 4px; }
+  .att-weeks > div { flex: 1; background: var(--gray); border-radius: 3px 3px 0 0; position: relative; min-height: 3px; }
+  .att-weeks > div.on { background: var(--blue); }
+  .att-weeks-cap { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-light); }
+  .att-none { font-size: 13px; color: var(--text-light); }
   .history-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 2px; border-top: 1px solid var(--border); margin-top: 12px; }
   .start-check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text); cursor: pointer; }
   .start-check input { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
@@ -395,6 +407,7 @@
       <button class="history-close" onclick="closeHistoryModal()" aria-label="닫기">×</button>
     </div>
     <div class="history-summary" id="history-summary"></div>
+    <div class="att-box" id="history-attend"></div>
     <div class="history-actions" id="history-actions"></div>
     <div class="history-body" id="history-body"></div>
   </div>
@@ -552,6 +565,23 @@ async function api(action, params = {}) {
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
 }
+// CRM(출석) — 보기 전용. 엣지 함수가 5xx면 Vercel 쪽으로 한 번 더 시도한다.
+const CRM_URL = 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/crm';
+async function crmApi(action, params = {}) {
+  const token = adminToken();
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ action, ...params }),
+  };
+  let res = null;
+  try { res = await fetch(CRM_URL, init); } catch (e) { res = null; }
+  if (!res || res.status >= 500) res = await fetch(`${VERCEL_URL}/api/crm`, init);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
 const PLAN_PRICES = { '베이직': 39000, '스탠다드': 69000, '프리미엄': 99000 };
 // 애드온 (서버 990gym-server/api/_pricing.js 와 같은 값)
 const ADDONS = { locker: { name: '개인락커', short: '락커', price: 10000 }, wear: { name: '운동복·수건', short: '운동복', price: 10000 } };
@@ -1378,6 +1408,66 @@ function fallbackEvents(s) {
   return ev;
 }
 
+// ===== CRM 출석 요약 (회원 창) =====
+// 출석 원본은 CRM 하나다. 여기서는 요약만 받아서 보여 주고 아무것도 저장하지 않는다.
+function absentText(d, last) {
+  if (!last) return '출석 기록 없음';
+  if (d === 0) return '오늘 왔어요';
+  if (d === 1) return '마지막 출석 어제';
+  return `마지막 출석 ${d}일 전 (${fmtYmdKo(String(last).slice(0, 10))})`;
+}
+
+function weeksBars(weeks) {
+  if (!Array.isArray(weeks) || !weeks.length) return '';
+  const max = Math.max(1, ...weeks.map(w => w.n || 0));
+  const bars = weeks.map(w => {
+    const n = w.n || 0;
+    const h = Math.round((n / max) * 100);
+    const from = String(w.from || '').slice(5).replace('-', '/');
+    return `<div class="${n ? 'on' : ''}" style="height:${Math.max(h, 4)}%" title="${from} 주 · ${n}회"></div>`;
+  }).join('');
+  const first = String(weeks[0].from || '').slice(5).replace('-', '/');
+  return `<div class="att-weeks">${bars}</div>
+    <div class="att-weeks-cap"><span>${first}</span><span>최근 8주 · 주당 출석</span><span>이번 주</span></div>`;
+}
+
+async function loadAttendance(s) {
+  const box = document.getElementById('history-attend');
+  if (!box) return;
+  const myId = String(s.id);
+  box.dataset.sub = myId;
+  box.innerHTML = '<div class="att-none">출석 정보를 불러오는 중...</div>';
+  let a;
+  try {
+    a = await crmApi('subAttend', { subscriber_id: myId });
+  } catch (e) {
+    if (box.dataset.sub === myId) box.innerHTML = '<div class="att-none">출석 정보를 불러오지 못했어요.</div>';
+    return;
+  }
+  if (box.dataset.sub !== myId) return;   // 그 사이 다른 회원을 열었으면 버린다
+
+  const keep = a.keep || {};
+  const keepLine = keep.days != null
+    ? `구독 이어간 기간 <b>${keep.days}일</b>${keep.ongoing ? '' : ' (종료)'}${a.streaks > 1 ? ` · ${a.streaks}번째 구독` : ''}`
+    : '';
+
+  if (!a.linked) {
+    box.innerHTML = `<div class="att-head">출석</div>
+      ${keepLine ? `<div class="att-line">${keepLine}</div>` : ''}
+      <div class="att-none">CRM 회원과 연결되지 않았어요.</div>`;
+    return;
+  }
+
+  const crmLink = a.member_id
+    ? `<a class="att-crm" href="crm.html#m=${encodeURIComponent(a.member_id)}" target="_blank" rel="noopener">CRM에서 보기</a>` : '';
+  box.innerHTML = `
+    <div class="att-head">출석${crmLink}</div>
+    ${keepLine ? `<div class="att-line">${keepLine}</div>` : ''}
+    <div class="att-line">이번 달 <b>${a.month_visits ?? 0}회</b> · 지난달 ${a.prev_month_visits ?? 0}회 · 최근 30일 ${a.visits_30 ?? 0}회</div>
+    <div class="att-sub">${absentText(a.days_absent, a.last_attended_on)}${a.per_week != null ? ` · 구독 중 주당 평균 ${a.per_week}회` : ''}</div>
+    ${weeksBars(a.weeks)}`;
+}
+
 async function openHistory(id) {
   const s = subscribers.find(x => String(x.id) === String(id));
   if (!s) return;
@@ -1385,6 +1475,7 @@ async function openHistory(id) {
   document.getElementById('history-title').textContent = `${s.name || '-'}님 구독 이력`;
   document.getElementById('history-meta').textContent = `${s.phone || '-'} · 현재 ${s.plan || '-'} · ${statusTxt}`;
   document.getElementById('history-summary').innerHTML = '';
+  loadAttendance(s);
   // 작업 버튼은 목록이 아니라 여기에 모아 둔다
   document.getElementById('history-actions').innerHTML =
     actionButtonsFor(s).replace(/onclick="/g, 'onclick="fromHistory(() => ') .replace(/\)">/g, '))">');
