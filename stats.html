@@ -250,6 +250,23 @@ window.addEventListener('load', () => {
 });
 
 // ================= 공통 =================
+// CRM(출석) — 보기 전용. 엣지 함수가 5xx면 Vercel 쪽으로 한 번 더 시도한다.
+const CRM_URL = 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/crm';
+async function crmApi(action, params = {}) {
+  const token = adminToken();
+  const init = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ action, ...params }),
+  };
+  let res = null;
+  try { res = await fetch(CRM_URL, init); } catch (e) { res = null; }
+  if (!res || res.status >= 500) res = await fetch(`${VERCEL_URL}/api/crm`, init);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
 function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const fmtInt = n => Math.round(n).toLocaleString('ko-KR');
 const fmtWon = n => fmtInt(n) + '원';
@@ -631,7 +648,7 @@ function lineChart(host, { labels, partial, series, height = 230, yFmt = v => v,
 }
 
 /* 가로 막대 (한 계열) */
-function hbarChart(host, items, { color, total }) {
+function hbarChart(host, items, { color, total, unit = '건', tipOf }) {
   host.innerHTML = '';
   const W = host.clientWidth || 500, rowH = 30, labelW = Math.min(118, W * 0.34), valueW = 64;
   const H = items.length * rowH + 4;
@@ -643,9 +660,9 @@ function hbarChart(host, items, { color, total }) {
     el('text', { x: labelW - 10, y: y + 12, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--text)' }, svg).textContent = it.label;
     const w = Math.max(2, (it.value / max) * plotW);
     el('path', { d: `M${labelW},${y}H${labelW + w - Math.min(4, w / 2)}Q${labelW + w},${y} ${labelW + w},${y + Math.min(4, w / 2)}V${y + h - Math.min(4, w / 2)}Q${labelW + w},${y + h} ${labelW + w - Math.min(4, w / 2)},${y + h}H${labelW}Z`, fill: it.muted ? '#c9cedb' : color }, svg);
-    el('text', { x: labelW + w + 8, y: y + 12, 'font-size': 12, fill: 'var(--text-light)' }, svg).textContent = `${it.value}건 · ${fmtPct(it.value / total, 0)}`;
+    el('text', { x: labelW + w + 8, y: y + 12, 'font-size': 12, fill: 'var(--text-light)' }, svg).textContent = `${it.value}${unit} · ${fmtPct(it.value / total, 0)}`;
     const hit = el('rect', { x: 0, y: i * rowH, width: W, height: rowH, fill: 'transparent' }, svg);
-    const onMove = ev => showTip(`<b>${escHtml(it.label)}</b><br>${it.value}건 (전체 이탈의 ${fmtPct(it.value / total)})`, ev, host);
+    const onMove = ev => showTip(tipOf ? tipOf(it) : `<b>${escHtml(it.label)}</b><br>${it.value}건 (전체 이탈의 ${fmtPct(it.value / total)})`, ev, host);
     hit.addEventListener('mousemove', onMove);
     hit.addEventListener('touchstart', onMove, { passive: true });
     hit.addEventListener('mouseleave', hideTip);
@@ -797,6 +814,8 @@ function render() {
       </div>
     </div>
 
+    <div id="attend-section"></div>
+
     <div class="card table-card">
       <div class="card-head"><div class="card-title">월별 데이터</div><div class="card-sub">* 표시는 아직 진행 중인 달이에요.</div></div>
       <div class="table-scroll"><table>
@@ -811,6 +830,7 @@ function render() {
       유지율은 처음 가입 기준이며, 해지 후 복귀는 따로 집계해요.
     </div>`;
   drawCharts();
+  loadAttendSection();
 }
 
 function drawCharts() {
@@ -884,13 +904,114 @@ function drawCharts() {
   });
 }
 
+
+// ===== 구독 × 출석 (CRM) =====
+// 출석 원본은 CRM 하나다. 여기서는 요약만 받아 보여 주고 아무것도 저장하지 않는다.
+let ATTEND = null;
+
+async function loadAttendSection() {
+  const host = document.getElementById('attend-section');
+  if (!host) return;
+  if (ATTEND) { renderAttendSection(ATTEND); return; }
+  host.innerHTML = '<div class="card"><div class="card-title">구독 × 출석</div><div class="card-sub">불러오는 중...</div></div>';
+  try {
+    ATTEND = await crmApi('subAttendStats');
+  } catch (e) {
+    host.innerHTML = '<div class="card"><div class="card-title">구독 × 출석</div><div class="card-sub">출석 통계를 불러오지 못했어요.</div></div>';
+    return;
+  }
+  renderAttendSection(ATTEND);
+}
+
+function renderAttendSection(a) {
+  const host = document.getElementById('attend-section');
+  const ghosts = Array.isArray(a.ghosts) ? a.ghosts : [];
+  const ch = a.churn || {};
+  const linked = a.linked || 0;
+
+  const churnLine = ch.n
+    ? `최근 180일에 해지한 ${ch.n}명은 해지 전 4주 동안 평균 <b>${ch.avg_before}회</b> 나왔어요. 지금 유지 중인 ${ch.stay_n}명은 최근 4주 평균 <b>${ch.stay_avg}회</b>예요.`
+      + `<span class="muted"> (해지한 분 중 0회 ${ch.zero}명 · 1~3회 ${ch.low}명 · 4회 이상 ${ch.ok}명)</span>`
+    : '최근 180일에 해지한 분이 없어요.';
+
+  host.innerHTML = `
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">최근 30일 출석 분포</div>
+        <div class="card-sub">지금 구독 중이면서 CRM 회원과 연결된 ${linked}명 기준이에요.${a.unlinked ? ` 연결 안 된 ${a.unlinked}명은 빠져 있어요.` : ''}</div>
+        <div class="chart" id="ch-att-dist"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">결제만 되고 안 오는 분</div>
+        <div class="card-sub">구독을 30일 넘게 이어 왔는데 최근 30일 동안 한 번도 안 온 분이에요. 달마다 말일 기준.</div>
+        <div class="chart" id="ch-att-trend"></div>
+        ${legend([['구독 중', 'var(--s-new)', 1], ['안 오는 분', 'var(--s-churn)', 1]])}
+      </div>
+    </div>
+
+    <div class="card insights">
+      <div class="card-title">해지 전 출석</div>
+      <ul><li>${churnLine}</li></ul>
+    </div>
+
+    <div class="card table-card">
+      <div class="card-head">
+        <div class="card-title">먼저 연락할 분 ${ghosts.length ? `<span class="muted">${ghosts.length}명</span>` : ''}</div>
+        <div class="card-sub">오래 안 온 순서예요. 이름을 누르면 CRM에서 열려요.</div>
+      </div>
+      ${ghosts.length ? `<div class="table-scroll"><table>
+        <thead><tr><th>이름</th><th>플랜</th><th>구독 시작</th><th>마지막 출석</th><th>안 온 기간</th></tr></thead>
+        <tbody>${ghosts.map(g => `<tr>
+          <td><a href="crm.html#m=${encodeURIComponent(g.member_id || '')}" target="_blank" rel="noopener">${escHtml(g.name || '-')}</a></td>
+          <td>${escHtml(g.plan || '-')}</td>
+          <td>${g.since ? escHtml(String(g.since)) : '-'}</td>
+          <td>${g.last_attended_on ? escHtml(String(g.last_attended_on)) : '없음'}</td>
+          <td><b>${g.days_absent ?? '-'}일</b></td>
+        </tr>`).join('')}</tbody>
+      </table></div>` : '<div class="card-sub" style="padding:8px 0 4px">해당하는 분이 없어요.</div>'}
+    </div>`;
+
+  drawAttendCharts();
+}
+
+function drawAttendCharts() {
+  const a = ATTEND; if (!a) return;
+  const dist = Array.isArray(a.dist) ? a.dist : [];
+  const distHost = document.getElementById('ch-att-dist');
+  if (distHost && dist.length) {
+    const total = dist.reduce((sum, d) => sum + (d.n || 0), 0);
+    hbarChart(distHost, dist.map(d => ({ label: d.k, value: d.n || 0, muted: d.k === '0회' })),
+      { color: 'var(--s-new)', total: Math.max(1, total), unit: '명',
+        tipOf: it => `<b>최근 30일 ${escHtml(it.label)}</b><br>${it.value}명 <span class="muted">(연결된 구독자의 ${fmtPct(it.value / Math.max(1, total))})</span>` });
+  }
+
+  const tr = Array.isArray(a.trend) ? a.trend : [];
+  const trHost = document.getElementById('ch-att-trend');
+  if (trHost && tr.length) {
+    lineChart(trHost, {
+      labels: tr.map(t => t.label),
+      partial: tr.map((t, i) => i === tr.length - 1),
+      series: [
+        { color: 'var(--s-new)', values: tr.map(t => t.active) },
+        { color: 'var(--s-churn)', values: tr.map(t => t.ghosts) },
+      ],
+      tip: i => {
+        const t = tr[i];
+        return `<b>${t.label}</b>${i === tr.length - 1 ? ' <span class="muted">(진행 중)</span>' : ''}`
+          + tipRow('var(--s-new)', '구독 중', t.active + '명')
+          + tipRow('var(--s-churn)', '안 오는 분', `${t.ghosts}명 (${t.rate}%)`);
+      },
+    });
+  }
+}
+
 let resizeTimer = null;
 let lastW = window.innerWidth;
 window.addEventListener('resize', () => {
   if (window.innerWidth === lastW) return;
   lastW = window.innerWidth;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { hideTip(); drawCharts(); }, 150);
+  resizeTimer = setTimeout(() => { hideTip(); drawCharts(); drawAttendCharts(); }, 150);
 });
 document.addEventListener('scroll', hideTip, { passive: true });
 </script>
