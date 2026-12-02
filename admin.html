@@ -63,6 +63,20 @@
   .table-title { font-size: 16px; font-weight: 600; }
   .refresh-btn { background: var(--gray); border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); }
   .refresh-btn:hover { background: var(--border); }
+  /* 목록 검색 · 정렬 */
+  .table-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .search-wrap { position: relative; display: flex; align-items: center; }
+  .search-input { background: white; border: 1px solid var(--border); padding: 8px 28px 8px 12px; border-radius: 6px; font-size: 13px; font-family: inherit; color: var(--text); width: 180px; }
+  .search-input:focus { outline: none; border-color: var(--navy); }
+  .search-clear { position: absolute; right: 4px; background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 14px; line-height: 1; padding: 4px 6px; display: none; }
+  .search-clear.on { display: block; }
+  .search-count { font-size: 12px; color: var(--text-light); white-space: nowrap; }
+  .sort-select { background: var(--gray); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; font-size: 13px; font-family: inherit; color: var(--text); display: none; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { background: var(--border); }
+  th .sort-arrow { margin-left: 3px; font-size: 10px; opacity: 0.3; }
+  th.sorted { color: var(--navy); }
+  th.sorted .sort-arrow { opacity: 1; }
   table { width: 100%; border-collapse: collapse; }
   .tf-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tf-btn { background: var(--gray); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); }
@@ -186,6 +200,11 @@
     .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
     .header-right { flex-wrap: wrap; gap: 8px; }
     .modal { padding: 24px 20px; }
+    .table-header { flex-wrap: wrap; gap: 10px; padding: 16px; }
+    .table-tools { width: 100%; }
+    .search-wrap { flex: 1; min-width: 140px; }
+    .search-input { width: 100%; }
+    .sort-select { display: block; }
     .sub-table thead { display: none; }
     .sub-table, .sub-table tbody, .sub-table tr { display: block; width: 100%; }
     .sub-table tr { padding: 14px 16px; border-bottom: 1px solid var(--border); }
@@ -267,7 +286,25 @@
     <div class="table-wrap">
       <div class="table-header">
         <div class="table-title">구독 회원 목록</div>
-        <button class="refresh-btn" onclick="loadSubscribers()">🔄 새로고침</button>
+        <div class="table-tools">
+          <span class="search-count" id="search-count"></span>
+          <div class="search-wrap">
+            <input type="text" class="search-input" id="sub-search" placeholder="이름 · 연락처 검색" oninput="onSearchInput(this.value)" autocomplete="off">
+            <button class="search-clear" id="search-clear" onclick="clearSearch()" title="검색어 지우기">✕</button>
+          </div>
+          <select class="sort-select" id="sort-select" onchange="onSortSelect(this.value)" title="정렬">
+            <option value="">기본 순서</option>
+            <option value="name:asc">이름 ㄱ→ㅎ</option>
+            <option value="name:desc">이름 ㅎ→ㄱ</option>
+            <option value="created_at:desc">가입일 최신순</option>
+            <option value="created_at:asc">가입일 오래된순</option>
+            <option value="next_billing_date:asc">다음결제일 빠른순</option>
+            <option value="next_billing_date:desc">다음결제일 늦은순</option>
+            <option value="status:asc">상태별</option>
+            <option value="plan:asc">플랜별</option>
+          </select>
+          <button class="refresh-btn" onclick="loadSubscribers()">🔄 새로고침</button>
+        </div>
       </div>
       <div id="table-body">
         <div class="loading">불러오는 중...</div>
@@ -715,13 +752,119 @@ function renderStats() {
 // 이름은 버튼 onclick 에 직접 넣지 않는다 (이름에 ' 나 코드가 들어 있어도 안전하게)
 function nameOf(id) { const s = subscribers.find(x => String(x.id) === String(id)); return s ? (s.name || '-') : '-'; }
 
+// ── 목록 검색 · 정렬 ───────────────────────────────────────────
+// 이미 받아 둔 목록을 화면에서만 걸러내고 줄세운다 (서버에 다시 묻지 않음)
+let searchQuery = '';
+let sortKey = '';            // '' = 서버가 준 기본 순서
+let sortDir = 'asc';
+
+const SORT_TYPES = {
+  created_at: 'date', cancelled_at: 'date', next_billing_date: 'date',
+  status: 'order'
+};
+// 상태는 글자순(영문)이 아니라 운영상 의미 순서로
+const STATUS_ORDER = { active: 0, paused: 1, payment_failed: 2, cancelled: 3 };
+
+function digitsOnly(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+
+function onSearchInput(v) {
+  searchQuery = v;
+  const clr = document.getElementById('search-clear');
+  if (clr) clr.classList.toggle('on', !!v);
+  renderTable();
+}
+
+function clearSearch() {
+  const el = document.getElementById('sub-search');
+  if (el) el.value = '';
+  onSearchInput('');
+  if (el) el.focus();
+}
+
+function toggleSort(key) {
+  if (sortKey === key) sortDir = (sortDir === 'asc' ? 'desc' : 'asc');
+  else { sortKey = key; sortDir = 'asc'; }
+  const sel = document.getElementById('sort-select');
+  if (sel) sel.value = sortKey ? (sortKey + ':' + sortDir) : '';
+  renderTable();
+}
+
+function onSortSelect(v) {
+  if (!v) { sortKey = ''; sortDir = 'asc'; }
+  else { const p = v.split(':'); sortKey = p[0]; sortDir = p[1] || 'asc'; }
+  renderTable();
+}
+
+function visibleSubscribers() {
+  let list = subscribers.slice();
+  const q = (searchQuery || '').trim();
+  if (q) {
+    const qText = q.toLowerCase();
+    const qNum = digitsOnly(q);
+    list = list.filter(s => {
+      if (String(s.name || '').toLowerCase().includes(qText)) return true;
+      if (qNum && digitsOnly(s.phone).includes(qNum)) return true;   // 하이픈 있든 없든
+      return false;
+    });
+  }
+  if (sortKey) {
+    const type = SORT_TYPES[sortKey] || 'text';
+    const dir = sortDir === 'desc' ? -1 : 1;
+    list.sort((a, b) => {
+      const av = a[sortKey], bv = b[sortKey];
+      const aNone = av === null || av === undefined || av === '';
+      const bNone = bv === null || bv === undefined || bv === '';
+      if (aNone && bNone) return 0;
+      if (aNone) return 1;        // 빈 값은 방향과 상관없이 항상 맨 아래
+      if (bNone) return -1;
+      if (type === 'date') {
+        const at = new Date(av).getTime(), bt = new Date(bv).getTime();
+        if (isNaN(at) && isNaN(bt)) return 0;
+        if (isNaN(at)) return 1;
+        if (isNaN(bt)) return -1;
+        return (at - bt) * dir;
+      }
+      if (type === 'order') {
+        const ao = STATUS_ORDER[av] != null ? STATUS_ORDER[av] : 99;
+        const bo = STATUS_ORDER[bv] != null ? STATUS_ORDER[bv] : 99;
+        return (ao - bo) * dir;
+      }
+      return String(av).localeCompare(String(bv), 'ko') * dir;   // 한글 가나다순
+    });
+  }
+  return list;
+}
+
+function thSort(key, label, cls) {
+  const on = sortKey === key;
+  const arrow = on ? (sortDir === 'asc' ? '▲' : '▼') : '↕';
+  return `<th class="sortable${on ? ' sorted' : ''}${cls ? ' ' + cls : ''}" onclick="toggleSort('${key}')">${label}<span class="sort-arrow">${arrow}</span></th>`;
+}
+
 function renderTable() {
+  const list = visibleSubscribers();
+  const countEl = document.getElementById('search-count');
+  if (countEl) countEl.textContent = (searchQuery || '').trim() ? `${list.length}명 검색됨` : '';
   if (!subscribers.length) {
     document.getElementById('table-body').innerHTML = '<div class="empty">등록된 구독자가 없습니다.</div>';
     return;
   }
-  let html = `<table class="sub-table"><thead><tr><th>이름</th><th>연락처</th><th class="col-email">이메일</th><th>플랜</th><th>상태</th><th>이탈사유</th><th class="col-join">가입일</th><th class="col-cancelled">해지일</th><th>다음결제일</th><th>관리</th></tr></thead><tbody>`;
-  subscribers.forEach(s => {
+  if (!list.length) {
+    document.getElementById('table-body').innerHTML = '<div class="empty">검색 결과가 없습니다.</div>';
+    return;
+  }
+  let html = `<table class="sub-table"><thead><tr>`
+    + thSort('name', '이름')
+    + thSort('phone', '연락처')
+    + thSort('email', '이메일', 'col-email')
+    + thSort('plan', '플랜')
+    + thSort('status', '상태')
+    + thSort('churn_reason', '이탈사유')
+    + thSort('created_at', '가입일', 'col-join')
+    + thSort('cancelled_at', '해지일', 'col-cancelled')
+    + thSort('next_billing_date', '다음결제일')
+    + `<th>관리</th></tr></thead><tbody>`;
+  list.forEach(s => {
     const date = s.created_at ? new Date(s.created_at).toLocaleDateString('ko-KR') : '-';
     const nextBilling = s.next_billing_date ? new Date(s.next_billing_date).toLocaleDateString('ko-KR') : '-';
     const cancelledAt = s.cancelled_at ? new Date(s.cancelled_at).toLocaleDateString('ko-KR') : '-';
