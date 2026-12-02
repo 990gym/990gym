@@ -2395,7 +2395,7 @@ $('fin-save').addEventListener('click', async () => {
 
 // ── 회원 목록 ──
 const CHIPS = [['', '유효 회원', 'bg-slate-100 text-slate-700'], ['월구독', '월구독', 'bg-slate-100 text-slate-700'], ['체험', '체험', 'stc stc-tr'], ['신규', '신규', 'stc stc-nw'], ['정착', '정착', 'stc stc-st'], ['미출석', '2주 미출석', 'stc stc-ab'], ['만료 예정', '만료 예정', 'stc stc-red'], ['홀딩', '홀딩', 'bg-slate-100 text-slate-700'], ['만료·이탈', '만료·이탈', 'bg-slate-100 text-slate-600']];
-const SORT_LABEL = { reg: '첫 등록', name: '이름', status: '상태', pass: '이용권', left: '남은 기간', visits: '이번 달 출석', last: '마지막 출석' };
+const SORT_LABEL = { reg: '등록일', name: '이름', status: '상태', pass: '이용권', left: '남은 기간', visits: '이번 달 출석', last: '마지막 출석' };
 let listSort = { key: '', dir: '' };
 let listState = { stage: '', q: '', offset: 0 }, listLoaded = false, selected = null, listRows = [], chipCounts = null;
 function openList(stage) { listState = { stage: stage || '', q: '', offset: 0 }; listSort = { key: '', dir: '' }; $('gsearch').value = ''; $('msearch').value = ''; selected = null; go('members'); loadList(); }
@@ -2448,7 +2448,7 @@ async function loadList(append = false) {
         <td class="py-3.5 px-4 whitespace-nowrap"><div class="flex items-center gap-1.5"><span class="font-extrabold">${esc(m.name)}</span>${newTag(m)}</div></td>
         <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold whitespace-nowrap ${cls}">${st}</span></td>
         <td class="py-3.5 px-3 text-slate-600 font-medium max-w-[170px] truncate">${passLabel(m)}</td>
-        <td class="py-3.5 px-3 whitespace-nowrap text-slate-600 font-semibold">${m.registered_on ? ymd(m.registered_on) : '<span class="text-slate-400">-</span>'}${m.stage === '신규' && m.first_started_on && m.first_started_on !== m.registered_on ? `<span class="block text-[11px] font-bold text-slate-400">시작 ${ymd(m.first_started_on)}</span>` : ''}</td>
+        <td class="py-3.5 px-3 whitespace-nowrap text-slate-600 font-semibold">${m.back_on ? `${ymd(m.back_on)}<span class="block text-[11px] font-bold text-blue-600">복귀 <span class="text-slate-400">· 첫 등록 ${ymd(m.registered_on)}</span></span>` : `${m.registered_on ? ymd(m.registered_on) : '<span class="text-slate-400">-</span>'}${m.stage === '신규' && m.first_started_on && m.first_started_on !== m.registered_on ? `<span class="block text-[11px] font-bold text-slate-400">시작 ${ymd(m.first_started_on)}</span>` : ''}`}</td>
         <td class="py-3.5 px-3 whitespace-nowrap">${remText(m)}</td>
         <td class="py-3.5 px-3 text-right font-bold whitespace-nowrap">${m.month_visits ? `${m.month_visits}회` : '<span class="text-slate-400">-</span>'}</td>
         <td class="py-3.5 px-4 text-right whitespace-nowrap">${lastText(m)}</td>
@@ -2966,7 +2966,7 @@ function mpRender(r) {
   const pays = r.payments.filter((p) => !p.sales_excluded), total = pays.reduce((a, p) => a + p.amount, 0), nPay = pays.filter((p) => p.amount > 0).length;
   const reN = pays.filter((p) => p.kind === '재등록').length, lastPay = pays.filter((p) => p.amount > 0).slice(-1)[0];
   const firstReg = r.passes.filter((p) => p.status !== '무효').map((p) => p.registered_on || p.starts_on).filter(Boolean).sort()[0] || m.first_started_on;
-  const months = firstReg ? Math.max(1, Math.round((Date.parse(today) - Date.parse(firstReg)) / (30.4 * 864e5))) : null;
+  const since = m.back_on || firstReg, months = since ? Math.max(1, Math.round((Date.parse(today) - Date.parse(since)) / (30.4 * 864e5))) : null;
   const age = m.birth ? (() => { const b = String(m.birth); let a = +today.slice(0, 4) - +b.slice(0, 4); if (today.slice(5) < b.slice(5, 10)) a--; return a >= 0 && a < 120 ? a : null; })() : null;
   const expired = m.stage === '만료·이탈', subOn = m.sub === '구독 중' || m.sub === '쉬어가기';
   const stageTag = expired ? 'mp-t-sl' : m.stage === '만료 예정' ? 'mp-t-am' : m.stage === '미출석' ? 'mp-t-rd' : 'mp-t-bl';
@@ -2992,7 +2992,7 @@ function mpRender(r) {
     : m.days_left != null ? { v: m.days_left === 0 ? '오늘' : `${m.days_left}일`, tag: soon ? ['만료 임박', 'mp-t-am'] : null, l: `${main ? esc(kindOf(main) === 'GX' ? 'GX' : '헬스') : '이용권'} 남은 기간`, a: main ? `${md(main.starts_on)} ~ ${md(main.ends_on)}` : (m.ends_on ? `${md(m.ends_on)} 만료` : ''), b: pct != null ? `${pct}%` : '', w: pct ?? 0, c: soon ? '#E8A23A' : '#2B5FC7', ic: 'clock', bg: soon ? '#FFF6E5' : '#EAF1FD', fg: soon ? '#B45309' : '#2B5FC7' }
     : { v: '-', tag: null, l: '기간권 없음', a: '', b: '', w: 0, c: '#CBD5E1', ic: 'clock', bg: '#F1F3F6', fg: '#64748B' };
   const k3 = ptEver ? { v: `${ptLeft}회`, sub: ptTotal ? `${ptTotal}회 중` : '', l: 'PT 남은 횟수', a: pts[0] && pts[0].trainer ? `담당 ${esc(pts[0].trainer)}` : (m.trainer ? `담당 ${esc(m.trainer)}` : ''), b: ptTotal ? `${Math.round((1 - ptLeft / ptTotal) * 100)}%` : '', w: ptTotal ? Math.round((1 - ptLeft / ptTotal) * 100) : 0 }
-    : { v: months ? `${months}개월` : '-', sub: '', l: '다닌 기간', a: firstReg ? `첫 등록 ${mpY(firstReg)}` : '', b: '', w: 0 };
+    : { v: months ? `${months}개월` : '-', sub: '', l: m.back_on ? '복귀 후 다닌 기간' : '다닌 기간', a: m.back_on ? `복귀 ${mpY(m.back_on)}` : firstReg ? `첫 등록 ${mpY(firstReg)}` : '', b: '', w: 0 };
   const kpi = (v, tag, l, ic, bg, fg, a, b, w, c, idv) => `<div class="mp-card mp-kpi"><div class="h"><div><div class="v tabular-nums"${idv ? ` id="${idv}"` : ''}>${v}${tag ? `<small class="${tag[1]}">${tag[0]}</small>` : ''}</div><div class="l">${l}</div></div><div class="mp-ic" style="background:${bg};color:${fg}"><i data-lucide="${ic}" class="w-5 h-5"></i></div></div><div class="f tabular-nums"><b>${a || '&nbsp;'}</b><span>${b || ''}</span></div><div class="mp-thin"><i style="width:${w}%;background:${c}"></i></div></div>`;
   const kpis = `<section class="mp-kpis">
     ${kpi(`${r.monthVisits ?? 0}회`, null, '이번 달 출석', 'check-circle-2', '#EAF1FD', '#2B5FC7', '<span id="mp-k1a">&nbsp;</span>', m.days_absent == null ? '기록 없음' : m.days_absent === 0 ? '마지막 오늘' : m.days_absent === 1 ? '마지막 어제' : `마지막 ${m.days_absent}일 전`, 0, '#2B5FC7', 'mp-k1v').replace('<i style="width:0%', '<i id="mp-k1w" style="width:0%')}
@@ -3024,12 +3024,12 @@ function mpRender(r) {
     ${MP.memoIn ? `<div class="mp-in"><input id="mp-memo-in" maxlength="300" placeholder="상담 내용이나 메모를 적어 주세요"><button id="mp-memo-go">남기기</button></div>` : ''}
     ${tlCut.length ? `<div class="mp-tl">${tlCut.map((x) => { const c = COL[x.k] || ['#CBD5E1', '#4E5968']; return `<div class="mp-ev" style="--c:${c[0]};--c2:${c[1]}"><div class="m tabular-nums"><b>${x.at.slice(0, 4) === yNow ? md(x.at) : mpY(x.at)}</b><span>${esc(x.who || '')}</span><span class="mp-tag mp-t-sl" style="font-size:10.5px;padding:1px 6px">${esc(x.k)}</span></div><div class="x"><p>${x.text}</p>${x.amt ? `<span class="amt tabular-nums">${x.amt}</span>` : x.id ? `<button class="mp-del" data-eid="${x.id}">지우기</button>` : ''}</div></div>`; }).join('')}</div>` : '<p class="mp-empty">아직 이력이 없어요</p>'}</section>`;
   const memoCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>메모 · 특이사항</h3><button class="mp-link" id="mp-memo-edit">${m.memo ? '수정' : '＋ 적기'}</button></div>${m.memo ? `<div class="mp-memo">${esc(m.memo)}</div>` : '<p class="mp-empty" style="padding:14px 0">적어 둔 특이사항이 없어요</p>'}</section>`;
-  const info = [['담당', m.trainer || m.counselor], ['첫 등록', firstReg ? mpY(firstReg) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
+  const info = [['담당', m.trainer || m.counselor], ['첫 등록', firstReg ? mpY(firstReg) : null], ['복귀', m.back_on ? mpY(m.back_on) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
   box.innerHTML = `<div class="mp-top"><button class="mp-back" id="mp-back"><i data-lucide="arrow-left" class="w-4 h-4"></i>회원 목록</button><span style="color:#D1D6DB">/</span><span class="mp-crumb">사람 › <b>${esc(m.name)}</b></span></div>
   <div class="mp-body"><aside class="mp-side"><div>
     <div class="mp-photo${m.photo_url ? '' : ' none'}">${m.photo_url ? `<img src="${esc(m.photo_url)}" alt="">` : MP_SIL}</div>
     <div class="mp-name"><h1>${esc(m.name)}</h1><span class="mp-tag ${stageTag}">${esc(m.stage || '')}</span>${ptEver ? '<span class="mp-tag mp-t-pt">PT</span>' : ''}${m.holding ? '<span class="mp-tag mp-t-sl">홀딩</span>' : ''}</div>
-    <p class="mp-subl">${[m.gender ? esc(String(m.gender).replace('성', '')) : '', age != null ? `${age}세` : '', months ? `<b style="font-weight:600;color:#333D4B">${months}개월째</b> 다니는 중` : ''].filter(Boolean).join(' <span style="color:#D1D6DB">·</span> ') || '&nbsp;'}</p>
+    <p class="mp-subl">${[m.gender ? esc(String(m.gender).replace('성', '')) : '', age != null ? `${age}세` : '', months ? (m.back_on ? `복귀 후 <b style="font-weight:600;color:#333D4B">${months}개월째</b>` : `<b style="font-weight:600;color:#333D4B">${months}개월째</b> 다니는 중`) : ''].filter(Boolean).join(' <span style="color:#D1D6DB">·</span> ') || '&nbsp;'}</p>
     <div class="mp-box mp-phone"><div><div class="mp-cap">전화번호</div><b class="tabular-nums">${esc(m.phone || '번호 없음')}</b></div>${m.phone ? `<a class="mp-sms" href="sms:${esc(m.phone)}">문자</a>` : ''}</div>
     <div class="mp-two"><div class="mp-box"><div class="mp-cap"><span>락커</span>${lkNow[0] && (r.lockerCodes || {})[lkNow[0].locker_no] ? `<span class="mp-code tabular-nums">비번 ${esc(r.lockerCodes[lkNow[0].locker_no])}</span>` : ''}</div><div class="v tabular-nums">${lkNow.length ? `${[...new Set(lkNow.map((l) => l.locker_no))].join(', ')}<small>번</small>` : '<span style="color:#B0B8C1;font-size:15px;font-weight:600">없음</span>'}</div></div>
       <div class="mp-box"><div class="mp-cap">총 방문</div><div class="v tabular-nums">${fmt(m.total_visits || 0)}<small>회</small></div></div></div>
@@ -3146,14 +3146,14 @@ function renderAttendance() {
   const peak = A.total ? A.hours.indexOf(Math.max(...A.hours)) : null;
   const box = (l, v, u, cls = '') => `<div class="rounded-2xl bg-slate-50 border border-slate-100 px-3 py-2.5"><div class="text-[11px] font-bold text-slate-500">${l}</div><div class="text-2xl font-black ${cls}">${v}<span class="text-sm font-bold text-slate-400 ml-0.5">${u}</span></div></div>`;
   $('at-sum').innerHTML = (isToday ? box('지금 운동 중', A.now, '명', 'text-emerald-600') : box('입장 횟수', A.total, '번')) + box(isToday ? '오늘 온 사람' : '온 사람', A.people, '명') + box('가장 붐빈 시간', peak != null ? peak : '-', peak != null ? '시' : '');
-  $('at-tabs').innerHTML = (isToday ? [['all', `입장 순서 ${A.people}`], ['now', `지금 운동 중 ${A.now}`]] : [['all', `입장 순서 ${A.people}`]]).map(([k, l]) => `<button data-t="${k}" class="att px-3 py-1.5 rounded-lg text-xs font-bold ${atTab === k ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${l}</button>`).join('');
+  $('at-tabs').innerHTML = (isToday ? [['all', `최근 입장 순 ${A.people}`], ['now', `지금 운동 중 ${A.now}`]] : [['all', `최근 입장 순 ${A.people}`]]).map(([k, l]) => `<button data-t="${k}" class="att px-3 py-1.5 rounded-lg text-xs font-bold ${atTab === k ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">${l}</button>`).join('');
   document.querySelectorAll('.att').forEach((b) => b.onclick = () => { atTab = b.dataset.t; renderAttendance(); });
-  const L = atTab === 'now' && isToday ? A.list.filter((x) => x.in_gym) : A.list;
+  const L = (atTab === 'now' && isToday ? A.list.filter((x) => x.in_gym) : A.list).slice().sort((a, b) => String(b.last_at).localeCompare(String(a.last_at))); // 최근에 온 사람부터
   const left = (x) => x.sub === '구독 중' || x.sub === '쉬어가기' ? '<span class="text-blue-700 font-bold">월구독</span>' : x.days_left == null ? '' : x.days_left < 0 ? '<span class="text-rose-600 font-bold">만료됨</span>' : `<span class="${x.days_left <= 14 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${x.days_left}일 남음</span>`;
   $('at-list').innerHTML = L.length ? L.map((x) => `<button data-id="${x.member_id}" class="atm w-full text-left px-5 py-3 flex items-center gap-3 hover:bg-slate-50">
       <span class="w-7 text-right text-sm font-black text-slate-300 tabular-nums shrink-0">${x.no}</span>
-      <span class="w-12 shrink-0 text-sm font-extrabold tabular-nums ${x.in_gym ? 'text-emerald-600' : 'text-slate-700'}">${x.times[0]}</span>
-      <div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-extrabold">${esc(x.name)}</span>${x.stage ? chip(x.stage) : ''}${x.in_gym ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>운동 중</span>' : ''}${x.times.length > 1 ? `<span class="text-[11px] font-bold text-slate-400">${x.times.length}번 찍음 · ${x.times.slice(1).join(', ')}</span>` : ''}</div>
+      <span class="w-12 shrink-0 text-sm font-extrabold tabular-nums ${x.in_gym ? 'text-emerald-600' : 'text-slate-700'}">${x.times[x.times.length - 1]}</span>
+      <div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-extrabold">${esc(x.name)}</span>${x.stage ? chip(x.stage) : ''}${x.in_gym ? '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>운동 중</span>' : ''}${x.times.length > 1 ? `<span class="text-[11px] font-bold text-slate-400">${x.times.length}번 찍음 · 앞서 ${x.times.slice(0, -1).join(', ')}</span>` : ''}</div>
         <div class="text-xs text-slate-500 truncate">${esc(x.pass || '-')}${x.pt ? ' <span class="text-rose-600 font-bold">+PT</span>' : ''} · ${left(x)}</div></div>
       <span class="shrink-0 text-right"><span class="block text-[10px] font-bold text-slate-400">이번 달</span><span class="text-sm font-extrabold tabular-nums">${x.month}번째</span></span></button>`).join('')
     : `<p class="p-10 text-center text-sm text-slate-500">${atTab === 'now' ? '지금 운동 중인 분이 없어요' : '이날 입실 체크 기록이 없어요'}</p>`;
