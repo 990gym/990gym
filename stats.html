@@ -9,20 +9,24 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>990짐 구독 추이</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
-    --navy: #1a2744;
-    --blue: #285FC7;
-    --gray: #f5f6fa;
-    --text: #222;
-    --text-light: #666;
-    --text-muted: #8a8f9c;
-    --border: #e0e4ef;
-    --grid: #eceef4;
-    --red: #ef4444;
-    --good: #0f8a3c;
-    --bad: #c2410c;
+    /* 구독 관리자(admin.html)와 같은 색. 차트 계열 색은 색약 검증을 통과한 값이라 그대로 둔다 */
+    --navy: #191F28;
+    --blue: #3182F6;
+    --gray: #F2F4F6;
+    --grey-50: #F9FAFB;
+    --text: #191F28;
+    --text-mid: #4E5968;
+    --text-light: #6B7684;
+    --text-muted: #8B95A1;
+    --border: #E5E8EB;
+    --grid: #EEF0F3;
+    --red: #F04452;
+    --good: #00A859;
+    --bad: #D9480F;
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.03);
     /* 차트 색 (색약 검증 통과 순서) */
     --s-new: #2a78d6;      /* 신규 */
     --s-churn: #eb6834;    /* 해지·이탈 */
@@ -32,7 +36,7 @@
     --s-standard: #eb6834;
     --s-premium: #1baf7a;
   }
-  body { font-family: 'Noto Sans KR', sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
+  body { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; background: var(--gray); color: var(--text); min-height: 100vh; }
   #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--navy); padding: 16px; }
   .login-box { background: white; border-radius: 16px; padding: 48px 40px; width: 360px; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
   .login-logo { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
@@ -82,7 +86,7 @@
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
   .chart { position: relative; margin-top: 14px; }
   .chart svg { display: block; width: 100%; overflow: visible; }
-  .chart text { font-family: 'Noto Sans KR', sans-serif; }
+  .chart text { font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Malgun Gothic', sans-serif; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--text-light); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -119,14 +123,74 @@
   .foot b { color: var(--text); font-weight: 600; }
   .loading { text-align: center; color: var(--text-light); padding: 80px 0; font-size: 14px; }
 
+  /* ===== 새 스타일 — 테두리 대신 여백·그림자·둥근 모서리 ===== */
+  #login-screen { background: var(--gray); }
+  .login-box { border-radius: 24px; padding: 40px 32px; box-shadow: 0 12px 40px rgba(25,31,40,0.08); }
+  .login-logo { font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .login-box input { height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid transparent; background: var(--gray); font-size: 14.5px; transition: all .15s ease; }
+  .login-box input:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,130,246,0.12); }
+  .login-btn { height: 48px; padding: 0; border-radius: 12px; background: var(--blue); font-weight: 500; }
+  .login-btn:hover { background: #1B64DA; }
+  .header { background: transparent; padding: 28px clamp(16px, 2.5vw, 32px) 0; max-width: 1240px; margin: 0 auto; }
+  .header-logo { color: var(--text); font-size: 24px; font-weight: 600; letter-spacing: -0.025em; }
+  .header-link, .logout-btn { background: #fff; color: var(--text-mid); border-radius: 10px; padding: 9px 14px; font-weight: 500;
+    box-shadow: var(--shadow-card); white-space: nowrap; }
+  .header-link:hover, .logout-btn:hover { background: var(--grey-50); color: var(--text); }
+  .header-link.current { background: var(--navy); color: #fff; font-weight: 500; box-shadow: none; }
+  .session-timer { color: var(--text-muted); white-space: nowrap; }
+  .main { padding-top: 24px; }
+  .page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .reload-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: none;
+    border-radius: 12px; background: #fff; color: var(--text-mid); box-shadow: var(--shadow-card); }
+  .reload-btn:hover { background: var(--grey-50); color: var(--text); }
+  .kpis { gap: 14px; margin-bottom: 20px; }
+  .kpi { border: none; border-radius: 20px; padding: 18px 22px; box-shadow: var(--shadow-card); }
+  .kpi-label { font-weight: 500; }
+  .kpi-value { color: var(--text); line-height: 1.25; }
+  .kpi-delta b { font-weight: 600; }
+  .card { border: none; border-radius: 24px; padding: 22px 24px; box-shadow: var(--shadow-card); }
+  .card-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .card-sub { color: var(--text-muted); }
+  .grid2, .insights { margin-bottom: 20px; }
+  .grid2 { gap: 20px; }
+  .insights li::before { background: var(--blue); }
+  .insights li b { color: var(--text); font-weight: 600; }
+  .insights .caveat { background: var(--grey-50); border-radius: 14px; padding: 12px 14px; }
+  .legend { color: var(--text-mid); }
+  .tip { background: rgba(25,31,40,0.94); border-radius: 12px; padding: 10px 12px; }
+  .tip b { font-weight: 600; }
+  .planbar { border-radius: 8px; }
+  th, td { border-top-color: var(--gray); padding: 12px 14px; }
+  th { background: #fff; font-size: 12.5px; color: var(--text-muted); }
+  td { color: var(--text-mid); }
+  td:first-child { color: var(--text); }
+  th:first-child, td:first-child { padding-left: 24px; }
+  th:last-child, td:last-child { padding-right: 24px; }
+  tbody tr:hover td { background: var(--grey-50); }
+  .table-card { padding: 0; }
+  .table-card .card-head { padding: 22px 24px 14px; }
+  #attend-section { margin-bottom: 20px; }
+  #attend-section > .card:last-child { margin-bottom: 0; }
+  td a { color: var(--text); font-weight: 600; text-decoration: none; }
+  td a:hover { color: var(--blue); }
+  .muted { color: var(--text-muted); font-weight: 400; }
+  .foot { color: var(--text-muted); }
+  .foot b { color: var(--text-mid); }
+
   @media (max-width: 1000px) {
     .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid2 { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 640px) {
-    .header { padding: 12px 16px; }
+    .header { padding: 16px 12px 0; }
+    .header-logo { font-size: 20px; }
+    .header-right { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+    .header-right::-webkit-scrollbar { display: none; }
+    .header-link, .logout-btn { flex-shrink: 0; padding: 7px 12px; font-size: 12.5px; }
     .session-timer { display: none; }
-    .main { padding: 20px 16px 40px; }
+    .main { padding: 16px 12px 40px; }
+    .kpi { border-radius: 16px; }
+    .card { border-radius: 20px; }
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .kpi { padding: 14px 14px; }
     .kpi-value { font-size: 22px; }
@@ -152,8 +216,8 @@
     <div class="header-logo">990짐 관리자</div>
     <div class="header-right">
       <span class="session-timer" id="session-timer"></span>
-      <a href="admin.html" class="header-link">👥 구독자 관리</a>
-      <a href="stats.html" class="header-link current">📈 구독 추이</a>
+      <a href="admin.html" class="header-link">구독 관리</a>
+      <a href="stats.html" class="header-link current">구독 추이</a>
       <button class="logout-btn" onclick="doLogout()">로그아웃</button>
     </div>
   </div>
@@ -164,7 +228,7 @@
         <div class="page-title">월구독 추이</div>
         <div class="page-sub" id="page-sub">불러오는 중...</div>
       </div>
-      <button class="reload-btn" onclick="loadAll()">새로고침</button>
+      <button class="reload-btn" onclick="loadAll()" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36" stroke-linecap="round"/><path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div id="content"><div class="loading">불러오는 중...</div></div>
   </div>
@@ -549,7 +613,7 @@ function columnChart(host, { labels, partial, up = [], down = [], height = 230, 
     yOf = v => zeroY - (v / total) * plotH;
     for (let v = -sc.top; v <= sc.top + 1e-9; v += sc.step) {
       const y = yOf(v);
-      el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v === 0 ? '#c9cedb' : 'var(--grid)', 'stroke-width': 1 }, svg);
+      el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v === 0 ? '#D1D6DB' : 'var(--grid)', 'stroke-width': 1 }, svg);
       el('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--text-muted)' }, svg).textContent = yFmt(Math.abs(v));
     }
   } else {
@@ -558,7 +622,7 @@ function columnChart(host, { labels, partial, up = [], down = [], height = 230, 
     yOf = v => zeroY - (v / scale.top) * plotH;
     for (let v = 0; v <= scale.top + 1e-9; v += scale.step) {
       const y = yOf(v);
-      el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v === 0 ? '#c9cedb' : 'var(--grid)', 'stroke-width': 1 }, svg);
+      el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v === 0 ? '#D1D6DB' : 'var(--grid)', 'stroke-width': 1 }, svg);
       el('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--text-muted)' }, svg).textContent = yFmt(v);
     }
   }
@@ -609,7 +673,7 @@ function lineChart(host, { labels, partial, series, height = 230, yFmt = v => v,
   const xOf = i => m.l + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1));
   const yOf = v => m.t + plotH - (v / sc.top) * plotH;
   for (let v = 0; v <= sc.top + 1e-9; v += sc.step) {
-    el('line', { x1: m.l, x2: W - m.r, y1: yOf(v), y2: yOf(v), stroke: v === 0 ? '#c9cedb' : 'var(--grid)', 'stroke-width': 1 }, svg);
+    el('line', { x1: m.l, x2: W - m.r, y1: yOf(v), y2: yOf(v), stroke: v === 0 ? '#D1D6DB' : 'var(--grid)', 'stroke-width': 1 }, svg);
     el('text', { x: m.l - 8, y: yOf(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--text-muted)' }, svg).textContent = yFmt(v);
   }
   labels.forEach((lab, i) => {
@@ -633,7 +697,7 @@ function lineChart(host, { labels, partial, series, height = 230, yFmt = v => v,
   ends.sort((a, b) => a.y - b.y);
   const collide = ends.some((e, i) => i && e.y - ends[i - 1].y < 14);
   if (!collide) ends.forEach(e => { el('text', { x: e.x + 9, y: e.y + 4, 'font-size': 11, 'font-weight': 600, fill: 'var(--text)' }, svg).textContent = e.text; });
-  const cross = el('line', { y1: m.t, y2: m.t + plotH, stroke: '#c9cedb', 'stroke-width': 1, opacity: 0 }, svg);
+  const cross = el('line', { y1: m.t, y2: m.t + plotH, stroke: '#D1D6DB', 'stroke-width': 1, opacity: 0 }, svg);
   const hit = el('rect', { x: m.l - 10, y: m.t, width: plotW + 20, height: plotH, fill: 'transparent' }, svg);
   const onMove = ev => {
     const r = svg.getBoundingClientRect();
@@ -659,7 +723,7 @@ function hbarChart(host, items, { color, total, unit = '건', tipOf }) {
     const y = i * rowH + 6, h = 16;
     el('text', { x: labelW - 10, y: y + 12, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--text)' }, svg).textContent = it.label;
     const w = Math.max(2, (it.value / max) * plotW);
-    el('path', { d: `M${labelW},${y}H${labelW + w - Math.min(4, w / 2)}Q${labelW + w},${y} ${labelW + w},${y + Math.min(4, w / 2)}V${y + h - Math.min(4, w / 2)}Q${labelW + w},${y + h} ${labelW + w - Math.min(4, w / 2)},${y + h}H${labelW}Z`, fill: it.muted ? '#c9cedb' : color }, svg);
+    el('path', { d: `M${labelW},${y}H${labelW + w - Math.min(4, w / 2)}Q${labelW + w},${y} ${labelW + w},${y + Math.min(4, w / 2)}V${y + h - Math.min(4, w / 2)}Q${labelW + w},${y + h} ${labelW + w - Math.min(4, w / 2)},${y + h}H${labelW}Z`, fill: it.muted ? '#D1D6DB' : color }, svg);
     el('text', { x: labelW + w + 8, y: y + 12, 'font-size': 12, fill: 'var(--text-light)' }, svg).textContent = `${it.value}${unit} · ${fmtPct(it.value / total, 0)}`;
     const hit = el('rect', { x: 0, y: i * rowH, width: W, height: rowH, fill: 'transparent' }, svg);
     const onMove = ev => showTip(tipOf ? tipOf(it) : `<b>${escHtml(it.label)}</b><br>${it.value}건 (전체 이탈의 ${fmtPct(it.value / total)})`, ev, host);
@@ -804,8 +868,8 @@ function render() {
       <div class="card">
         <div class="card-title">현재 플랜 구성</div>
         <div class="card-sub">활성 구독자 ${totalActive}명 기준이에요.</div>
-        <div class="planbar">${planKeys.map(p => `<div title="${escHtml(p)} ${st.planMix[p]}명" style="flex:${st.planMix[p]};background:${PLAN_COLOR[p] || '#c9cedb'}"></div>`).join('')}</div>
-        <div class="planlist">${planKeys.map(p => `<div class="row"><i style="background:${PLAN_COLOR[p] || '#c9cedb'}"></i><span class="name">${escHtml(p)}</span><span class="num"><b>${st.planMix[p]}명</b> · ${fmtPct(st.planMix[p] / totalActive, 0)} · 월 ${fmtManwon((PLAN_PRICES[p] || 0) * st.planMix[p])}원</span></div>`).join('')}</div>
+        <div class="planbar">${planKeys.map(p => `<div title="${escHtml(p)} ${st.planMix[p]}명" style="flex:${st.planMix[p]};background:${PLAN_COLOR[p] || '#D1D6DB'}"></div>`).join('')}</div>
+        <div class="planlist">${planKeys.map(p => `<div class="row"><i style="background:${PLAN_COLOR[p] || '#D1D6DB'}"></i><span class="name">${escHtml(p)}</span><span class="num"><b>${st.planMix[p]}명</b> · ${fmtPct(st.planMix[p] / totalActive, 0)} · 월 ${fmtManwon((PLAN_PRICES[p] || 0) * st.planMix[p])}원</span></div>`).join('')}</div>
       </div>
       <div class="card">
         <div class="card-title">이탈 시점</div>
