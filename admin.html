@@ -109,6 +109,9 @@
   .btn-activate { background: #dcfce7; color: #16a34a; }
   .btn-plan { background: #fef3c7; color: #d97706; }
   .btn-billing { background: #dbeafe; color: #2563eb; }
+  .btn-start { background: #dcfce7; color: #15803d; }
+  .start-check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--text); cursor: pointer; }
+  .start-check input { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
   .btn-addon { background: #ede9fe; color: #7c3aed; }
   .btn-consent { background: #fce7f3; color: #db2777; }
   .todo-panel { display: none; margin-bottom: 20px; border: 2px solid #f9a8d4; background: #fff1f7; border-radius: 12px; padding: 16px 18px; }
@@ -193,6 +196,7 @@
   @media (max-width: 1280px) { .col-cancelled { display: none; } }
   @media (max-width: 1100px) { .col-email { display: none; } }
   @media (max-width: 1024px) { .col-join { display: none; } }
+  @media (max-width: 1200px) { .col-start { display: none; } }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
@@ -213,7 +217,8 @@
     .sub-table td::before { content: attr(data-label); width: 70px; flex-shrink: 0; font-size: 12px; color: var(--text-light); }
     .sub-table td.col-name { font-size: 16px; padding-bottom: 6px; }
     .sub-table td.col-name::before { display: none; }
-    .sub-table td.col-email, .sub-table td.col-join { display: flex; }
+    .sub-table td.col-email, .sub-table td.col-join, .sub-table td.col-start { display: flex; }
+    .sub-table td.col-start::before { width: 78px; }
     .sub-table td.col-cancelled { display: none; }
     .sub-table td.col-actions { padding-top: 10px; }
     .sub-table .actions { flex-wrap: wrap; }
@@ -311,6 +316,8 @@
             <option value="name:desc">이름 ㅎ→ㄱ</option>
             <option value="created_at:desc">가입일 최신순</option>
             <option value="created_at:asc">가입일 오래된순</option>
+            <option value="start_date:desc">운동시작일 최신순</option>
+            <option value="start_date:asc">운동시작일 오래된순</option>
             <option value="next_billing_date:asc">다음결제일 빠른순</option>
             <option value="next_billing_date:desc">다음결제일 늦은순</option>
             <option value="status:asc">상태별</option>
@@ -479,6 +486,28 @@
     <div class="modal-btns" style="margin-top:20px;">
       <button class="modal-btn modal-btn-cancel" onclick="closeBillingModal()">취소</button>
       <button class="modal-btn modal-btn-confirm blue" id="billing-confirm-btn" onclick="confirmBillingChange()">변경</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="start-modal">
+  <div class="modal">
+    <div class="modal-title">운동시작일 설정</div>
+    <div class="modal-desc" id="start-modal-desc" style="margin-bottom:8px;"></div>
+    <div class="billing-row">
+      <label>운동시작일</label>
+      <input type="date" id="start-date-input" oninput="renderStartPreview()">
+    </div>
+    <label class="start-check">
+      <input type="checkbox" id="start-sync-billing" checked onchange="renderStartPreview()">
+      다음 결제일도 시작일에 맞추기
+    </label>
+    <div class="billing-preview" id="start-preview"></div>
+    <div class="billing-error" id="start-error"></div>
+    <div style="font-size:12px;color:var(--text-light);margin-top:10px;">가입할 때 받은 첫 결제는 그대로이고, 다음 결제일부터 시작일 기준으로 돌아갑니다. 날짜를 비우고 저장하면 운동시작일을 지웁니다.</div>
+    <div class="modal-btns" style="margin-top:20px;">
+      <button class="modal-btn modal-btn-cancel" onclick="closeStartModal()">취소</button>
+      <button class="modal-btn modal-btn-confirm blue" id="start-confirm-btn" onclick="confirmStartDate()">저장</button>
     </div>
   </div>
 </div>
@@ -772,7 +801,7 @@ let sortKey = '';            // '' = 서버가 준 기본 순서
 let sortDir = 'asc';
 
 const SORT_TYPES = {
-  created_at: 'date', cancelled_at: 'date', next_billing_date: 'date',
+  created_at: 'date', cancelled_at: 'date', next_billing_date: 'date', start_date: 'date',
   status: 'order'
 };
 // 상태는 글자순(영문)이 아니라 운영상 의미 순서로
@@ -874,6 +903,7 @@ function renderTable() {
     + thSort('status', '상태')
     + thSort('churn_reason', '이탈사유')
     + thSort('created_at', '가입일', 'col-join')
+    + thSort('start_date', '운동시작일', 'col-start')
     + thSort('cancelled_at', '해지일', 'col-cancelled')
     + thSort('next_billing_date', '다음결제일')
     + `<th>관리</th></tr></thead><tbody>`;
@@ -881,6 +911,7 @@ function renderTable() {
     const date = s.created_at ? new Date(s.created_at).toLocaleDateString('ko-KR') : '-';
     const nextBilling = s.next_billing_date ? new Date(s.next_billing_date).toLocaleDateString('ko-KR') : '-';
     const cancelledAt = s.cancelled_at ? new Date(s.cancelled_at).toLocaleDateString('ko-KR') : '-';
+    const startDate = s.start_date ? new Date(s.start_date).toLocaleDateString('ko-KR') : '-';
     const statusBadge = s.status === 'active'
       ? '<span class="badge badge-active">활성</span>'
       : s.status === 'paused'
@@ -893,6 +924,7 @@ function renderTable() {
          ${isPromoWaiting(s)
            ? `<button class="action-btn btn-consent" onclick="copyConsentMessage('${s.id}')">계속하기 문자</button>`
            : `<button class="action-btn btn-addon" onclick="openAddonModal('${s.id}')">옵션</button>`}
+         <button class="action-btn btn-start" onclick="openStartModal('${s.id}')">시작일</button>
          <button class="action-btn btn-billing" onclick="openBillingModal('${s.id}')">결제일</button>
          ${isPromoWaiting(s) ? '' : `<button class="action-btn btn-pause" onclick="openPauseModal('${s.id}')">쉬어가기</button>`}
          <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
@@ -921,6 +953,7 @@ function renderTable() {
       <td data-label="상태">${statusBadge}</td>
       <td class="col-churn" data-label="이탈사유">${churnCell}</td>
       <td class="col-join" data-label="가입일">${date}</td>
+      <td class="col-start" data-label="운동시작일">${startDate}</td>
       <td class="col-cancelled" data-label="해지일">${cancelledAt}</td>
       <td data-label="다음결제일">${nextBilling}</td>
       <td class="col-actions" data-label="관리"><div class="actions">${actionBtns}</div></td>
@@ -1634,6 +1667,109 @@ async function confirmBillingChange() {
   } catch (e) {
     alert('오류: ' + e.message);
     closeBillingModal();
+  }
+}
+
+// ===== 운동시작일 =====
+// 결제는 가입 즉시 받되, 결제 주기만 실제로 운동을 시작한 날에 맞춘다.
+// 예) 12/2 가입·결제 → 운동시작일 12/15 입력 → 다음 결제일 1/15, 이후 매달 15일.
+let currentStartAction = null;
+
+// 말일 보정: 1/31 에 한 달을 더하면 3/3 이 아니라 2/28(29) 이 되게
+function addMonthsYmd(ymd, n) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, d));
+  if (t.getUTCDate() !== d) t.setUTCDate(0);
+  return t.toISOString().slice(0, 10);
+}
+// 시작일 기준 다음 결제일. 이미 지난 날짜가 나오면 오늘 이후가 될 때까지 한 달씩 민다
+// (지난 날짜가 저장되면 그 회원은 자동결제에서 영영 빠진다).
+function nextBillingFromStart(startYmd) {
+  const today = todayKST();
+  for (let n = 1; n <= 120; n++) {
+    const d = addMonthsYmd(startYmd, n);
+    if (d > today) return d;
+  }
+  return addMonthsYmd(startYmd, 1);
+}
+
+function openStartModal(id) {
+  const s = subscribers.find(x => String(x.id) === String(id));
+  if (!s) { alert('회원 정보를 찾을 수 없습니다. 새로고침 후 다시 시도해주세요.'); return; }
+  const cur = s.start_date && isValidYmd(String(s.start_date).slice(0, 10)) ? String(s.start_date).slice(0, 10) : '';
+  const joined = s.created_at ? String(s.created_at).slice(0, 10) : null;
+  currentStartAction = { id: s.id, name: s.name, current: cur, joined };
+  document.getElementById('start-modal-desc').textContent =
+    `${s.name}님 · 가입일 ${joined && isValidYmd(joined) ? fmtYmdKo(joined) : '-'} · 현재 운동시작일 ${cur ? fmtYmdKo(cur) : '없음'}`;
+  document.getElementById('start-date-input').value = cur;
+  document.getElementById('start-sync-billing').checked = true;
+  document.getElementById('start-error').textContent = '';
+  renderStartPreview();
+  document.getElementById('start-modal').classList.add('active');
+}
+
+function closeStartModal() {
+  document.getElementById('start-modal').classList.remove('active');
+  const btn = document.getElementById('start-confirm-btn');
+  btn.disabled = false;
+  btn.textContent = '저장';
+  currentStartAction = null;
+}
+
+function renderStartPreview() {
+  const a = currentStartAction; if (!a) return;
+  const v = document.getElementById('start-date-input').value;
+  const sync = document.getElementById('start-sync-billing').checked;
+  const box = document.getElementById('start-preview');
+  const err = document.getElementById('start-error');
+  err.textContent = '';
+  if (!v) {
+    box.textContent = a.current ? '운동시작일을 지웁니다. 다음 결제일은 그대로 둡니다.' : '운동시작일을 골라 주세요.';
+    return;
+  }
+  if (!isValidYmd(v)) { box.textContent = ''; err.textContent = '없는 날짜입니다.'; return; }
+  let t = `운동시작일 ${fmtYmdKo(v)}`;
+  if (sync) t += `\n다음 결제일 ${fmtYmdKo(nextBillingFromStart(v))} · 이후 매달 ${Number(v.slice(8, 10))}일`;
+  box.textContent = t;
+  box.style.whiteSpace = 'pre-line';
+}
+
+async function confirmStartDate() {
+  const a = currentStartAction; if (!a) return;
+  const v = document.getElementById('start-date-input').value;
+  const sync = document.getElementById('start-sync-billing').checked;
+  if (v && !isValidYmd(v)) { alert('없는 날짜입니다.'); return; }
+  if (!v && !a.current) { alert('운동시작일을 골라 주세요.'); return; }
+  if (v && a.joined && isValidYmd(a.joined) && v < a.joined
+      && !confirm(`가입일(${fmtYmdKo(a.joined)})보다 앞선 날짜입니다. 맞나요?`)) return;
+
+  const fields = { start_date: v || null };
+  let newBilling = null;
+  if (v && sync) {
+    newBilling = nextBillingFromStart(v);
+    fields.next_billing_date = newBilling;
+  }
+
+  const btn = document.getElementById('start-confirm-btn');
+  btn.disabled = true;
+  btn.textContent = '처리중...';
+  const { id, name } = a;
+  try {
+    const out = await api('updateSubscriber', { id, fields }).catch(() => ({}));
+    const sub = out.subscriber;
+    const saved = sub ? (sub.start_date ? String(sub.start_date).slice(0, 10) : null) : undefined;
+    closeStartModal();
+    if (sub && saved === (v || null)) {
+      loadSubscribers();
+      alert(v
+        ? `${name}님 운동시작일을 ${fmtYmdKo(v)}로 저장했습니다.${newBilling ? ` 다음 결제일은 ${fmtYmdKo(newBilling)}입니다.` : ''}`
+        : `${name}님 운동시작일을 지웠습니다.`);
+    } else {
+      alert('저장에 실패했습니다. 새로고침 후 다시 확인해주세요.');
+    }
+  } catch (e) {
+    alert('오류: ' + e.message);
+    closeStartModal();
   }
 }
 
