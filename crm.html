@@ -141,6 +141,7 @@
   .mp-two { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mp-two .v { font-size: 18px; font-weight: 700; margin-top: 3px; } .mp-two .v small { font-size: 12px; font-weight: 600; color: #6B7684; margin-left: 1px; }
   .mp-code { font-size: 10.5px; font-weight: 700; color: #2B5FC7; background: #EAF1FD; padding: 1px 6px; border-radius: 5px; }
   .mp-sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid #F1F3F6; font-size: 11.5px; font-weight: 600; color: #8B95A1; }
+  .mp-sel { appearance: none; -webkit-appearance: none; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238B95A1' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 6px center; padding: 3px 22px 3px 8px; margin: -3px -6px -3px 0; border-radius: 8px; font: inherit; font-weight: 600; color: #191F28; text-align: right; cursor: pointer; } .mp-sel:hover { background-color: #F2F4F6; } .mp-sel:disabled { opacity: .5; }
   .mp-dl { margin-top: 8px; } .mp-dl div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px; } .mp-dl dt { color: #6B7684; } .mp-dl dd { font-weight: 600; color: #191F28; text-align: right; }
   .mp-acts { margin-top: auto; padding-top: 16px; } .mp-acts .g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .mp-btn { padding: 9px 4px; border-radius: 11px; background: #F1F3F6; color: #333D4B; font-size: 12.5px; font-weight: 600; text-align: center; } .mp-btn:hover { background: #E5E8EB; }
@@ -157,7 +158,7 @@
   .mp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .mp-card { background: #fff; border: 1px solid #E5E8EB; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.03); }
   .mp-kpi { padding: 17px 18px; } .mp-kpi .h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .mp-kpi .v { font-size: 26px; font-weight: 700; letter-spacing: -.5px; line-height: 1.15; } .mp-kpi .v small { font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 7px; border-radius: 6px; vertical-align: 4px; letter-spacing: 0; }
+  .mp-kpi .v { font-size: 36px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; color: #191F28; } .mp-kpi .v em.u { font-style: normal; font-size: 18px; font-weight: 400; color: #4E5968; margin-left: 2px; letter-spacing: -.3px; } .mp-kpi .v small { font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 7px; border-radius: 6px; vertical-align: 4px; letter-spacing: 0; }
   .mp-kpi .l { font-size: 13px; font-weight: 500; color: #6B7684; margin-top: 3px; }
   .mp-ic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .mp-kpi .f { margin-top: 14px; display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #8B95A1; } .mp-kpi .f b { font-weight: 600; color: #4E5968; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .mp-kpi .f span { white-space: nowrap; flex-shrink: 0; }
@@ -3107,7 +3108,9 @@ function mpRender(r) {
     : { v: '-', tag: null, l: '기간권 없음', a: '', b: '', w: 0, c: '#CBD5E1', ic: 'clock', bg: '#F1F3F6', fg: '#64748B' };
   const k3 = ptEver ? { v: `${ptLeft}회`, sub: ptTotal ? `${ptTotal}회 중` : '', l: 'PT 남은 횟수', a: pts[0] && pts[0].trainer ? `담당 ${esc(pts[0].trainer)}` : (m.trainer ? `담당 ${esc(m.trainer)}` : ''), b: ptTotal ? `${Math.round((1 - ptLeft / ptTotal) * 100)}%` : '', w: ptTotal ? Math.round((1 - ptLeft / ptTotal) * 100) : 0 }
     : { v: months ? `${months}개월` : '-', sub: '', l: m.back_on ? '복귀 후 다닌 기간' : '다닌 기간', a: m.back_on ? `복귀 ${mpY(m.back_on)}` : firstReg ? `첫 등록 ${mpY(firstReg)}` : '', b: '', w: 0 };
-  const kpi = (v, tag, l, ic, bg, fg, a, b, w, c, idv) => `<div class="mp-card mp-kpi"><div class="h"><div><div class="v tabular-nums"${idv ? ` id="${idv}"` : ''}>${v}${tag ? `<small class="${tag[1]}">${tag[0]}</small>` : ''}</div><div class="l">${l}</div></div><div class="mp-ic" style="background:${bg};color:${fg}"><i data-lucide="${ic}" class="w-5 h-5"></i></div></div><div class="f tabular-nums"><b>${a || '&nbsp;'}</b><span>${b || ''}</span></div><div class="mp-thin"><i style="width:${w}%;background:${c}"></i></div></div>`;
+  // 큰 숫자는 굵고 크게, 뒤의 단위(회·일·만원)는 작고 얇게
+  const mpNum = (v) => String(v).replace(/^([\d,.\-]+)(\s*)([^<\d]+)$/, '$1<em class="u">$3</em>');
+  const kpi = (v, tag, l, ic, bg, fg, a, b, w, c, idv) => `<div class="mp-card mp-kpi"><div class="h"><div><div class="v tabular-nums"${idv ? ` id="${idv}"` : ''}>${mpNum(v)}${tag ? `<small class="${tag[1]}">${tag[0]}</small>` : ''}</div><div class="l">${l}</div></div><div class="mp-ic" style="background:${bg};color:${fg}"><i data-lucide="${ic}" class="w-5 h-5"></i></div></div><div class="f tabular-nums"><b>${a || '&nbsp;'}</b><span>${b || ''}</span></div><div class="mp-thin"><i style="width:${w}%;background:${c}"></i></div></div>`;
   const kpis = `<section class="mp-kpis">
     ${kpi(`${r.monthVisits ?? 0}회`, null, '이번 달 출석', 'check-circle-2', '#EAF1FD', '#2B5FC7', '<span id="mp-k1a">&nbsp;</span>', m.days_absent == null ? '기록 없음' : m.days_absent === 0 ? '마지막 오늘' : m.days_absent === 1 ? '마지막 어제' : `마지막 ${m.days_absent}일 전`, 0, '#2B5FC7', 'mp-k1v').replace('<i style="width:0%', '<i id="mp-k1w" style="width:0%')}
     ${kpi(k2.v, k2.tag, k2.l, k2.ic, k2.bg, k2.fg, k2.a, k2.b, k2.w, k2.c)}
@@ -3138,7 +3141,7 @@ function mpRender(r) {
     ${MP.memoIn ? `<div class="mp-in"><input id="mp-memo-in" maxlength="300" placeholder="상담 내용이나 메모를 적어 주세요"><button id="mp-memo-go">남기기</button></div>` : ''}
     ${tlCut.length ? `<div class="mp-tl">${tlCut.map((x) => { const c = COL[x.k] || ['#CBD5E1', '#4E5968']; return `<div class="mp-ev" style="--c:${c[0]};--c2:${c[1]}"><div class="m tabular-nums"><b${x.ed ? ` title="${esc(x.ed)}" style="cursor:help"` : ''}>${x.at.slice(0, 4) === yNow ? md(x.at) : mpY(x.at)}</b><span>${esc(x.who || '')}</span><span class="mp-tag mp-t-sl" style="font-size:10.5px;padding:1px 6px">${esc(x.k)}</span></div><div class="x"><p>${x.text}</p>${x.amt ? `<span class="amt tabular-nums">${x.amt}</span>` : x.id ? `<span style="display:flex;gap:2px;flex-shrink:0">${x.edit ? `<button class="mp-del mp-edit" data-eid="${x.id}">고치기</button>` : ''}<button class="mp-del mp-rm" data-eid="${x.id}">지우기</button></span>` : ''}</div></div>`; }).join('')}</div>` : '<p class="mp-empty">아직 이력이 없어요</p>'}</section>`;
   const memoCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>메모 · 특이사항</h3><button class="mp-link" id="mp-memo-edit">${m.memo ? '수정' : '＋ 적기'}</button></div>${m.memo ? `<div class="mp-memo">${esc(m.memo)}</div>` : '<p class="mp-empty" style="padding:14px 0">적어 둔 특이사항이 없어요</p>'}</section>`;
-  const info = [['담당', m.trainer || m.counselor], ['첫 등록', firstReg ? mpY(firstReg) : null], ['복귀', m.back_on ? mpY(m.back_on) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
+  const info = [['첫 등록', firstReg ? mpY(firstReg) : null], ['복귀', m.back_on ? mpY(m.back_on) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
   const keep = box.querySelector('.mp-main') ? box.querySelector('.mp-main').scrollTop : 0;
   box.innerHTML = `<div class="mp-win"><div class="mp-top"><span class="mp-crumb">회원 › <b>${esc(m.name)}</b></span><span style="display:flex;align-items:center;gap:6px"><button class="mp-link g" id="mp-detail" title="환불 · 등록 취소 · 정보 수정 · 구독 연결은 여기서">환불 · 정보 수정 등 자세히 ›</button><button class="mp-x" id="mp-back" title="닫기 (Esc)"><i data-lucide="x" class="w-5 h-5"></i></button></span></div>
   <div class="mp-body"><aside class="mp-side"><div>
@@ -3148,7 +3151,7 @@ function mpRender(r) {
     <div class="mp-box mp-phone"><div><div class="mp-cap">전화번호</div><b class="tabular-nums">${esc(m.phone || '번호 없음')}</b></div>${m.phone ? `<a class="mp-sms" href="sms:${esc(m.phone)}">문자</a>` : ''}</div>
     <div class="mp-two"><div class="mp-box"><div class="mp-cap">락커</div><div class="v tabular-nums">${lkNow.length ? `${[...new Set(lkNow.map((l) => l.locker_no))].join(', ')}<small>번</small>` : '<span style="color:#B0B8C1;font-size:15px;font-weight:600">없음</span>'}</div>${lkNow[0] && (r.lockerCodes || {})[lkNow[0].locker_no] ? `<div style="margin-top:4px"><span class="mp-code tabular-nums" style="white-space:nowrap">비번 ${esc(r.lockerCodes[lkNow[0].locker_no])}</span></div>` : ''}</div>
       <div class="mp-box"><div class="mp-cap">총 방문</div><div class="v tabular-nums">${fmt(m.total_visits || 0)}<small>회</small></div></div></div>
-    ${info.length ? `<div class="mp-sec">회원 정보</div><dl class="mp-dl">${info.map(([a, b]) => `<div><dt>${a}</dt><dd class="tabular-nums">${esc(b)}</dd></div>`).join('')}</dl>` : ''}</div>
+    <div class="mp-sec">회원 정보</div><dl class="mp-dl"><div><dt>담당</dt><dd><select id="mp-trainer" class="mp-sel" title="담당 직원 바꾸기">${mpTrainerOpts(m.trainer || m.counselor)}</select></dd></div>${info.map(([a, b]) => `<div><dt>${a}</dt><dd class="tabular-nums">${esc(b)}</dd></div>`).join('')}</dl></div>
     <div class="mp-acts"><div class="g"><button class="mp-btn" id="mp-hold">홀딩</button><button class="mp-btn b" id="mp-in">입실 넣기</button><button class="mp-btn" id="mp-ext">기간 연장</button></div><button class="mp-go" id="mp-reg">등록 · 결제</button></div></aside>
   <main class="mp-main"><div class="mp-wrap">${hero}${kpis}
     <div class="mp-grid"><div class="mp-col">${passCard}<div class="mp-low">${memoCard}${hist}</div></div>
@@ -3166,6 +3169,17 @@ function mpRender(r) {
   on('mp-in', () => addIn()); on('mp-in2', () => addIn());
   on('mp-reg', () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); });
   on('mp-memo-edit', () => memoEditSheet(m));
+  // 담당 바꾸기: 직원 목록 드롭다운에서 고르면 바로 저장
+  const trSel = box.querySelector('#mp-trainer');
+  if (trSel) {
+    if (!rgStaff().length) crm('staffList', {}).then((r) => { RG_STAFF = r.staff; const s2 = box.querySelector('#mp-trainer'); if (s2) s2.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }).catch(() => {});
+    trSel.onchange = async () => {
+      const v = trSel.value; trSel.disabled = true;
+      try { const r = await crm('memberInfo', { id: m.id, trainer: v, staff: lastStaff.get() || '' }); m.trainer = r.member ? r.member.trainer : v || null; toast(v ? `담당을 ${v}(으)로 바꿨어요` : '담당을 비웠어요'); }
+      catch (e) { toast(e.message); trSel.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }
+      trSel.disabled = false;
+    };
+  }
   on('mp-past', () => { MP.past = !MP.past; mpRender(r); mpDrawAtt(); mpDrawKpiAtt(); });
   on('mp-more', () => { MP.more = !MP.more; mpRender(r); mpDrawAtt(); mpDrawKpiAtt(); });
   on('mp-memo-add', () => { MP.memoIn = !MP.memoIn; mpRender(r); mpDrawAtt(); mpDrawKpiAtt(); const i = $('mp-memo-in'); if (i) i.focus(); });
@@ -3404,6 +3418,12 @@ $('pm-save').onclick = async () => {
 
 // ── 등록·결제 ──
 let RG = null, PRODUCTS = null, RG_STAFF = null, RG_INQ = null;
+// 회원 창 '담당' 드롭다운: 지금 일하는 직원 + (목록에 없는) 지금 담당
+function mpTrainerOpts(cur) {
+  const names = rgStaff().map((x) => x.name).filter(Boolean), c = cur ? String(cur) : '';
+  const list = c && !names.includes(c) ? [c, ...names] : names;
+  return `<option value="">담당 없음</option>` + list.map((n) => `<option value="${esc(n)}" ${n === c ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
 const rgStaff = () => (D && D.staff) || RG_STAFF || [];
 const RG_CATS = [['헬스 기간권', '헬스'], ['GX 무제한', 'GX'], ['PT', 'PT'], ['체험', '체험'], ['부가', '락커·운동복'], ['직접', '직접 입력']];
 const grpOf = (name, cat) => { const n = String(name || ''); if (cat === 'PT' || /PT|피티/i.test(n)) return 'PT'; if (cat === 'GX 무제한' || cat === 'GX' || /GX|스피닝|줌바|요가|필라|VIP|V\.I\.P|올엑세스|올액세스/.test(n)) return 'GX'; if (cat === '월구독' || /구독/.test(n)) return '월구독'; if (cat === '헬스 기간권' || /헬스|개월/.test(n)) return '헬스'; return '기타'; };
