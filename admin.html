@@ -340,9 +340,11 @@
   .dday { padding: 2px 7px; border-radius: 6px; font-size: 11.5px; background: var(--gray); }
   .dday.soon { background: var(--blue-bg); color: var(--blue-text); }
   .dday.urgent { background: var(--amber-bg); color: var(--amber); }
-  .btn-manage { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--gray); color: var(--text-mid);
-    font-size: 12.5px; font-weight: 500; }
-  .btn-manage:hover { background: var(--border); color: var(--text); opacity: 1; }
+  .btn-manage { width: 32px; height: 32px; padding: 0; border-radius: 8px; background: transparent; color: #8B95A1; }
+  .btn-manage:hover { background: var(--gray); color: var(--text); opacity: 1; }
+  .btn-manage .mg-dots { width: 18px; height: 18px; display: block; }
+  .sub-table th:last-child { text-align: center; }
+  .sub-table td.col-actions .actions { justify-content: center; }
   .btn-manage .mg-chev { display: none; width: 16px; height: 16px; color: #B0B8C1; }
   .mini-toast { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 12px 18px;
     background: rgba(25,31,40,0.92); font-size: 13.5px; }
@@ -422,7 +424,9 @@
     .header-logo { font-size: 20px; }
     .sub-table th:first-child, .sub-table td:first-child, .sub-table td:last-child { padding-left: 0; padding-right: 0; }
     .btn-manage { background: none; padding: 0; height: auto; }
-    .btn-manage .mg-text { display: none; }
+    .btn-manage .mg-dots { display: none; }
+    .btn-manage { width: auto; }
+    .sub-table td.col-actions .actions { justify-content: flex-end; align-items: center; gap: 6px; }
     .btn-manage .mg-chev { display: block; }
     .search-input { width: 100%; }
     .sub-table td { display: block; padding: 0; border: none; white-space: normal; background: transparent;
@@ -1321,6 +1325,8 @@ function avatarOf(s) {
   const img = url ? `<img loading="lazy" src="${escHtml(url)}" alt="" onerror="this.remove()">` : '';
   return `<span class="avatar av-${h % 5}">${escHtml(String(s.name || '?').charAt(0))}${img}</span>`;
 }
+const SVG_SHIRT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5L3 6.5l2 4 2.5-1V20h9V9.5l2.5 1 2-4-5.5-3a3.5 3.5 0 01-7 0z"/></svg>';
+const ADDON_ICON = { locker: SVG_LOCK, wear: SVG_SHIRT };
 const SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
 
 // 플랜은 등급이 올라갈수록 형태가 올라간다 — 점 → 알약 → 테두리+왕관.
@@ -1335,7 +1341,8 @@ function planChip(plan) {
 
 // 부가서비스·프로모션은 플랜과 형태를 달리해 한 줄에 같이 있어도 섞이지 않게
 function optionsCell(s) {
-  const parts = validAddons(s).map(a => `<span class="addon-chip">${SVG_LOCK}${escHtml(ADDONS[a].short)}</span>`);
+  // 저장된 순서와 상관없이 늘 락커 → 운동복 순으로
+  const parts = Object.keys(ADDONS).filter(a => validAddons(s).includes(a)).map(a => `<span class="addon-chip">${ADDON_ICON[a] || ''}${escHtml(a === 'wear' ? '운동복·수건' : ADDONS[a].short)}</span>`);
   if (s.promo) {
     parts.push(s.price_consent_at
       ? `<span class="promo-tag promo-ok">${SVG_CHECK}첫달 50% · 정가동의</span>`
@@ -1432,7 +1439,7 @@ function renderTable() {
       <td class="col-start" data-label="운동시작일" data-m="운동시작일">${startDate}</td>
       <td class="col-cancelled" data-label="해지일" data-m="해지">${cancelledAt}</td>
       <td class="col-billing" data-label="다음결제일" data-m="다음결제일">${nextBilling}</td>
-      <td class="col-actions" data-label="관리"><div class="actions"><span class="m-status">${statusBadge}</span><button class="action-btn btn-manage" onclick="event.stopPropagation(); openHistory('${s.id}')" title="관리" aria-label="관리"><span class="mg-text">관리</span>${SVG_CHEV}</button></div></td>
+      <td class="col-actions" data-label="관리"><div class="actions"><span class="m-status">${statusBadge}</span><button class="action-btn btn-manage" onclick="event.stopPropagation(); openHistory('${s.id}')" title="관리" aria-label="관리"><svg class="mg-dots" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>${SVG_CHEV}</button></div></td>
     </tr>`;
   });
   html += '</tbody></table>';
