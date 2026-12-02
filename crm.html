@@ -55,6 +55,23 @@
   .hchip { display: inline-block; font-size: 10.5px; line-height: 15px; padding: 0 5px; border-radius: 4px; font-weight: 800; }
   .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; } .scroll-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
   [v-cloak] { display: none; }
+  /* 작은 PC 화면(1024~1699px): 회원 목록이 전체 너비를 쓴다 (모든 칸이 보이게). 회원을 누르면 창이 뜨고, 옆 패널(환불·정보 수정 등)은 '자세히'를 누를 때만 오른쪽에서 나온다 */
+  #drawer-dim { display: none; }
+  .drawer-x { display: none; }
+  @media (min-width: 1024px) and (max-width: 1699px) {
+    #mgrid { display: block; }
+    #detail { display: none !important; }
+    #detail.drawer { display: block !important; position: fixed !important; top: 0 !important; right: 0; bottom: 0; width: min(470px, 94vw); max-height: none !important; z-index: 46; border-radius: 0; border: 0; box-shadow: -24px 0 60px rgba(15, 23, 42, .28); overflow-y: auto; }
+    #drawer-dim.on { display: block; position: fixed; inset: 0; z-index: 45; background: rgba(15, 23, 42, .45); }
+    #detail.drawer .drawer-x { display: block; }
+  }
+  /* PC 회원 목록: 가로 스크롤이 생기지 않게, 자리가 모자라면 덜 급한 칸부터 접는다 (fitList) */
+  #mtbl.f1 th, #mtbl.f1 td { padding-left: 8px; padding-right: 8px; } #mtbl.f1 th:first-child, #mtbl.f1 td:first-child { padding-left: 14px; } #mtbl.f1 .c-pass { max-width: 132px; }
+  #mtbl.f2 .c-sub { display: none; } #mtbl.f2 .c-pass { max-width: 112px; }
+  #mtbl.f3 .c-mv { display: none; }
+  #mtbl.f4 .c-last { display: none; }
+  #mtbl.f5 .c-pass { display: none; }
+  #mtbl.f6 .c-reg { display: none; }
   #locker-grid.lk-dragging .lk[data-free] { background: #fff !important; border: 2px solid #8FAEEE !important; border-style: solid !important; }
   #locker-grid .lk.lk-over { background: #DCE6FB !important; border-color: #2B5FC7 !important; }
   /* ── PC 회원 페이지 (넓은 화면에서 회원을 누르면 화면 전체로) ── */
@@ -368,14 +385,14 @@
           <input id="msearch" type="search" placeholder="이름 또는 번호 뒷자리 입력..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-blue-600 outline-none text-sm">
         </div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div id="mgrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2"><span id="list-title" class="text-sm font-extrabold"></span><div class="flex items-center gap-2"><select id="msort-m" class="lg:hidden px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold bg-white"></select><span id="list-count" class="text-xs font-bold text-slate-500 tabular-nums"></span></div></div>
           <div id="list" class="lg:hidden divide-y divide-slate-100"></div>
-          <div class="hidden lg:block overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm tabular-nums">
+          <div id="mtbl-wrap" class="hidden lg:block overflow-x-auto">
+            <table id="mtbl" class="w-full text-left border-collapse text-sm tabular-nums">
               <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500">
-                <th data-s="name" class="msort py-3 px-4">이름</th><th class="py-3 px-3 whitespace-nowrap">전화번호</th><th data-s="status" class="msort py-3 px-3">상태</th><th data-s="pass" class="msort py-3 px-3">이용권</th><th data-s="reg" class="msort py-3 px-3 whitespace-nowrap">등록일</th><th data-s="left" class="msort py-3 px-3">남은 기간</th><th data-s="visits" class="msort py-3 px-3 text-right">이번 달</th><th data-s="last" class="msort py-3 px-4 text-right">마지막 출석</th>
+                <th data-s="name" class="msort py-3 px-4">이름</th><th class="py-3 px-3 whitespace-nowrap">전화번호</th><th data-s="status" class="msort py-3 px-3">상태</th><th data-s="pass" class="msort c-pass py-3 px-3">이용권</th><th data-s="reg" class="msort c-reg py-3 px-3 whitespace-nowrap">등록일</th><th data-s="left" class="msort py-3 px-3">남은 기간</th><th data-s="visits" class="msort c-mv py-3 px-3 text-right">이번 달</th><th data-s="last" class="msort c-last py-3 px-4 text-right">마지막 출석</th>
               </tr></thead>
               <tbody id="mtable" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -814,6 +831,7 @@
 </div>
 
 <div id="mpage"></div>
+<div id="drawer-dim"></div>
 <div id="toast" class="hidden fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold shadow-card-md"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -1022,7 +1040,7 @@ function go(tab, fromHistory) {
   window.scrollTo(0, 0);
   if (tab === 'today' && tdStale) { tdStale = false; loadToday(); }
   if (tab === 'lockers' && !lockersLoaded) loadLockers();
-  if (tab === 'members' && !listLoaded) loadList();
+  if (tab === 'members' && !listLoaded) loadList(); else if (tab === 'members') fitList();
   if (tab === 'sales' && !salesLoaded) loadSales();
   if (tab === 'settings' && !setLoaded) loadSettings();
   if (tab === 'report' && !rpLoaded) loadReport();
@@ -2458,11 +2476,11 @@ async function loadList(append = false, silent = false) {
         <td class="py-3.5 px-4 whitespace-nowrap"><div class="flex items-center gap-1.5"><span class="font-extrabold">${esc(m.name)}</span>${newTag(m)}</div></td>
         <td class="py-3.5 px-3 whitespace-nowrap text-slate-600 font-semibold tabular-nums">${esc(m.phone || '-')}</td>
         <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold whitespace-nowrap ${cls}">${st}</span></td>
-        <td class="py-3.5 px-3 text-slate-600 font-medium max-w-[170px] truncate">${passLabel(m)}</td>
-        <td class="py-3.5 px-3 whitespace-nowrap text-slate-600 font-semibold">${m.back_on ? `${ymd(m.back_on)}<span class="block text-[11px] font-bold text-blue-600">복귀 <span class="text-slate-400">· 첫 등록 ${ymd(m.registered_on)}</span></span>` : `${m.registered_on ? ymd(m.registered_on) : '<span class="text-slate-400">-</span>'}${m.stage === '신규' && m.first_started_on && m.first_started_on !== m.registered_on ? `<span class="block text-[11px] font-bold text-slate-400">시작 ${ymd(m.first_started_on)}</span>` : ''}`}</td>
+        <td class="c-pass py-3.5 px-3 text-slate-600 font-medium max-w-[170px] truncate">${passLabel(m)}</td>
+        <td class="c-reg py-3.5 px-3 whitespace-nowrap text-slate-600 font-semibold">${m.back_on ? `${ymd(m.back_on)}<span class="block text-[11px] font-bold text-blue-600">복귀 <span class="c-sub text-slate-400">· 첫 등록 ${ymd(m.registered_on)}</span></span>` : `${m.registered_on ? ymd(m.registered_on) : '<span class="text-slate-400">-</span>'}${m.stage === '신규' && m.first_started_on && m.first_started_on !== m.registered_on ? `<span class="block text-[11px] font-bold text-slate-400">시작 ${ymd(m.first_started_on)}</span>` : ''}`}</td>
         <td class="py-3.5 px-3 whitespace-nowrap">${remText(m)}</td>
-        <td class="py-3.5 px-3 text-right font-bold whitespace-nowrap">${m.month_visits ? `${m.month_visits}회` : '<span class="text-slate-400">-</span>'}</td>
-        <td class="py-3.5 px-4 text-right whitespace-nowrap">${lastText(m)}</td>
+        <td class="c-mv py-3.5 px-3 text-right font-bold whitespace-nowrap">${m.month_visits ? `${m.month_visits}회` : '<span class="text-slate-400">-</span>'}</td>
+        <td class="c-last py-3.5 px-4 text-right whitespace-nowrap">${lastText(m)}</td>
       </tr>`; }).join('') || '<tr><td colspan="8" class="p-6 text-center text-sm text-slate-500">조건에 맞는 회원이 없어요</td></tr>';
     $('list').innerHTML = listRows.map((m) => { const [st, cls] = statusOf(m); return `
       <button data-id="${m.id}" class="row-m w-full text-left px-4 py-3.5 flex items-center gap-3 ${selected === m.id ? 'bg-blue-50/70' : ''}">
@@ -2476,11 +2494,19 @@ async function loadList(append = false, silent = false) {
     $('list-count').textContent = `${fmt(r.total)}명`;
     $('more').classList.toggle('hidden', listRows.length >= r.total);
     document.querySelectorAll('.row-m').forEach((b) => b.onclick = () => openMember(b.dataset.id, true, false, true));
+    fitList();
     if (!append && !selected && listRows[0] && window.innerWidth >= 1024) openMember(listRows[0].id, true);
     icons();
   } catch (e) { $('list').innerHTML = `<p class="p-6 text-center text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; $('mtable').innerHTML = `<tr><td colspan="8" class="p-6 text-center text-sm text-rose-600 font-bold">${esc(e.message)}</td></tr>`; }
 }
 $('more').addEventListener('click', () => { listState.offset += 60; loadList(true); });
+// PC 목록 표를 지금 너비에 맞춘다: 넘치면 여백 → 보조 글자 → 이번 달 출석 → 마지막 출석 → 이용권 → 등록일 순으로 접는다 (접힌 내용은 회원을 누르면 보인다)
+function fitList() {
+  const t = $('mtbl'), w = $('mtbl-wrap'); if (!t || !w || !w.clientWidth) return;
+  const F = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6']; t.classList.remove(...F);
+  for (const f of F) { if (t.scrollWidth <= w.clientWidth + 1) break; t.classList.add(f); }
+}
+window.addEventListener('resize', () => { clearTimeout(fitList.t); fitList.t = setTimeout(fitList, 120); });
 function renderSortUI() {
   document.querySelectorAll('.msort').forEach((th) => {
     const on = th.dataset.s === listSort.key;
@@ -2558,7 +2584,8 @@ async function openMember(id, fromList, fromHistory, byClick) {
   box.scrollTop = 0;
   box.innerHTML = '<p class="text-sm text-slate-500 text-center py-10">불러오는 중…</p>';
   sheetOpen();
-  try { const r = await crm('member', { id }); renderDetail(r); if (byClick && mpWide() && selected === id) mpOpen(r); } catch (e) { box.innerHTML = `<p class="text-sm text-rose-600 font-bold text-center py-10">${esc(e.message)}</p>`; }
+  // 작은 PC 화면은 옆 패널이 숨어 있으니, 다른 메뉴에서 회원을 열어도 창으로 보여 준다
+  try { const r = await crm('member', { id }); renderDetail(r); if (mpWide() && selected === id && (byClick || (drawerMode() && !fromList && !fromHistory))) mpOpen(r); } catch (e) { box.innerHTML = `<p class="text-sm text-rose-600 font-bold text-center py-10">${esc(e.message)}</p>`; }
 }
 function renderDetail(r) {
   detailSig = sigOf(r);
@@ -2722,7 +2749,7 @@ function renderDetail(r) {
   document.querySelectorAll('.plock').forEach((b) => b.onclick = () => lockPlaceSheet(r, b.dataset.pid));
   if ($('sl-save')) $('sl-save').onclick = async () => { const b = $('sl-save'), er = $('sl-err'); er.classList.add('hidden'); b.disabled = true; try { renderDetail(await crm('subLocker', { member_id: r.member.id, locker_no: $('sl-no').value.replace(/\D/g, ''), staff: lastStaff.get() || null })); toast('구독 락커를 배정했어요'); D = null; loadDash().catch(() => {}); lockersLoaded = false; } catch (e) { er.textContent = e.message; er.classList.remove('hidden'); } finally { b.disabled = false; } };
   $('d-register').onclick = $('d-register2').onclick = () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); };
-  if (mpWide()) { box.insertAdjacentHTML('afterbegin', '<button id="d-big" class="mb-3 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">크게 보기</button>'); $('d-big').onclick = () => mpOpen(r); }
+  if (mpWide()) { box.insertAdjacentHTML('afterbegin', '<div class="mb-3 flex gap-2"><button id="d-big" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">크게 보기</button><button id="d-drawer-x" class="drawer-x px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">닫기</button></div>'); $('d-big').onclick = () => { drawerClose(); mpOpen(r); }; $('d-drawer-x').onclick = drawerClose; }
   if (MP.open && MP.id === m.id) mpRender(r);
   icons();
 }
@@ -2946,6 +2973,13 @@ function attCancelSheet(aid, d, t) {
   draw(); document.body.appendChild(w);
 }
 
+// ── 작은 PC 화면의 옆 패널 서랍 ──
+const drawerMode = () => window.innerWidth >= 1024 && window.innerWidth < 1700;
+function drawerOpen() { if (!drawerMode()) return; $('detail').classList.remove('hidden'); $('detail').classList.add('drawer'); $('detail').scrollTop = 0; $('drawer-dim').classList.add('on'); }
+function drawerClose() { $('detail').classList.remove('drawer'); $('drawer-dim').classList.remove('on'); }
+$('drawer-dim').addEventListener('click', drawerClose);
+window.addEventListener('resize', () => { if (!drawerMode()) drawerClose(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('detail').classList.contains('drawer') && !MP.open && !document.querySelector('body > div.fixed.inset-0:not([id])') && ['done-modal', 'pass-modal', 'reg-modal', 'sub-modal', 'ma-modal', 'att-modal'].every((id) => $(id).classList.contains('hidden'))) drawerClose(); });
 // ══ PC 회원 페이지: 넓은 화면에서 회원을 누르면 화면 전체로 한눈에 ══
 const MP = { open: false, r: null, id: null, att: null, month: null, day: null, more: false, past: false, memoIn: false, tasks: null, busy: false };
 function mpNeedDash() { if (D || MP.busy) return; MP.busy = true; loadDash().then(() => { MP.busy = false; if (MP.open) mpRender(MP.r); }).catch(() => { MP.busy = false; }); }
@@ -3038,7 +3072,7 @@ function mpRender(r) {
   const memoCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>메모 · 특이사항</h3><button class="mp-link" id="mp-memo-edit">${m.memo ? '수정' : '＋ 적기'}</button></div>${m.memo ? `<div class="mp-memo">${esc(m.memo)}</div>` : '<p class="mp-empty" style="padding:14px 0">적어 둔 특이사항이 없어요</p>'}</section>`;
   const info = [['담당', m.trainer || m.counselor], ['첫 등록', firstReg ? mpY(firstReg) : null], ['복귀', m.back_on ? mpY(m.back_on) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
   const keep = box.querySelector('.mp-main') ? box.querySelector('.mp-main').scrollTop : 0;
-  box.innerHTML = `<div class="mp-win"><div class="mp-top"><span class="mp-crumb">회원 › <b>${esc(m.name)}</b></span><button class="mp-x" id="mp-back" title="닫기 (Esc)"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+  box.innerHTML = `<div class="mp-win"><div class="mp-top"><span class="mp-crumb">회원 › <b>${esc(m.name)}</b></span><span style="display:flex;align-items:center;gap:6px"><button class="mp-link g" id="mp-detail" title="환불 · 등록 취소 · 정보 수정 · 구독 연결은 여기서">환불 · 정보 수정 등 자세히 ›</button><button class="mp-x" id="mp-back" title="닫기 (Esc)"><i data-lucide="x" class="w-5 h-5"></i></button></span></div>
   <div class="mp-body"><aside class="mp-side"><div>
     <div class="mp-photo${m.photo_url ? '' : ' none'}">${m.photo_url ? `<img src="${esc(m.photo_url)}" alt="">` : MP_SIL}</div>
     <div class="mp-name"><h1>${esc(m.name)}</h1><span class="mp-tag ${stageTag}">${esc(m.stage || '')}</span>${ptEver ? '<span class="mp-tag mp-t-pt">PT</span>' : ''}${m.holding ? '<span class="mp-tag mp-t-sl">홀딩</span>' : ''}</div>
@@ -3057,6 +3091,7 @@ function mpRender(r) {
   box.onclick = (e) => { if (e.target === box) mpClose(); }; // 바깥 어두운 곳을 누르면 닫힌다
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('mp-back', mpClose);
+  on('mp-detail', () => { mpClose(); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
   on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
   on('mp-hold', () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
   const addIn = (d) => { MA = { m, month: MP.month || today.slice(0, 7) }; attAddSheet(d); };
@@ -3194,7 +3229,7 @@ function liveHold() {
   if (['done-modal', 'pass-modal', 'reg-modal', 'sub-modal', 'ma-modal'].some((id) => $(id) && !$(id).classList.contains('hidden'))) return true;
   if ([...document.querySelectorAll('body > div.fixed.inset-0')].some((w) => !['att-modal', 'mpage', 'login', 'app', 'toast', 'more-sheet'].includes(w.id) && !w.classList.contains('hidden') && !w.id)) return true; // 떠 있는 시트
   const a = document.activeElement;
-  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(a.id === 'm-q' && !a.value));
+  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(a.id === 'msearch' && !a.value));
 }
 async function liveRefresh() {
   if (liveBusyNow) { liveWait = true; return; }
@@ -3586,6 +3621,7 @@ $('rg-save').onclick = async () => {
     try { await loadList(); } catch (e2) {}
     renderDetail(r); document.querySelectorAll('.row-m').forEach((b) => b.classList.toggle('bg-blue-50/70', b.dataset.id === selected));
     sheetOpen();
+    if (drawerMode() && !MP.open) { drawerClose(); mpOpen(r); } // 작은 PC 화면: 방금 등록한 회원을 창으로 보여 준다
   } catch (e) { fail(e.message); }
   finally { btn.disabled = false; if (btn.textContent === '저장 중…') btn.textContent = label; }
 };
