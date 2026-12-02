@@ -388,6 +388,8 @@
   /* 아바타 — CRM 사진이 있으면 글자 위를 덮는다 */
   .avatar { width: 36px; height: 36px; position: relative; overflow: hidden; }
   .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .filter-row .lean-btn { margin-left: auto; height: 36px; border-radius: 999px; }
+  .filter-row .sort-select { height: 36px; border-radius: 999px; }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
@@ -409,13 +411,13 @@
     .filter-row { background: #fff; border-radius: 0 0 20px 20px; border-bottom: none; margin-bottom: 12px;
       box-shadow: var(--shadow-card); }
     .sub-table tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: #fff;
-      padding: 16px 18px; border-radius: 20px; margin-bottom: 12px; box-shadow: var(--shadow-card); align-items: start; }
+      padding: 20px; border-radius: 22px; margin-bottom: 12px; box-shadow: var(--shadow-card); align-items: start; }
     .sub-table tr:last-child { margin-bottom: 0; }
     .sub-table tbody tr:hover td { background: transparent; }
     .sub-table tbody tr:active { transform: scale(0.985); }
     .sub-table tr { position: relative; }
-    .avatar { position: absolute; left: 18px; top: 16px; width: 42px; height: 42px; font-size: 15px; }
-    .sub-table td.col-name, .sub-table td.col-phone { padding-left: 54px !important; }
+    .avatar { position: absolute; left: 20px; top: 20px; width: 42px; height: 42px; font-size: 15px; }
+    .sub-table td.col-name, .sub-table td.col-phone { padding-left: 56px !important; }
     .header { padding: 16px 12px 0; }
     .header-logo { font-size: 20px; }
     .sub-table th:first-child, .sub-table td:first-child, .sub-table td:last-child { padding-left: 0; padding-right: 0; }
@@ -430,7 +432,8 @@
     /* 머리 */
     .sub-table td.col-name { grid-column: 1 / 3; grid-row: 1; }
     .sub-table td.col-name::before { display: none; }
-    .sub-table td.col-name .name-link { font-size: 16px; font-weight: 600; }
+    .sub-table td.col-name .name-link { font-size: 17px; font-weight: 600; }
+    .sub-table td.col-phone .phone-btn { font-size: 13.5px; }
     .sub-table td.col-phone .phone-btn { color: var(--text-light); }
     .sub-table td.col-phone { grid-column: 1 / 3; grid-row: 2; }
     .sub-table td.col-phone::before { display: none; }
@@ -468,7 +471,35 @@
     .sub-table td.col-cancelled { grid-column: 1 / -1; grid-row: 8; margin-top: 8px; }
     .sub-table.lean .col-email, .sub-table.lean .col-churn, .sub-table.lean .col-cancelled { display: none; }
     .sub-table .action-btn { padding: 6px 12px; font-size: 13px; }
-    .filter-row { padding: 0 16px 14px; }
+    /* 머리: 제목 + 새로고침 / 검색 / 알약 한 줄(옆으로 밀기) */
+    .table-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 18px 12px; }
+    .table-tools { display: contents; }
+    .table-title { order: 1; flex: 1; font-size: 20px; }
+    .refresh-btn { order: 2; }
+    .search-wrap { order: 3; flex: 0 0 100%; }
+    .search-count { order: 4; }
+    .search-count:empty { display: none; }
+    .filter-row { padding: 0 18px 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .status-tabs { flex-wrap: nowrap; flex-shrink: 0; }
+    .status-tab, .plan-filter, .filter-row .lean-btn, .filter-row .sort-select { flex-shrink: 0; height: 36px; }
+    .filter-row .lean-btn { margin-left: 0; }
+    /* 요약 카드와 머리 버튼도 한 줄로 밀어 보게 — 첫 회원이 바로 보이도록 */
+    .stats { display: flex; overflow-x: auto; gap: 10px; scrollbar-width: none; margin: 0 0 14px; padding: 2px; }
+    .stats::-webkit-scrollbar { display: none; }
+    .stats .stat-card { flex: 0 0 128px; padding: 12px 14px; border-radius: 16px; }
+    .stats .stat-card.stat-revenue { flex-basis: 150px; }
+    .stats .stat-value { font-size: 20px; }
+    .stats .stat-sub { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+    .header-right::-webkit-scrollbar { display: none; }
+    .header-link, .logout-btn { flex-shrink: 0; white-space: nowrap; padding: 7px 12px; font-size: 12.5px; }
+    /* 카드 */
+    .c20 { display: none; }
+    .phone-btn svg { opacity: 1; }
+    .sub-table td.col-options::before { display: none; }
+    .sub-table td.col-plan::before { font-size: 12px; font-weight: 500; }
     /* 유입 분석 표도 카드형으로 — 폰에서 좌우로 밀리지 않게 */
     .tf-table thead, .tf-recent thead { display: none; }
     .tf-table, .tf-table tbody, .tf-table tr,
@@ -497,7 +528,6 @@
     .stat-label { font-size: 12px; margin-bottom: 2px; }
     .stat-value { font-size: 22px; }
     .stat-sub { font-size: 11px; margin-top: 2px; }
-    .table-header { padding: 14px; }
     .table-wrap { margin-bottom: 16px; }
   }
 </style>
@@ -571,20 +601,6 @@
             <input type="text" class="search-input" id="sub-search" placeholder="이름 · 연락처 검색" oninput="onSearchInput(this.value)" autocomplete="off">
             <button class="search-clear" id="search-clear" onclick="clearSearch()" title="검색어 지우기">✕</button>
           </div>
-          <select class="sort-select" id="sort-select" onchange="onSortSelect(this.value)" title="정렬">
-            <option value="">기본 순서</option>
-            <option value="name:asc">이름 ㄱ→ㅎ</option>
-            <option value="name:desc">이름 ㅎ→ㄱ</option>
-            <option value="created_at:desc">가입일 최신순</option>
-            <option value="created_at:asc">가입일 오래된순</option>
-            <option value="start_date:desc">운동시작일 최신순</option>
-            <option value="start_date:asc">운동시작일 오래된순</option>
-            <option value="next_billing_date:asc">다음결제일 빠른순</option>
-            <option value="next_billing_date:desc">다음결제일 늦은순</option>
-            <option value="status:asc">상태별</option>
-            <option value="plan:asc">플랜별</option>
-          </select>
-          <button class="lean-btn" id="lean-btn" onclick="toggleLean()" title="이메일 · 이탈사유 · 해지일 칸을 함께 보기">자세히</button>
           <button class="refresh-btn" onclick="loadSubscribers()" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36" stroke-linecap="round"/><path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
@@ -596,6 +612,20 @@
           <option value="스탠다드">스탠다드</option>
           <option value="프리미엄">프리미엄</option>
         </select>
+        <select class="sort-select" id="sort-select" onchange="onSortSelect(this.value)" title="정렬">
+          <option value="">기본 순서</option>
+          <option value="name:asc">이름 ㄱ→ㅎ</option>
+          <option value="name:desc">이름 ㅎ→ㄱ</option>
+          <option value="created_at:desc">가입일 최신순</option>
+          <option value="created_at:asc">가입일 오래된순</option>
+          <option value="start_date:desc">운동시작일 최신순</option>
+          <option value="start_date:asc">운동시작일 오래된순</option>
+          <option value="next_billing_date:asc">다음결제일 빠른순</option>
+          <option value="next_billing_date:desc">다음결제일 늦은순</option>
+          <option value="status:asc">상태별</option>
+          <option value="plan:asc">플랜별</option>
+        </select>
+        <button class="lean-btn" id="lean-btn" onclick="toggleLean()" title="이메일 · 이탈사유 · 해지일 칸을 함께 보기">자세히</button>
       </div>
       <div id="table-body">
         <div class="loading">불러오는 중...</div>
@@ -1299,7 +1329,7 @@ const PLAN_CLASS = { '베이직': 'basic', '스탠다드': 'standard', '프리�
 function planChip(plan) {
   if (!plan) return '-';
   const k = PLAN_CLASS[plan] || 'basic';
-  const lead = k === 'basic' ? '<span class="dot"></span>' : (k === 'premium' ? SVG_CROWN : '');
+  const lead = k === 'premium' ? SVG_CROWN : '';
   return `<span class="plan-badge ${k}">${lead}${escHtml(plan)}</span>`;
 }
 
@@ -1362,12 +1392,13 @@ function renderTable() {
     + thSort('next_billing_date', '다음결제일')
     + `<th>관리</th></tr></thead><tbody>`;
   list.forEach(s => {
-    const date = fmtDateShort(s.created_at);
+    const yy = (v) => v.length === 10 ? `<span class="c20">20</span>${v.slice(2)}` : v;
+    const date = yy(fmtDateShort(s.created_at));
     // 다음결제일은 늘 한 달 안이라 연도를 빼서 '며칠 뒤'와 한 줄에 들어가게 한다
     const nextBilling = s.next_billing_date
       ? `<span class="v-wrap"><span class="v-strong">${fmtDateShort(s.next_billing_date).slice(5)}</span>${dDayTag(s.next_billing_date)}</span>` : '-';
     const cancelledAt = fmtDateShort(s.cancelled_at);
-    const startDate = fmtDateShort(s.start_date);
+    const startDate = yy(fmtDateShort(s.start_date));
     const statusBadge = s.status === 'active'
       ? '<span class="badge badge-active">활성</span>'
       : s.status === 'paused'
@@ -1393,7 +1424,7 @@ function renderTable() {
       <td class="col-name" data-label="이름"><span class="ident">${avatarOf(s)}<button class="name-link" onclick="event.stopPropagation(); openHistory('${s.id}')" title="구독 이력 보기">${escHtml(s.name||'-')}</button></span></td>
       <td class="col-phone" data-label="연락처" data-m="연락처"><button class="phone-btn" onclick="event.stopPropagation(); copyPhone('${escHtml(fmtPhone(s.phone))}', nameOf('${s.id}'))" title="연락처 복사"><span>${escHtml(fmtPhone(s.phone))}</span>${SVG_COPY}</button></td>
       <td class="col-email" data-label="이메일">${escHtml(s.email||'-')}</td>
-      <td class="col-plan" data-label="플랜" data-m="플랜"><span class="v-wrap">${planChip(s.plan)}</span></td>
+      <td class="col-plan" data-label="플랜" data-m="이용 플랜"><span class="v-wrap">${planChip(s.plan)}</span></td>
       <td class="col-options" data-label="옵션" data-m="옵션">${optionsCell(s)}</td>
       <td class="col-status" data-label="상태">${statusBadge}</td>
       <td class="col-churn" data-label="이탈사유">${churnCell}</td>
