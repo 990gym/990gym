@@ -219,6 +219,19 @@
     .sub-table .actions { flex-wrap: wrap; }
     .sub-table td.col-actions::before { display: none; }
     .sub-table .action-btn { padding: 8px 14px; font-size: 13px; }
+    /* 유입 분석 표도 카드형으로 — 폰에서 좌우로 밀리지 않게 */
+    .tf-table thead, .tf-recent thead { display: none; }
+    .tf-table, .tf-table tbody, .tf-table tr,
+    .tf-recent, .tf-recent tbody, .tf-recent tr { display: block; width: 100%; }
+    .tf-table tr, .tf-recent tr { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .tf-table tr:last-child, .tf-recent tr:last-child { border-bottom: none; }
+    .tf-table td, .tf-recent td { display: flex; align-items: center; gap: 10px; padding: 2px 0; border: none;
+      white-space: normal; min-width: 0; max-width: none; text-align: left; font-size: 13px; word-break: break-word; }
+    .tf-table td::before, .tf-recent td::before { content: attr(data-label); width: 74px; flex-shrink: 0; font-size: 12px; color: var(--text-light); }
+    .tf-table td:first-child, .tf-recent td:first-child { font-size: 15px; font-weight: 600; padding-bottom: 6px; }
+    .tf-table td:first-child::before, .tf-recent td:first-child::before { display: none; }
+    .tf-table tr.tf-total { background: var(--gray); }
+    .tf-table tr.tf-total td { background: transparent; }
     tr:hover td { background: none; }
   }
 </style>
@@ -620,7 +633,7 @@ async function loadTrafficRows(limit) {
     let html = '<table class="tf-recent"><thead><tr><th>시각</th><th>유입경로</th><th>단계</th><th>완료</th><th>페이지</th><th>앱</th><th>캠페인</th><th>방문자 번호</th></tr></thead><tbody>';
     rows.forEach(r => {
       const d = tfDone(r.stage);
-      html += `<tr><td>${tfTime(r.created_at)}</td><td>${tfEsc(r.source)}</td><td>${tfEsc(TF_STAGE_ROW[r.stage] || r.stage)}</td><td class="${d === 'YES' ? 'tf-yes' : 'tf-no'}">${d}</td><td>${r.page === 'spinning' ? '스피닝' : '메인'}</td><td>${tfEsc(r.app || '-')}</td><td>${tfEsc(r.campaign || '-')}</td><td style="color:var(--text-light);font-size:12px;">${tfEsc(r.visitor_id)}</td></tr>`;
+      html += `<tr><td data-label="시각">${tfTime(r.created_at)}</td><td data-label="유입경로">${tfEsc(r.source)}</td><td data-label="단계">${tfEsc(TF_STAGE_ROW[r.stage] || r.stage)}</td><td data-label="완료" class="${d === 'YES' ? 'tf-yes' : 'tf-no'}">${d}</td><td data-label="페이지">${r.page === 'spinning' ? '스피닝' : '메인'}</td><td data-label="앱">${tfEsc(r.app || '-')}</td><td data-label="캠페인">${tfEsc(r.campaign || '-')}</td><td data-label="방문자" style="color:var(--text-light);font-size:12px;">${tfEsc(r.visitor_id)}</td></tr>`;
     });
     html += '</tbody></table>';
     if (out.capped && limit < 5000) html += `<div class="tf-more"><button class="tf-btn" onclick="loadTrafficRows(${Math.min(limit + 1000, 5000)})">더 보기 (지금 ${rows.length}줄)</button></div>`;
@@ -679,16 +692,16 @@ function renderTraffic(out) {
   let html = '<table class="tf-table"><thead><tr><th>유입경로</th><th>방문</th><th>신청 시작</th><th>카드 등록</th><th>결제 완료</th><th>완료율</th><th>상담 신청</th></tr></thead><tbody>';
   rows.forEach(r => {
     Object.keys(sum).forEach(k => { sum[k] += n(r[k]); });
-    html += `<tr><td>${tfEsc(r.source)}</td><td>${n(r.visits)}</td><td>${n(r.starts)}</td><td>${n(r.cards)}</td><td>${n(r.completes)}</td><td>${pct(r.completes, r.starts)}</td><td>${n(r.inquiries)}</td></tr>`;
+    html += `<tr><td data-label="유입경로">${tfEsc(r.source)}</td><td data-label="방문">${n(r.visits)}</td><td data-label="신청 시작">${n(r.starts)}</td><td data-label="카드 등록">${n(r.cards)}</td><td data-label="결제 완료">${n(r.completes)}</td><td data-label="완료율">${pct(r.completes, r.starts)}</td><td data-label="상담 신청">${n(r.inquiries)}</td></tr>`;
   });
-  html += `<tr class="tf-total"><td>합계</td><td>${sum.visits}</td><td>${sum.starts}</td><td>${sum.cards}</td><td>${sum.completes}</td><td>${pct(sum.completes, sum.starts)}</td><td>${sum.inquiries}</td></tr></tbody></table>`;
+  html += `<tr class="tf-total"><td data-label="유입경로">합계</td><td data-label="방문">${sum.visits}</td><td data-label="신청 시작">${sum.starts}</td><td data-label="카드 등록">${sum.cards}</td><td data-label="결제 완료">${sum.completes}</td><td data-label="완료율">${pct(sum.completes, sum.starts)}</td><td data-label="상담 신청">${sum.inquiries}</td></tr></tbody></table>`;
 
   const recent = out.recent || [];
   if (recent.length) {
     html += '<div class="tf-sub">최근 신청 시도</div><table class="tf-recent"><thead><tr><th>유입경로</th><th>완료</th><th>어디까지</th><th>페이지</th><th>앱</th><th>시각</th><th>번호</th></tr></thead><tbody>';
     recent.forEach(r => {
       const t = new Date(r.started_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      html += `<tr><td>${tfEsc(r.source)}</td><td class="${r.completed ? 'tf-yes' : 'tf-no'}">${r.completed ? 'YES' : 'NO'}</td><td>${tfEsc(TF_STAGE[r.last_stage] || r.last_stage)}</td><td>${r.page === 'spinning' ? '스피닝' : '메인'}</td><td>${tfEsc(r.app || '-')}</td><td>${t}</td><td style="color:var(--text-light);font-size:12px;">${tfEsc(r.visitor)}</td></tr>`;
+      html += `<tr><td data-label="유입경로">${tfEsc(r.source)}</td><td data-label="완료" class="${r.completed ? 'tf-yes' : 'tf-no'}">${r.completed ? 'YES' : 'NO'}</td><td data-label="어디까지">${tfEsc(TF_STAGE[r.last_stage] || r.last_stage)}</td><td data-label="페이지">${r.page === 'spinning' ? '스피닝' : '메인'}</td><td data-label="앱">${tfEsc(r.app || '-')}</td><td data-label="시각">${t}</td><td data-label="방문자" style="color:var(--text-light);font-size:12px;">${tfEsc(r.visitor)}</td></tr>`;
     });
     html += '</tbody></table>';
   }
