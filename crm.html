@@ -55,6 +55,81 @@
   .hchip { display: inline-block; font-size: 10.5px; line-height: 15px; padding: 0 5px; border-radius: 4px; font-weight: 800; }
   .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; } .scroll-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
   [v-cloak] { display: none; }
+  /* ── PC 회원 페이지 (넓은 화면에서 회원을 누르면 화면 전체로) ── */
+  #mpage { position: fixed; inset: 0; z-index: 42; background: #F5F7FA; display: none; flex-direction: column; color: #191F28; }
+  #mpage.on { display: flex; }
+  .mp-top { height: 56px; background: #fff; border-bottom: 1px solid #E5E8EB; padding: 0 24px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .mp-back { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #4E5968; }
+  .mp-back:hover { background: #F1F3F6; color: #191F28; }
+  .mp-crumb { font-size: 13.5px; color: #8B95A1; } .mp-crumb b { color: #191F28; font-weight: 700; }
+  .mp-body { flex: 1; display: flex; min-height: 0; }
+  .mp-side { width: 288px; background: #fff; border-right: 1px solid #E5E8EB; padding: 20px; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+  .mp-photo { width: 100%; aspect-ratio: 4 / 3.3; border-radius: 18px; background: linear-gradient(#EEF2F7, #E2E8F0); border: 1px solid #E5E8EB; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+  .mp-photo img { width: 100%; height: 100%; object-fit: cover; } .mp-photo.none { aspect-ratio: 4 / 2.5; }
+  .mp-name { margin-top: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .mp-name h1 { font-size: 23px; font-weight: 800; letter-spacing: -.4px; line-height: 1.1; }
+  .mp-tag { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .mp-t-am { background: #FFF6E5; color: #B45309; } .mp-t-bl { background: #EAF1FD; color: #2B5FC7; } .mp-t-gr { background: #E8F6EE; color: #15803D; } .mp-t-sl { background: #F1F3F6; color: #4E5968; } .mp-t-rd { background: #FDECEC; color: #C2362F; } .mp-t-pt { background: #F43F5E; color: #fff; }
+  .mp-subl { margin-top: 6px; font-size: 13px; color: #6B7684; font-weight: 500; }
+  .mp-box { background: #F8FAFC; border: 1px solid #E8ECF1; border-radius: 13px; padding: 11px 13px; }
+  .mp-cap { font-size: 11px; font-weight: 600; color: #6B7684; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .mp-phone { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; } .mp-phone b { display: block; font-size: 17px; font-weight: 800; letter-spacing: .1px; margin-top: 1px; }
+  .mp-sms { padding: 8px 13px; border-radius: 10px; background: #2B5FC7; color: #fff; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+  .mp-two { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mp-two .v { font-size: 18px; font-weight: 800; margin-top: 3px; } .mp-two .v small { font-size: 12px; font-weight: 600; color: #6B7684; margin-left: 1px; }
+  .mp-code { font-size: 10.5px; font-weight: 700; color: #2B5FC7; background: #EAF1FD; padding: 1px 6px; border-radius: 5px; }
+  .mp-sec { margin-top: 18px; padding-top: 14px; border-top: 1px solid #F1F3F6; font-size: 11.5px; font-weight: 600; color: #8B95A1; }
+  .mp-dl { margin-top: 8px; } .mp-dl div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px; } .mp-dl dt { color: #6B7684; } .mp-dl dd { font-weight: 600; color: #191F28; text-align: right; }
+  .mp-acts { margin-top: auto; padding-top: 16px; } .mp-acts .g { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .mp-btn { padding: 9px 4px; border-radius: 11px; background: #F1F3F6; color: #333D4B; font-size: 12.5px; font-weight: 600; text-align: center; } .mp-btn:hover { background: #E5E8EB; }
+  .mp-btn.b { background: #EAF1FD; color: #2B5FC7; }
+  .mp-go { margin-top: 8px; width: 100%; padding: 13px; border-radius: 12px; background: #2B5FC7; color: #fff; font-size: 14.5px; font-weight: 700; } .mp-go:hover { background: #244FA8; }
+  .mp-main { flex: 1; overflow-y: auto; padding: 22px 26px 28px; min-width: 0; } .mp-wrap { max-width: 1500px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .mp-hero { border-radius: 18px; padding: 16px 22px; display: flex; align-items: center; gap: 18px; color: #fff; background: linear-gradient(90deg, #17367A, #2B5FC7); }
+  .mp-hero.calm { background: #fff; color: #191F28; border: 1px solid #E5E8EB; } .mp-hero.gone { background: linear-gradient(90deg, #475569, #64748B); }
+  .mp-hero .n { padding: 9px 15px; border-radius: 13px; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.22); font-size: 25px; font-weight: 800; letter-spacing: -.5px; line-height: 1; flex-shrink: 0; }
+  .mp-hero.calm .n { background: #E8F6EE; border-color: #CFEBDB; color: #15803D; font-size: 18px; }
+  .mp-hero h2 { font-size: 17.5px; font-weight: 700; letter-spacing: -.2px; } .mp-hero p { margin-top: 4px; font-size: 13.5px; opacity: .88; } .mp-hero.calm p { color: #6B7684; opacity: 1; }
+  .mp-hero .r { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
+  .mp-hb { padding: 10px 18px; border-radius: 12px; background: #fff; color: #17367A; font-size: 13.5px; font-weight: 700; } .mp-hb.o { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); font-weight: 600; }
+  .mp-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .mp-card { background: #fff; border: 1px solid #E5E8EB; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.03); }
+  .mp-kpi { padding: 17px 18px; } .mp-kpi .h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .mp-kpi .v { font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; } .mp-kpi .v small { font-size: 12px; font-weight: 600; margin-left: 6px; padding: 2px 7px; border-radius: 6px; vertical-align: 4px; letter-spacing: 0; }
+  .mp-kpi .l { font-size: 13px; font-weight: 500; color: #6B7684; margin-top: 3px; }
+  .mp-ic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mp-kpi .f { margin-top: 14px; display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #8B95A1; } .mp-kpi .f b { font-weight: 600; color: #4E5968; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .mp-kpi .f span { white-space: nowrap; flex-shrink: 0; }
+  .mp-thin { margin-top: 6px; height: 5px; border-radius: 5px; background: #F1F3F6; overflow: hidden; } .mp-thin i { display: block; height: 100%; border-radius: 5px; }
+  .mp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: stretch; } .mp-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .mp-pad { padding: 20px 22px; } .mp-h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .mp-h3 h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .mp-cnt { padding: 1px 8px; border-radius: 99px; background: #F1F3F6; color: #4E5968; font-size: 12px; font-weight: 700; }
+  .mp-link { font-size: 12.5px; font-weight: 600; color: #2B5FC7; padding: 5px 9px; border-radius: 8px; } .mp-link:hover { background: #EAF1FD; } .mp-link.g { color: #6B7684; font-weight: 500; }
+  .mp-th { display: grid; grid-template-columns: minmax(0, 6fr) 4fr minmax(96px, 2.4fr); padding: 9px 14px; background: #F8FAFC; border-radius: 11px; font-size: 12px; font-weight: 600; color: #8B95A1; }
+  .mp-tr { display: grid; grid-template-columns: minmax(0, 6fr) 4fr minmax(96px, 2.4fr); align-items: center; padding: 13px 14px; border-bottom: 1px solid #F1F3F6; border-radius: 11px; } .mp-tr:last-child { border-bottom: 0; } .mp-tr:hover { background: #F8FAFC; }
+  .mp-tr .t { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .mp-tr .s { font-size: 12.5px; color: #6B7684; margin-top: 2px; }
+  .mp-tr .p { font-size: 13.5px; font-weight: 500; color: #4E5968; } .mp-tr .e { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+  .mp-rem { padding: 4px 10px; border-radius: 9px; font-size: 13px; font-weight: 700; white-space: nowrap; } .mp-tr.past { opacity: .62; }
+  .mp-mini { font-size: 11.5px; font-weight: 600; color: #8B95A1; padding: 3px 6px; border-radius: 6px; opacity: .55; white-space: nowrap; } .mp-tr:hover .mp-mini { opacity: 1; } .mp-mini:hover { background: #E5E8EB; color: #333D4B; }
+  .mp-low { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; flex: 1; }
+  .mp-memo { font-size: 14px; line-height: 1.7; font-weight: 500; color: #333D4B; white-space: pre-line; padding: 13px 15px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E8ECF1; max-height: 260px; overflow-y: auto; }
+  .mp-tl { position: relative; padding-left: 16px; } .mp-tl:before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1.5px; background: #E5E8EB; }
+  .mp-ev { position: relative; padding: 0 0 15px; } .mp-ev:last-child { padding-bottom: 0; } .mp-ev:before { content: ""; position: absolute; left: -15px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #CBD5E1); box-shadow: 0 0 0 4px #fff; }
+  .mp-ev .m { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #8B95A1; } .mp-ev .m b { font-weight: 700; color: var(--c2, #4E5968); }
+  .mp-ev .x { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .mp-ev .x p { font-size: 13.5px; font-weight: 500; color: #333D4B; margin-top: 2px; line-height: 1.45; word-break: break-word; }
+  .mp-ev .amt { font-size: 13px; font-weight: 700; white-space: nowrap; margin-top: 2px; }
+  .mp-del { font-size: 11.5px; color: #B0B8C1; padding: 2px 6px; border-radius: 6px; opacity: 0; flex-shrink: 0; } .mp-ev:hover .mp-del { opacity: 1; } .mp-del:hover { color: #E5484D; background: #FDECEC; }
+  .mp-in { display: flex; gap: 8px; margin-bottom: 14px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E8ECF1; } .mp-in input { flex: 1; min-width: 0; padding: 8px 11px; border-radius: 9px; border: 1px solid #E5E8EB; font-size: 13px; outline: none; background: #fff; } .mp-in input:focus { border-color: #2B5FC7; }
+  .mp-in button { padding: 8px 14px; border-radius: 9px; background: #2B5FC7; color: #fff; font-size: 12.5px; font-weight: 700; }
+  .mp-bars { margin-top: 4px; padding: 12px 10px 12px; background: #F8FAFC; border: 1px solid #F1F3F6; border-radius: 14px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 150px; }
+  .mp-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11.5px; color: #8B95A1; font-weight: 500; } .mp-bar u { text-decoration: none; font-weight: 700; color: #6B7684; margin-bottom: 5px; } .mp-bar i { width: 15px; border-radius: 9px; background: #DCE2EB; min-height: 4px; margin-bottom: 7px; }
+  .mp-bar.last i { background: #2B5FC7; } .mp-bar.last u, .mp-bar.last span { color: #2B5FC7; font-weight: 700; } .mp-bar.cur i { background: #9DB7EC; } .mp-bar.cur span { color: #333D4B; font-weight: 600; }
+  .mp-calh { margin: 18px 2px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 700; } .mp-calh button { width: 30px; height: 30px; border-radius: 9px; color: #8B95A1; font-size: 16px; } .mp-calh button:hover:not(:disabled) { background: #F1F3F6; color: #333D4B; } .mp-calh button:disabled { opacity: .3; }
+  .mp-cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 5px; text-align: center; font-size: 13px; } .mp-cal .w { font-size: 12px; font-weight: 600; color: #8B95A1; padding-bottom: 4px; }
+  .mp-day { width: 30px; height: 30px; margin: 0 auto; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #4E5968; font-weight: 500; } .mp-day:hover:not(:disabled) { background: #F1F3F6; } .mp-day:disabled { color: #D1D6DB; }
+  .mp-day.on { background: #2B5FC7; color: #fff; font-weight: 700; } .mp-day.on:hover { background: #244FA8 !important; } .mp-day.td { box-shadow: inset 0 0 0 1.5px #2B5FC7; color: #2B5FC7; font-weight: 700; } .mp-day.td.on { color: #fff; box-shadow: inset 0 0 0 1.5px #17367A; } .mp-day.sel { outline: 2px solid #17367A; outline-offset: 1px; }
+  .mp-daybox { margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E8ECF1; font-size: 13px; } .mp-chip { display: inline-flex; align-items: center; gap: 5px; margin: 6px 6px 0 0; padding: 4px 9px; border-radius: 8px; background: #fff; border: 1px solid #E5E8EB; font-weight: 700; } .mp-chip:hover { border-color: #F2B8B5; background: #FDECEC; }
+  .mp-sum { margin-top: 16px; padding: 13px 15px; border-radius: 14px; background: #F8FAFC; border: 1px solid #E8ECF1; font-size: 13px; } .mp-sum .a { display: flex; justify-content: space-between; gap: 8px; } .mp-sum .a b { font-weight: 700; } .mp-sum .a span { color: #6B7684; }
+  .mp-sum .b { margin-top: 9px; padding-top: 9px; border-top: 1px solid #E8ECF1; color: #2B5FC7; font-weight: 600; }
+  .mp-empty { padding: 22px 0; text-align: center; font-size: 13px; color: #8B95A1; }
+  @media (max-width: 1279px) { .mp-kpis { grid-template-columns: repeat(2, 1fr); } .mp-grid { grid-template-columns: minmax(0, 1fr) 300px; } .mp-low { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body class="font-sans text-slate-900 antialiased">
@@ -731,6 +806,7 @@
   </div>
 </div>
 
+<div id="mpage"></div>
 <div id="toast" class="hidden fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold shadow-card-md"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -1475,7 +1551,7 @@ $('dm-ok').addEventListener('click', async () => {
     const x = D.tasks.find((t) => t.key === doneKey);
     if (x) { x.done = true; x.done_by = doneStaff; x.done_at = new Date().toISOString(); }
     D.doneToday++; const s = D.staff.find((y) => y.name === doneStaff); if (s) { s.today++; s.month++; }
-    closeDone(); renderDash(); toast(`${x ? x.name : ''} 완료로 표시했어요`); loadToday();
+    closeDone(); renderDash(); toast(`${x ? x.name : ''} 완료로 표시했어요`); loadToday(); mpRefresh();
   } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
   finally { btn.disabled = false; btn.textContent = '완료로 표시'; }
 });
@@ -2382,7 +2458,7 @@ async function loadList(append = false) {
       </button>`; }).join('') || '<p class="p-6 text-center text-sm text-slate-500">조건에 맞는 회원이 없어요</p>';
     $('list-count').textContent = `${fmt(r.total)}명`;
     $('more').classList.toggle('hidden', listRows.length >= r.total);
-    document.querySelectorAll('.row-m').forEach((b) => b.onclick = () => openMember(b.dataset.id, true));
+    document.querySelectorAll('.row-m').forEach((b) => b.onclick = () => openMember(b.dataset.id, true, false, true));
     if (!append && !selected && listRows[0] && window.innerWidth >= 1024) openMember(listRows[0].id, true);
     icons();
   } catch (e) { $('list').innerHTML = `<p class="p-6 text-center text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; $('mtable').innerHTML = `<tr><td colspan="7" class="p-6 text-center text-sm text-rose-600 font-bold">${esc(e.message)}</td></tr>`; }
@@ -2454,7 +2530,7 @@ function miBind(m) {
     $('mi-bd').focus();
   };
 }
-async function openMember(id, fromList, fromHistory) {
+async function openMember(id, fromList, fromHistory, byClick) {
   selected = id; histOpen = false; tlFilter = '전체'; tlMore = false;
   if (current !== 'members') go('members', true);
   // 넓은 화면에서 목록 안에서 회원을 바꿔 보는 건 기록을 쌓지 않는다 (뒤로가기 = 전 화면으로)
@@ -2464,7 +2540,7 @@ async function openMember(id, fromList, fromHistory) {
   box.scrollTop = 0;
   box.innerHTML = '<p class="text-sm text-slate-500 text-center py-10">불러오는 중…</p>';
   sheetOpen();
-  try { renderDetail(await crm('member', { id })); } catch (e) { box.innerHTML = `<p class="text-sm text-rose-600 font-bold text-center py-10">${esc(e.message)}</p>`; }
+  try { const r = await crm('member', { id }); renderDetail(r); if (byClick && mpWide() && selected === id) mpOpen(r); } catch (e) { box.innerHTML = `<p class="text-sm text-rose-600 font-bold text-center py-10">${esc(e.message)}</p>`; }
 }
 function renderDetail(r) {
   const m = r.member, box = $('detail');
@@ -2627,6 +2703,8 @@ function renderDetail(r) {
   document.querySelectorAll('.plock').forEach((b) => b.onclick = () => lockPlaceSheet(r, b.dataset.pid));
   if ($('sl-save')) $('sl-save').onclick = async () => { const b = $('sl-save'), er = $('sl-err'); er.classList.add('hidden'); b.disabled = true; try { renderDetail(await crm('subLocker', { member_id: r.member.id, locker_no: $('sl-no').value.replace(/\D/g, ''), staff: lastStaff.get() || null })); toast('구독 락커를 배정했어요'); D = null; loadDash().catch(() => {}); lockersLoaded = false; } catch (e) { er.textContent = e.message; er.classList.remove('hidden'); } finally { b.disabled = false; } };
   $('d-register').onclick = $('d-register2').onclick = () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); };
+  if (mpWide()) { box.insertAdjacentHTML('afterbegin', '<button id="d-big" class="mb-3 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">크게 보기</button>'); $('d-big').onclick = () => mpOpen(r); }
+  if (MP.open && MP.id === m.id) mpRender(r);
   icons();
 }
 
@@ -2786,6 +2864,7 @@ $('ma-add').addEventListener('click', () => attAddSheet());
 async function maAfter(msg) {
   toast(msg); D = null; TD = null;
   try { const r = await crm('member', { id: MA.m.id }); renderDetail(r); } catch (e) {}
+  if (MP.open && MP.id === MA.m.id) { mpLoadAtt(MA.month); return; }
   openMemberAtt(MA.m, MA.month);
 }
 function staffChips(st, cls) {
@@ -2794,9 +2873,9 @@ function staffChips(st, cls) {
   const chip = (act) => `px-3 py-1.5 rounded-xl text-[13px] font-bold border ${act ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700'}`;
   return `<div class="mt-4 text-[11px] font-bold text-slate-500">누가 했나요</div><div class="mt-1.5 flex flex-wrap gap-1.5">${staffs.map((x) => `<button data-v="${esc(x)}" class="${cls} ${chip(st.who === x)}">${esc(x)}</button>`).join('')}</div>`;
 }
-function attAddSheet() {
+function attAddSheet(preDate) {
   const now = new Date(Date.now() + 9 * 3600e3).toISOString(), today = now.slice(0, 10);
-  const st = { who: lastStaff.get() || '', date: MA.month && MA.month !== today.slice(0, 7) ? `${MA.month}-01` : today, time: now.slice(11, 16) };
+  const st = { who: lastStaff.get() || '', date: preDate && /^\d{4}-\d{2}-\d{2}$/.test(preDate) ? preDate : MA.month && MA.month !== today.slice(0, 7) ? `${MA.month}-01` : today, time: now.slice(11, 16) };
   const w = document.createElement('div');
   w.className = 'fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
   const draw = () => {
@@ -2847,6 +2926,172 @@ function attCancelSheet(aid, d, t) {
   };
   draw(); document.body.appendChild(w);
 }
+
+// ══ PC 회원 페이지: 넓은 화면에서 회원을 누르면 화면 전체로 한눈에 ══
+const MP = { open: false, r: null, id: null, att: null, month: null, day: null, more: false, past: false, memoIn: false, tasks: null, busy: false };
+function mpNeedDash() { if (D || MP.busy) return; MP.busy = true; loadDash().then(() => { MP.busy = false; if (MP.open) mpRender(MP.r); }).catch(() => { MP.busy = false; }); }
+const mpWide = () => window.innerWidth >= 1024;
+const mpY = (d) => (d ? `${+d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '-');
+const mpKst = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
+const MP_SIL = '<svg width="124" height="124" viewBox="0 0 120 120" fill="#BDC7D6" style="transform:translateY(8px)"><circle cx="60" cy="42" r="22"/><path d="M20 112C20 88 37.9 72 60 72s40 16 40 40H20z"/></svg>';
+function mpOpen(r) { MP.open = true; MP.id = r.member.id; MP.att = null; MP.month = null; MP.day = null; MP.more = false; MP.past = false; MP.memoIn = false; $('mpage').classList.add('on'); mpRender(r); $('mpage').querySelector('.mp-main').scrollTop = 0; mpLoadAtt(); }
+function mpClose() { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; }
+async function mpRefresh() { if (!MP.open) return; try { renderDetail(await crm('member', { id: MP.id })); mpLoadAtt(MP.month); } catch (e) { toast(e.message); } }
+async function mpLoadAtt(month) {
+  const id = MP.id;
+  try { const a = await crm('memberAttendance', month ? { id, month } : { id, month: addDaysISO(0).slice(0, 7) }); if (!MP.open || MP.id !== id) return; MP.att = a; MP.month = a.month; mpDrawAtt(); mpDrawKpiAtt(); }
+  catch (e) { const el = $('mp-att'); if (el) el.innerHTML = `<p class="mp-empty">${esc(e.message)}</p>`; }
+}
+// 몇 번째 등록인지: 같은 종류(헬스·GX·PT·락커·운동복) 이용권 중 이것보다 먼저 등록한 게 몇 개인지
+function mpRank(r, p) {
+  const key = (x) => (/락커/.test(x.product_name || '') ? '락커' : /운동복|수건/.test(x.product_name || '') ? '운동복' : kindOf(x));
+  const day = (x) => x.registered_on || x.starts_on || '';
+  const k = key(p), n = r.passes.filter((x) => x.id !== p.id && !['무효', '환불'].includes(x.status) && key(x) === k && (day(x) < day(p) || (day(x) === day(p) && String(x.id) < String(p.id)))).length;
+  return n === 0 ? ['첫 등록', 'mp-t-gr'] : [`재등록 ${n}번째`, 'mp-t-bl'];
+}
+function mpRender(r) {
+  MP.r = r; const m = r.member, today = addDaysISO(0), box = $('mpage');
+  const live = (p) => ['사용 중', '예정', '홀딩'].includes(p.status) || (kindOf(p) === 'PT' && !['무효', '환불'].includes(p.status) && (p.remaining_count || 0) > 0);
+  const lives = r.passes.filter(live).sort((a, b) => (kindOf(a) === 'PT') - (kindOf(b) === 'PT') || String(a.ends_on || '9').localeCompare(String(b.ends_on || '9')));
+  const pasts = r.passes.filter((p) => !live(p) && p.status !== '무효').slice().reverse();
+  const pts = lives.filter((p) => kindOf(p) === 'PT'), ptLeft = pts.reduce((a, p) => a + (p.remaining_count || 0), 0), ptTotal = pts.reduce((a, p) => a + (p.total_count || 0), 0);
+  const ptEver = r.passes.some((p) => kindOf(p) === 'PT' && !['무효', '환불'].includes(p.status)) || !!m.pt_history;
+  const pays = r.payments.filter((p) => !p.sales_excluded), total = pays.reduce((a, p) => a + p.amount, 0), nPay = pays.filter((p) => p.amount > 0).length;
+  const reN = pays.filter((p) => p.kind === '재등록').length, lastPay = pays.filter((p) => p.amount > 0).slice(-1)[0];
+  const firstReg = r.passes.filter((p) => p.status !== '무효').map((p) => p.registered_on || p.starts_on).filter(Boolean).sort()[0] || m.first_started_on;
+  const months = firstReg ? Math.max(1, Math.round((Date.parse(today) - Date.parse(firstReg)) / (30.4 * 864e5))) : null;
+  const age = m.birth ? (() => { const b = String(m.birth); let a = +today.slice(0, 4) - +b.slice(0, 4); if (today.slice(5) < b.slice(5, 10)) a--; return a >= 0 && a < 120 ? a : null; })() : null;
+  const expired = m.stage === '만료·이탈', subOn = m.sub === '구독 중' || m.sub === '쉬어가기';
+  const stageTag = expired ? 'mp-t-sl' : m.stage === '만료 예정' ? 'mp-t-am' : m.stage === '미출석' ? 'mp-t-rd' : 'mp-t-bl';
+  const pendSet = new Set((r.lockerPending || []).map((x) => x.pass_id));
+  const lkNow = (r.lockers || []).filter((l) => ['사용 중', '예정', '홀딩'].includes(l.status || '사용 중') && (!l.ends_on || l.ends_on >= today));
+  const lockOf = (p) => { if (!/락커/.test(p.product_name || '') || pendSet.has(p.id)) return null; const l = lkNow.find((x) => (!x.ends_on || !p.starts_on || x.ends_on >= p.starts_on) && (!p.ends_on || !x.starts_on || x.starts_on <= p.ends_on)); return l ? l.locker_no : null; };
+  const payOf = {}; r.payments.forEach((x) => { if (x.pass_id) payOf[x.pass_id] = x; });
+  // 맨 위 띠: 오늘 이 회원에게 할 일
+  if (D) MP.tasks = D.tasks; else mpNeedDash();
+  const task = (MP.tasks || []).find((t) => t.member_id === m.id && !t.done);
+  const lastC = (r.events || []).find((e) => ['연락', '할 일'].includes(e.kind));
+  const lastCtxt = lastC ? `지난 연락 <b style="font-weight:600">${md(mpKst(lastC.at))} ${esc(lastC.staff_name || '')}</b> · “${esc(String(lastC.body).slice(0, 60))}”` : '';
+  let hero;
+  if (task) hero = `<div class="mp-hero"><div class="n tabular-nums">${m.days_left != null && m.days_left >= 0 && m.days_left <= 14 && !subOn ? (m.days_left === 0 ? '오늘' : `D-${m.days_left}`) : esc(task.tag || '할 일')}</div><div style="min-width:0"><h2>${esc(task.title)} · ${esc(task.action || '')}</h2><p>${lastCtxt || esc((task.sub || []).filter(Boolean).join(' · '))}</p></div><div class="r">${m.phone ? `<a class="mp-hb o" href="sms:${esc(m.phone)}">문자 보내기</a>` : ''}<button class="mp-hb" id="mp-done">했어요</button></div></div>`;
+  else if (expired) hero = `<div class="mp-hero gone"><div class="n tabular-nums">${m.ends_on ? `${Math.max(0, -m.days_left)}일` : '만료'}</div><div><h2>이용권이 끝난 회원이에요${m.ends_on ? ` · ${mpY(m.ends_on)} 만료` : ''}</h2><p>${lastCtxt || '다시 등록하시면 여기서 바로 결제를 받을 수 있어요'}</p></div></div>`;
+  else hero = `<div class="mp-hero calm"><div class="n">✓</div><div><h2>${m.holding ? '홀딩 중이에요' : '지금 챙길 일이 없어요'}</h2><p>${lastCtxt || (m.days_absent != null ? `마지막 출석 ${m.days_absent === 0 ? '오늘' : m.days_absent === 1 ? '어제' : `${m.days_absent}일 전`}` : '아직 출석 기록이 없어요')}</p></div></div>`;
+  // 숫자 카드
+  const main = lives.filter((p) => kindOf(p) !== 'PT' && !/락커|운동복|수건/.test(p.product_name || '') && p.ends_on).sort((a, b) => String(b.ends_on).localeCompare(String(a.ends_on)))[0];
+  const len = main ? spanDays(main.starts_on, main.ends_on) : null, pct = main && len && m.days_left != null ? Math.min(100, Math.max(3, Math.round((1 - m.days_left / len) * 100))) : null;
+  const soon = m.days_left != null && m.days_left <= 14 && !expired;
+  const k2 = subOn ? { v: m.next_billing ? md(m.next_billing) : '-', tag: m.sub === '쉬어가기' ? ['쉬어가는 중', 'mp-t-sl'] : ['자동결제 중', 'mp-t-bl'], l: '월구독 다음 결제일', a: esc(m.sub_plan || '월구독'), b: '', w: 100, c: '#2B5FC7', ic: 'refresh-cw', bg: '#EAF1FD', fg: '#2B5FC7' }
+    : expired ? { v: m.ends_on ? `${Math.max(0, -m.days_left)}일` : '-', tag: ['만료', 'mp-t-sl'], l: '만료 후 지난 날', a: m.ends_on ? `${mpY(m.ends_on)} 만료` : '', b: '', w: 100, c: '#94A3B8', ic: 'clock', bg: '#F1F3F6', fg: '#64748B' }
+    : m.days_left != null ? { v: m.days_left === 0 ? '오늘' : `${m.days_left}일`, tag: soon ? ['만료 임박', 'mp-t-am'] : null, l: `${main ? esc(kindOf(main) === 'GX' ? 'GX' : '헬스') : '이용권'} 남은 기간`, a: main ? `${md(main.starts_on)} ~ ${md(main.ends_on)}` : (m.ends_on ? `${md(m.ends_on)} 만료` : ''), b: pct != null ? `${pct}%` : '', w: pct ?? 0, c: soon ? '#E8A23A' : '#2B5FC7', ic: 'clock', bg: soon ? '#FFF6E5' : '#EAF1FD', fg: soon ? '#B45309' : '#2B5FC7' }
+    : { v: '-', tag: null, l: '기간권 없음', a: '', b: '', w: 0, c: '#CBD5E1', ic: 'clock', bg: '#F1F3F6', fg: '#64748B' };
+  const k3 = ptEver ? { v: `${ptLeft}회`, sub: ptTotal ? `${ptTotal}회 중` : '', l: 'PT 남은 횟수', a: pts[0] && pts[0].trainer ? `담당 ${esc(pts[0].trainer)}` : (m.trainer ? `담당 ${esc(m.trainer)}` : ''), b: ptTotal ? `${Math.round((1 - ptLeft / ptTotal) * 100)}%` : '', w: ptTotal ? Math.round((1 - ptLeft / ptTotal) * 100) : 0 }
+    : { v: months ? `${months}개월` : '-', sub: '', l: '다닌 기간', a: firstReg ? `첫 등록 ${mpY(firstReg)}` : '', b: '', w: 0 };
+  const kpi = (v, tag, l, ic, bg, fg, a, b, w, c, idv) => `<div class="mp-card mp-kpi"><div class="h"><div><div class="v tabular-nums"${idv ? ` id="${idv}"` : ''}>${v}${tag ? `<small class="${tag[1]}">${tag[0]}</small>` : ''}</div><div class="l">${l}</div></div><div class="mp-ic" style="background:${bg};color:${fg}"><i data-lucide="${ic}" class="w-5 h-5"></i></div></div><div class="f tabular-nums"><b>${a || '&nbsp;'}</b><span>${b || ''}</span></div><div class="mp-thin"><i style="width:${w}%;background:${c}"></i></div></div>`;
+  const kpis = `<section class="mp-kpis">
+    ${kpi(`${r.monthVisits ?? 0}회`, null, '이번 달 출석', 'check-circle-2', '#EAF1FD', '#2B5FC7', '<span id="mp-k1a">&nbsp;</span>', m.days_absent == null ? '기록 없음' : m.days_absent === 0 ? '마지막 오늘' : m.days_absent === 1 ? '마지막 어제' : `마지막 ${m.days_absent}일 전`, 0, '#2B5FC7', 'mp-k1v').replace('<i style="width:0%', '<i id="mp-k1w" style="width:0%')}
+    ${kpi(k2.v, k2.tag, k2.l, k2.ic, k2.bg, k2.fg, k2.a, k2.b, k2.w, k2.c)}
+    ${kpi(k3.v, k3.sub ? [k3.sub, 'mp-t-sl'] : null, k3.l, ptEver ? 'dumbbell' : 'calendar-days', '#E8F6EE', '#15803D', k3.a, k3.b, k3.w, '#3AA76D')}
+    ${kpi(total >= 10000 ? `${fmt(Math.round(total / 10000))}만원` : won(total), null, `누적 결제 · ${nPay}번`, 'wallet', '#F1F3F6', '#4E5968', reN ? `재등록 ${reN}회` : '재등록 없음', lastPay ? `최근 ${md(mpKst(lastPay.paid_at))}` : '', 100, '#CBD5E1')}</section>`;
+  // 이용 중인 회원권
+  const row = (p, past) => { const k = kindOf(p), pay = payOf[p.id], rk = mpRank(r, p), ln = lockOf(p), isPT = k === 'PT';
+    const d = p.ends_on ? Math.round((Date.parse(p.ends_on) - Date.parse(today)) / 864e5) : null;
+    const rem = past ? `<span class="mp-rem mp-t-sl">${esc(p.status)}</span>` : isPT ? `<span class="mp-rem mp-t-gr tabular-nums">${p.remaining_count ?? '-'}회</span>` : p.status === '예정' ? '<span class="mp-rem mp-t-sl">시작 전</span>' : d == null ? '' : `<span class="mp-rem ${d <= 14 ? 'mp-t-am' : 'mp-t-bl'} tabular-nums">${d <= 0 ? '오늘' : `${d}일`}</span>`;
+    const sub = [ln ? `${ln}번` : pendSet.has(p.id) ? '<span style="color:#B45309;font-weight:600">락커 번호 없음</span>' : '', isPT && p.trainer ? esc(p.trainer) : '', p.price_paid ? won(p.price_paid) : '', pay && pay.method ? esc(pay.method) : '', p.status === '홀딩' ? '홀딩 중' : ''].filter(Boolean).join(' · ');
+    return `<div class="mp-tr${past ? ' past' : ''}"><div style="min-width:0"><div class="t">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div></div>
+      <div class="p tabular-nums">${isPT ? `${mpY(p.starts_on)} 시작` : `${mpY(p.starts_on)} ~ ${mpY(p.ends_on)}`}</div>
+      <div class="e">${past ? '' : pendSet.has(p.id) ? `<button class="mp-mini mp-plock" data-pid="${p.id}" style="opacity:1;color:#2B5FC7">락커 배정</button>` : `<button class="mp-mini mp-pedit" data-pid="${p.id}">수정</button>`}${rem}</div></div>`; };
+  const passCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>이용 중인 회원권 <span class="mp-cnt tabular-nums">${lives.length}</span></h3>${pasts.length ? `<button class="mp-link g" id="mp-past">${MP.past ? '지난 이용권 접기' : `지난 이용권 ${pasts.length}개 보기`}</button>` : ''}</div>
+    <div class="mp-th"><div>이용권 · 결제</div><div>이용 기간</div><div style="text-align:right">남음</div></div>
+    ${lives.map((p) => row(p, false)).join('') || '<p class="mp-empty">지금 쓰는 이용권이 없어요</p>'}${MP.past ? pasts.map((p) => row(p, true)).join('') : ''}</section>`;
+  // 이력
+  const passName = Object.fromEntries(r.passes.map((p) => [p.id, p.product_name]));
+  const CAN_DEL = ['메모', '연락', '할 일', '입실', '락커'];
+  const TL = [
+    ...r.payments.map((x) => ({ k: x.kind === '환불' ? '환불' : '결제', at: mpKst(x.paid_at), text: `${esc(x.kind || '')}${x.kind ? ' · ' : ''}${esc(passName[x.pass_id] || x.item || '결제')}${x.method ? ` · ${esc(x.method)}` : ''}`, amt: `${x.amount < 0 ? '-' : ''}${won(Math.abs(x.amount))}`, who: x.staff_name })),
+    ...(r.events || []).filter((e) => !['등록', '환불', '월구독 결제'].includes(e.kind)).map((e) => ({ k: ['연락', '할 일'].includes(e.kind) ? '연락' : e.kind || '메모', at: mpKst(e.at), text: esc(e.body), who: e.staff_name, id: CAN_DEL.includes(e.kind) ? e.id : null })),
+    ...(r.inquiries || []).map((q) => ({ k: '문의', at: mpKst(q.inquired_at), text: `${esc(q.raw_note || '문의')}${q.result ? ` · ${esc(q.result)}` : ''}` })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const COL = { 결제: ['#3AA76D', '#15803D'], 환불: ['#E5484D', '#C2362F'], 연락: ['#2B5FC7', '#2B5FC7'], 문의: ['#8B5CF6', '#6D28D9'] };
+  const tlCut = MP.more ? TL : TL.slice(0, 7), yNow = today.slice(0, 4);
+  const hist = `<section class="mp-card mp-pad" style="display:flex;flex-direction:column"><div class="mp-h3"><h3>최근 이력</h3><div>${TL.length > 7 ? `<button class="mp-link g" id="mp-more">${MP.more ? '접기' : `전체 ${TL.length}건 보기`}</button>` : ''}<button class="mp-link" id="mp-memo-add">＋ 메모 남기기</button></div></div>
+    ${MP.memoIn ? `<div class="mp-in"><input id="mp-memo-in" maxlength="300" placeholder="상담 내용이나 메모를 적어 주세요"><button id="mp-memo-go">남기기</button></div>` : ''}
+    ${tlCut.length ? `<div class="mp-tl">${tlCut.map((x) => { const c = COL[x.k] || ['#CBD5E1', '#4E5968']; return `<div class="mp-ev" style="--c:${c[0]};--c2:${c[1]}"><div class="m tabular-nums"><b>${x.at.slice(0, 4) === yNow ? md(x.at) : mpY(x.at)}</b><span>${esc(x.who || '')}</span><span class="mp-tag mp-t-sl" style="font-size:10.5px;padding:1px 6px">${esc(x.k)}</span></div><div class="x"><p>${x.text}</p>${x.amt ? `<span class="amt tabular-nums">${x.amt}</span>` : x.id ? `<button class="mp-del" data-eid="${x.id}">지우기</button>` : ''}</div></div>`; }).join('')}</div>` : '<p class="mp-empty">아직 이력이 없어요</p>'}</section>`;
+  const memoCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>메모 · 특이사항</h3><button class="mp-link" id="mp-memo-edit">${m.memo ? '수정' : '＋ 적기'}</button></div>${m.memo ? `<div class="mp-memo">${esc(m.memo)}</div>` : '<p class="mp-empty" style="padding:14px 0">적어 둔 특이사항이 없어요</p>'}</section>`;
+  const info = [['담당', m.trainer || m.counselor], ['첫 등록', firstReg ? mpY(firstReg) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
+  box.innerHTML = `<div class="mp-top"><button class="mp-back" id="mp-back"><i data-lucide="arrow-left" class="w-4 h-4"></i>회원 목록</button><span style="color:#D1D6DB">/</span><span class="mp-crumb">사람 › <b>${esc(m.name)}</b></span></div>
+  <div class="mp-body"><aside class="mp-side"><div>
+    <div class="mp-photo${m.photo_url ? '' : ' none'}">${m.photo_url ? `<img src="${esc(m.photo_url)}" alt="">` : MP_SIL}</div>
+    <div class="mp-name"><h1>${esc(m.name)}</h1><span class="mp-tag ${stageTag}">${esc(m.stage || '')}</span>${ptEver ? '<span class="mp-tag mp-t-pt">PT</span>' : ''}${m.holding ? '<span class="mp-tag mp-t-sl">홀딩</span>' : ''}</div>
+    <p class="mp-subl">${[m.gender ? esc(String(m.gender).replace('성', '')) : '', age != null ? `${age}세` : '', months ? `<b style="font-weight:600;color:#333D4B">${months}개월째</b> 다니는 중` : ''].filter(Boolean).join(' <span style="color:#D1D6DB">·</span> ') || '&nbsp;'}</p>
+    <div class="mp-box mp-phone"><div><div class="mp-cap">전화번호</div><b class="tabular-nums">${esc(m.phone || '번호 없음')}</b></div>${m.phone ? `<a class="mp-sms" href="sms:${esc(m.phone)}">문자</a>` : ''}</div>
+    <div class="mp-two"><div class="mp-box"><div class="mp-cap"><span>락커</span>${lkNow[0] && (r.lockerCodes || {})[lkNow[0].locker_no] ? `<span class="mp-code tabular-nums">비번 ${esc(r.lockerCodes[lkNow[0].locker_no])}</span>` : ''}</div><div class="v tabular-nums">${lkNow.length ? `${lkNow.map((l) => l.locker_no).join(', ')}<small>번</small>` : '<span style="color:#B0B8C1;font-size:15px;font-weight:600">없음</span>'}</div></div>
+      <div class="mp-box"><div class="mp-cap">총 방문</div><div class="v tabular-nums">${fmt(m.total_visits || 0)}<small>회</small></div></div></div>
+    ${info.length ? `<div class="mp-sec">회원 정보</div><dl class="mp-dl">${info.map(([a, b]) => `<div><dt>${a}</dt><dd class="tabular-nums">${esc(b)}</dd></div>`).join('')}</dl>` : ''}</div>
+    <div class="mp-acts"><div class="g"><button class="mp-btn" id="mp-hold">홀딩</button><button class="mp-btn b" id="mp-in">입실 넣기</button><button class="mp-btn" id="mp-ext">기간 연장</button></div><button class="mp-go" id="mp-reg">등록 · 결제</button></div></aside>
+  <main class="mp-main"><div class="mp-wrap">${hero}${kpis}
+    <div class="mp-grid"><div class="mp-col">${passCard}<div class="mp-low">${memoCard}${hist}</div></div>
+      <aside class="mp-card mp-pad" style="display:flex;flex-direction:column"><div class="mp-h3" style="margin-bottom:8px"><h3>출석 <span style="font-size:12px;font-weight:500;color:#8B95A1">최근 6개월</span></h3><button class="mp-link" id="mp-in2">＋ 입실 넣기</button></div><div id="mp-att"><p class="mp-empty">불러오는 중…</p></div></aside></div>
+  </div></main></div>`;
+  icons();
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('mp-back', mpClose);
+  on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
+  on('mp-hold', () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
+  const addIn = (d) => { MA = { m, month: MP.month || today.slice(0, 7) }; attAddSheet(d); };
+  on('mp-in', () => addIn()); on('mp-in2', () => addIn());
+  on('mp-reg', () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); });
+  on('mp-memo-edit', () => memoEditSheet(m));
+  on('mp-past', () => { MP.past = !MP.past; mpRender(r); mpDrawAtt(); mpDrawKpiAtt(); });
+  on('mp-more', () => { MP.more = !MP.more; mpRender(r); mpDrawAtt(); mpDrawKpiAtt(); });
+  on('mp-memo-add', () => { MP.memoIn = !MP.memoIn; mpRender(r); mpDrawAtt(); mpDrawKpiAtt(); const i = $('mp-memo-in'); if (i) i.focus(); });
+  const memoGo = async () => { const text = ($('mp-memo-in').value || '').trim(); if (!text) return; try { MP.memoIn = false; renderDetail(await crm('memoAdd', { member_id: m.id, text, staff: lastStaff.get() || '' })); toast('메모를 남겼어요'); } catch (e) { toast(e.message); } };
+  on('mp-memo-go', memoGo); const mi = $('mp-memo-in'); if (mi) mi.onkeydown = (e) => { if (e.key === 'Enter') memoGo(); };
+  box.querySelectorAll('.mp-pedit').forEach((b) => b.onclick = () => openPassEdit(r, b.dataset.pid));
+  box.querySelectorAll('.mp-plock').forEach((b) => b.onclick = () => lockPlaceSheet(r, b.dataset.pid));
+  box.querySelectorAll('.mp-del').forEach((b) => b.onclick = () => mpDelEvent(r, +b.dataset.eid));
+  if (MP.att) { mpDrawAtt(); mpDrawKpiAtt(); }
+}
+function mpDrawKpiAtt() {
+  const a = MP.att, el = $('mp-k1a'); if (!a || !a.months || !el) return;
+  const prev = a.months[a.months.length - 2], cur = a.months[a.months.length - 1];
+  el.textContent = prev ? `지난달 ${prev.n}회` : '';
+  const w = $('mp-k1w'); if (w && prev) w.style.width = `${Math.min(100, Math.round((cur.n / Math.max(1, prev.n)) * 100))}%`;
+}
+function mpDrawAtt() {
+  const a = MP.att, el = $('mp-att'); if (!a || !el) return;
+  const today = addDaysISO(0), ym = a.month, [y, mo] = ym.split('-').map(Number);
+  const mx = Math.max(8, ...a.months.map((x) => x.n)), lastI = a.months.length - 2;
+  const bars = `<div class="mp-bars">${a.months.map((x, i) => `<div class="mp-bar${i === lastI ? ' last' : i === a.months.length - 1 ? ' cur' : ''}"><u class="tabular-nums">${x.n}</u><i style="height:${Math.round((x.n / mx) * 78)}px"></i><span>${+x.ym.slice(5)}월</span></div>`).join('')}</div>`;
+  const byDay = {}; a.rows.forEach((x) => { const k = mpKst(x.at), d = k.slice(0, 10); (byDay[d] = byDay[d] || []).push({ id: x.id, t: k.slice(11, 16), via: x.via }); });
+  const first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(), dim = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  let cells = ''; for (let i = 0; i < first; i++) cells += '<div></div>';
+  for (let d = 1; d <= dim; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`; cells += `<div><button class="mp-day tabular-nums${byDay[k] ? ' on' : ''}${k === today ? ' td' : ''}${MP.day === k ? ' sel' : ''}" data-d="${k}" ${k > today ? 'disabled' : ''}>${d}</button></div>`; }
+  const sel = MP.day && MP.day.slice(0, 7) === ym ? MP.day : null, selRows = sel ? (byDay[sel] || []).slice().sort((p, q) => p.t.localeCompare(q.t)) : [];
+  const dayBox = sel ? `<div class="mp-daybox"><b style="font-weight:700">${+sel.slice(5, 7)}월 ${+sel.slice(8)}일</b> ${selRows.length ? `<span style="color:#6B7684">· 시간을 누르면 취소</span><div>${selRows.map((x) => `<button class="mp-chip mp-cancel tabular-nums" data-aid="${x.id}" data-t="${x.t}">${x.t}${x.via && x.via !== '태블릿' ? `<span style="font-size:10.5px;font-weight:600;color:#8B95A1">${esc(x.via)}</span>` : ''}</button>`).join('')}</div>` : '<span style="color:#6B7684">· 입실 기록이 없어요</span>'}<div style="margin-top:8px"><button class="mp-link" id="mp-day-add" style="padding:4px 0">＋ 이 날 입실 넣기</button></div></div>` : '';
+  const days = Object.keys(byDay).length, visits = (MP.r.visits || []).map(mpKst);
+  let pat = ''; if (visits.length >= 4) { const dw = Array(7).fill(0), hr = { 오전: 0, 낮: 0, 저녁: 0 }; [...new Set(visits.map((v) => v.slice(0, 10)))].forEach((d) => dw[new Date(`${d}T00:00:00Z`).getUTCDay()]++); visits.forEach((v) => { const h = +v.slice(11, 13); hr[h < 12 ? '오전' : h < 17 ? '낮' : '저녁']++; });
+    const top = dw.map((n, i) => [n, i]).filter((x) => x[0] >= 2).sort((p, q) => q[0] - p[0]).slice(0, 3).sort((p, q) => ((p[1] + 6) % 7) - ((q[1] + 6) % 7)).map((x) => '일월화수목금토'[x[1]]);
+    const th = Object.entries(hr).sort((p, q) => q[1] - p[1])[0]; if (top.length) pat = `주로 ${top.join(' · ')}${th[1] / visits.length >= 0.6 ? ` ${th[0]}` : ''}에 오세요`; }
+  const lastTxt = a.last ? `마지막 ${+a.last.slice(5, 7)}.${+a.last.slice(8)}(${'일월화수목금토'[new Date(`${a.last}T00:00:00Z`).getUTCDay()]})` : '출석 기록 없음';
+  el.innerHTML = `${bars}<div class="mp-calh"><button id="mp-prev">‹</button><span class="tabular-nums">${y}년 ${mo}월</span><button id="mp-next" ${ym >= today.slice(0, 7) ? 'disabled' : ''}>›</button></div>
+    <div class="mp-cal">${['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<div class="w" style="${i === 0 ? 'color:#F0888A' : i === 6 ? 'color:#7AA2E8' : ''}">${w}</div>`).join('')}${cells}</div>${dayBox}
+    <div class="mp-sum"><div class="a"><b class="tabular-nums">${ym === today.slice(0, 7) ? '이번 달' : `${mo}월`} ${days}회</b><span class="tabular-nums">${lastTxt}</span></div>${pat ? `<div class="b">${pat}</div>` : ''}</div>`;
+  const shift = (n) => { const d = new Date(Date.UTC(y, mo - 1 + n, 1)); MP.day = null; mpLoadAtt(d.toISOString().slice(0, 7)); };
+  $('mp-prev').onclick = () => shift(-1); $('mp-next').onclick = () => shift(1);
+  el.querySelectorAll('.mp-day').forEach((b) => b.onclick = () => { MP.day = MP.day === b.dataset.d ? null : b.dataset.d; mpDrawAtt(); });
+  el.querySelectorAll('.mp-cancel').forEach((b) => b.onclick = () => { MA = { m: MP.r.member, month: ym }; attCancelSheet(+b.dataset.aid, sel, b.dataset.t); });
+  const da = $('mp-day-add'); if (da) da.onclick = () => { MA = { m: MP.r.member, month: ym }; attAddSheet(sel); };
+}
+function mpDelEvent(r, eid) {
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[70] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  w.innerHTML = `<div class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5"><div class="text-lg font-extrabold">이력 지우기</div><p class="mt-1 text-sm text-slate-600">이 이력 한 줄을 지울까요? 지우면 되돌릴 수 없어요.</p><p class="ed-err hidden mt-2 text-sm font-bold text-rose-600"></p><button class="ed-go mt-4 w-full py-3.5 rounded-xl bg-rose-600 text-white font-extrabold disabled:opacity-40">지우기</button><button class="ed-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
+  document.body.appendChild(w);
+  w.querySelector('.ed-x').onclick = () => w.remove();
+  w.querySelector('.ed-go').onclick = async () => { const go = w.querySelector('.ed-go'), er = w.querySelector('.ed-err'); go.disabled = true; try { const out = await crm('eventDelete', { id: eid, member_id: r.member.id, staff: lastStaff.get() || null }); w.remove(); renderDetail(out); toast('이력을 지웠어요'); } catch (e) { er.textContent = e.message; er.classList.remove('hidden'); go.disabled = false; } };
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && MP.open && !document.querySelector('.fixed.inset-0.z-\\[70\\], .fixed.inset-0.z-\\[60\\]') && $('reg-modal').classList.contains('hidden') && $('done-modal').classList.contains('hidden')) mpClose(); });
+window.addEventListener('resize', () => { if (MP.open && !mpWide()) mpClose(); });
 // 회원 메모(특이사항) 고치기
 function memoEditSheet(m) {
   const w = document.createElement('div');
