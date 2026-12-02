@@ -351,6 +351,7 @@
           <p class="text-xs text-slate-500 mt-0.5">회원을 누르면 이용권·출석·연락 기록을 바로 볼 수 있어요.</p>
         </div>
         <div class="flex items-center gap-2">
+          <button id="m-att" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">출석부</button>
           <button id="m-export" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">엑셀 내보내기</button>
           <button id="m-quick" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold">+ 바로 등록</button>
         </div>
@@ -1124,6 +1125,7 @@ function renderDash() {
 
   // ② 지금 센터
   $('k-gym').textContent = `${A.now}명`;
+  { const ta = $('td-att-t'); if (ta) ta.textContent = tdAttText(); }
   $('k-gym-sub').textContent = `오늘 누적 ${A.today}명`;
   const nowH = now.getHours();
   const usualNow = A.usual.slice(Math.max(0, nowH - 1), nowH + 1).reduce((a, b) => a + b, 0);
@@ -1364,6 +1366,8 @@ function tdRow(x) {
   </div>`;
 }
 let tdPri = null, tdWk = null, tdJust = null;
+// 오늘 탭 위 출석부 버튼 글자: 숫자를 알면 같이 보여 준다
+const tdAttText = () => { const A = AT && AT.date === AT.today ? { now: AT.now, today: AT.people } : D && D.attendance ? D.attendance : null; return A ? `출석부 · 지금 ${A.now}명 · 오늘 ${A.today}명 ›` : '출석부 ›'; };
 const PRI = { now: ['지금', '센터에 계신 분 · 3일 안에 끝나는 분', '#E5484D'], today: ['오늘', '오늘 안에 연락할 분', '#1F5BD6'], week: ['이번 주', '미리 해 두면 좋은 일', '#94A3B8'] };
 function renderToday() {
   if (!TD) return;
@@ -1376,7 +1380,8 @@ function renderToday() {
   const goal = B.now.length + B.today.length + done.length, pct = goal ? Math.round(done.length / goal * 100) : 0;
   const d = new Date(`${TD.today}T00:00:00+09:00`), wm = TD.workMissing || [];
   $('td-head').innerHTML = `
-    <div class="text-sm font-bold text-slate-500">${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</div>
+    <div class="flex items-center justify-between gap-2"><div class="text-sm font-bold text-slate-500">${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</div>
+      <button id="td-att" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span id="td-att-t">${tdAttText()}</span></button></div>
     <div class="mt-3 text-[13px] font-bold text-slate-500">놓칠 수 있는 매출 <span class="font-semibold text-slate-400">· 추정</span></div>
     <div class="mt-1 text-[44px] leading-none font-black tracking-tight">${Math.round((TD.stake.total || 0) / 10000).toLocaleString('ko-KR')}<span class="text-xl font-extrabold text-slate-400 ml-1">만 원</span></div>
     <div class="mt-2 text-[13px] text-slate-500">두 달 안에 이용권이 끝나는 ${TD.stake.members}명 · 지난 기록으로 어림한 금액이에요</div>
@@ -1456,6 +1461,7 @@ function renderToday() {
   document.querySelectorAll('.td-name').forEach((b) => b.onclick = () => (b.dataset.m ? openMember(b.dataset.m) : openInquiry(b.textContent.trim())));
   const dn = $('td-done'); if (dn) dn.onclick = () => { tdDone = !tdDone; renderToday(); };
   const wb = $('td-wm'); if (wb) wb.onclick = () => go('work');
+  const ab = $('td-att'); if (ab) ab.onclick = () => { atTab = 'all'; openAttendance(addDaysISO(0)); };
   icons();
 }
 // ── 오늘 할 일 목록 ──
@@ -2485,6 +2491,7 @@ function openInquiry(q, period) { inqF.q = q || ''; inqF.period = period || 'all
 const onSearch = (v) => { clearTimeout(searchT); searchT = setTimeout(() => { const q = v.trim(); listState = { stage: '', q, offset: 0 }; selected = null; if (current !== 'members') go('members'); loadList(); }, 300); };
 $('gsearch').addEventListener('input', (e) => { $('msearch').value = e.target.value; onSearch(e.target.value); });
 $('msearch').addEventListener('input', (e) => { $('gsearch').value = e.target.value; onSearch(e.target.value); });
+$('m-att').addEventListener('click', () => { atTab = 'all'; openAttendance(addDaysISO(0)); });
 $('m-export').addEventListener('click', async () => {
   try {
     toast('명단을 모으는 중…');
@@ -2592,7 +2599,7 @@ function renderDetail(r) {
           </li>`; };
   // 락커는 '사용 중인 이용권' 상자 안에 한 줄로 (지금 쓰는 락커, 없으면 마지막으로 쓴 락커)
   const lkNow = r.lockers.filter((l) => ['사용 중', '예정', '홀딩'].includes(l.status || '사용 중') && (!l.ends_on || l.ends_on >= todayK)), lkPast = r.lockers.filter((l) => !lkNow.includes(l)).slice(-1)[0];
-  const lockLine = lkNow.length ? lkNow.map((l) => `<div class="mt-2 flex items-center gap-2 text-[13px]"><span class="px-2 py-0.5 rounded-md bg-purple-900 text-white text-xs font-extrabold tabular-nums">락커 ${l.locker_no}번</span><span class="font-semibold text-slate-700 tabular-nums">${l.ends_on ? `${ymd(l.starts_on)} ~ ${ymd(l.ends_on)}` : esc(l.billing || '')}</span></div>`).join('') : lkPast ? `<div class="mt-2 text-[12px] text-slate-400">락커 없음 · 예전 ${lkPast.locker_no}번 (${ymd(lkPast.ends_on)}까지)</div>` : '';
+  const lockLine = lkNow.length ? lkJoin(lkNow).map((l) => `<div class="mt-2 flex items-center gap-2 text-[13px]"><span class="px-2 py-0.5 rounded-md bg-purple-900 text-white text-xs font-extrabold tabular-nums">락커 ${l.locker_no}번</span><span class="font-semibold text-slate-700 tabular-nums">${l.ends_on ? `${ymd(l.starts_on)} ~ ${ymd(l.ends_on)}` : esc(l.billing || '')}</span></div>`).join('') : lkPast ? `<div class="mt-2 text-[12px] text-slate-400">락커 없음 · 예전 ${lkPast.locker_no}번 (${ymd(lkPast.ends_on)}까지)</div>` : '';
   // 이력 한 줄: 결제 · 방문 · 연락 · 문의를 날짜순으로 합친다
   const kd = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
   const passName = Object.fromEntries(r.passes.map((p) => [p.id, p.product_name]));
@@ -3024,7 +3031,7 @@ function mpRender(r) {
     <div class="mp-name"><h1>${esc(m.name)}</h1><span class="mp-tag ${stageTag}">${esc(m.stage || '')}</span>${ptEver ? '<span class="mp-tag mp-t-pt">PT</span>' : ''}${m.holding ? '<span class="mp-tag mp-t-sl">홀딩</span>' : ''}</div>
     <p class="mp-subl">${[m.gender ? esc(String(m.gender).replace('성', '')) : '', age != null ? `${age}세` : '', months ? `<b style="font-weight:600;color:#333D4B">${months}개월째</b> 다니는 중` : ''].filter(Boolean).join(' <span style="color:#D1D6DB">·</span> ') || '&nbsp;'}</p>
     <div class="mp-box mp-phone"><div><div class="mp-cap">전화번호</div><b class="tabular-nums">${esc(m.phone || '번호 없음')}</b></div>${m.phone ? `<a class="mp-sms" href="sms:${esc(m.phone)}">문자</a>` : ''}</div>
-    <div class="mp-two"><div class="mp-box"><div class="mp-cap"><span>락커</span>${lkNow[0] && (r.lockerCodes || {})[lkNow[0].locker_no] ? `<span class="mp-code tabular-nums">비번 ${esc(r.lockerCodes[lkNow[0].locker_no])}</span>` : ''}</div><div class="v tabular-nums">${lkNow.length ? `${lkNow.map((l) => l.locker_no).join(', ')}<small>번</small>` : '<span style="color:#B0B8C1;font-size:15px;font-weight:600">없음</span>'}</div></div>
+    <div class="mp-two"><div class="mp-box"><div class="mp-cap"><span>락커</span>${lkNow[0] && (r.lockerCodes || {})[lkNow[0].locker_no] ? `<span class="mp-code tabular-nums">비번 ${esc(r.lockerCodes[lkNow[0].locker_no])}</span>` : ''}</div><div class="v tabular-nums">${lkNow.length ? `${[...new Set(lkNow.map((l) => l.locker_no))].join(', ')}<small>번</small>` : '<span style="color:#B0B8C1;font-size:15px;font-weight:600">없음</span>'}</div></div>
       <div class="mp-box"><div class="mp-cap">총 방문</div><div class="v tabular-nums">${fmt(m.total_visits || 0)}<small>회</small></div></div></div>
     ${info.length ? `<div class="mp-sec">회원 정보</div><dl class="mp-dl">${info.map(([a, b]) => `<div><dt>${a}</dt><dd class="tabular-nums">${esc(b)}</dd></div>`).join('')}</dl>` : ''}</div>
     <div class="mp-acts"><div class="g"><button class="mp-btn" id="mp-hold">홀딩</button><button class="mp-btn b" id="mp-in">입실 넣기</button><button class="mp-btn" id="mp-ext">기간 연장</button></div><button class="mp-go" id="mp-reg">등록 · 결제</button></div></aside>
@@ -3092,6 +3099,16 @@ function mpDelEvent(r, eid) {
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && MP.open && !document.querySelector('.fixed.inset-0.z-\\[70\\], .fixed.inset-0.z-\\[60\\]') && $('reg-modal').classList.contains('hidden') && $('done-modal').classList.contains('hidden')) mpClose(); });
 window.addEventListener('resize', () => { if (MP.open && !mpWide()) mpClose(); });
+// 같은 번호 락커의 이어진 기간(지금 쓰는 기간 + 미리 연장해 둔 기간)은 한 줄로 합쳐서 보여 준다
+function lkJoin(list) {
+  const out = [];
+  list.slice().sort((a, b) => a.locker_no - b.locker_no || String(a.starts_on || '').localeCompare(String(b.starts_on || ''))).forEach((l) => {
+    const p = out[out.length - 1];
+    if (p && p.locker_no === l.locker_no && p.billing === l.billing && p.ends_on && l.starts_on && l.starts_on <= addDays(p.ends_on, 1)) { if (!l.ends_on || l.ends_on > p.ends_on) p.ends_on = l.ends_on; p.joined = true; }
+    else out.push({ ...l });
+  });
+  return out;
+}
 // 회원 메모(특이사항) 고치기
 function memoEditSheet(m) {
   const w = document.createElement('div');
@@ -3140,8 +3157,17 @@ function renderAttendance() {
         <div class="text-xs text-slate-500 truncate">${esc(x.pass || '-')}${x.pt ? ' <span class="text-rose-600 font-bold">+PT</span>' : ''} · ${left(x)}</div></div>
       <span class="shrink-0 text-right"><span class="block text-[10px] font-bold text-slate-400">이번 달</span><span class="text-sm font-extrabold tabular-nums">${x.month}번째</span></span></button>`).join('')
     : `<p class="p-10 text-center text-sm text-slate-500">${atTab === 'now' ? '지금 운동 중인 분이 없어요' : '이날 입실 체크 기록이 없어요'}</p>`;
-  document.querySelectorAll('.atm').forEach((b) => b.onclick = () => { $('att-modal').classList.add('hidden'); openMember(b.dataset.id); });
+  document.querySelectorAll('.atm').forEach((b) => b.onclick = () => { $('att-modal').classList.add('hidden'); openMember(b.dataset.id, false, false, true); });
+  { const ta = $('td-att-t'); if (ta) ta.textContent = tdAttText(); }
 }
+// 출석부를 오늘 날짜로 열어 둔 동안에는 30초마다 조용히 새로 고친다 (실시간 현황판)
+let atBusy = false;
+setInterval(async () => {
+  if (atBusy || document.hidden || $('att-modal').classList.contains('hidden') || !AT || AT.date !== AT.today) return;
+  atBusy = true;
+  try { const a = await crm('attendanceDay', { date: AT.date }); if (!$('att-modal').classList.contains('hidden') && AT && a.date === atDate) { const sc = $('at-list').scrollTop; AT = a; renderAttendance(); icons(); $('at-list').scrollTop = sc; } } catch (e) {}
+  atBusy = false;
+}, 30000);
 $('at-close').onclick = () => $('att-modal').classList.add('hidden');
 $('att-modal').addEventListener('click', (e) => { if (e.target.id === 'att-modal') $('att-modal').classList.add('hidden'); });
 $('at-prev').onclick = () => { atTab = 'all'; openAttendance(addDays(atDate, -1)); };
@@ -3216,7 +3242,11 @@ function rgMember() { return RG.r ? RG.r.member : null; }
 function rgContinue() {
   if (!RG.r || !RG.prod) return null;
   const g = grpOf(RG.prod.name, RG.prod.category); if (g === 'PT') return null;
-  const ends = RG.r.passes.filter((p) => ['사용 중', '예정', '홀딩'].includes(p.status) && p.ends_on && grpOf(p.product_name, p.category) === g && !/락커|운동복/.test(p.product_name) === !/락커|운동복/.test(RG.prod.name)).map((p) => p.ends_on).sort();
+  const cls = (n) => (/락커/.test(n || '') ? 'L' : /운동복|수건/.test(n || '') ? 'W' : 'M'), mine = cls(RG.prod.name);
+  const ends = RG.r.passes.filter((p) => ['사용 중', '예정', '홀딩'].includes(p.status) && p.ends_on && grpOf(p.product_name, p.category) === g && cls(p.product_name) === mine).map((p) => p.ends_on);
+  // 락커는 이용권 기록이 없어도(브로제이에서 넘어온 락커) 지금 쓰는 락커가 끝나는 날을 기준으로 이어 간다
+  if (mine === 'L') (RG.r.lockers || []).filter((l) => l.billing !== '구독 애드온' && ['사용 중', '예정', '홀딩'].includes(l.status) && l.ends_on).forEach((l) => ends.push(l.ends_on));
+  ends.sort();
   const last = ends[ends.length - 1];
   return last && last >= addDaysISO(0) ? addDays(last, 1) : null;
 }
@@ -3493,7 +3523,8 @@ $('rg-save').onclick = async () => {
     if (RG.staff) lastStaff.set(RG.staff);
     const r = await crm('register', body);
     $('reg-modal').classList.add('hidden');
-    toast(r.registered && r.registered.again ? '이미 저장된 등록이에요' : `${r.member.name}님 등록했어요${r.registered && r.registered.items && r.registered.items.length > 1 ? ` · ${r.registered.items.length}건 ${won(r.registered.total)}` : ''}`);
+    const mvd = r.registered && (r.registered.items || []).map((x) => x.moved).find(Boolean);
+    toast(r.registered && r.registered.again ? '이미 저장된 등록이에요' : mvd ? `${r.member.name}님 등록했어요 · ${mvd.locker_no}번 락커는 쓰던 기간(${md(mvd.until)}까지)에 이어서 ${md(mvd.starts_on)}부터로 넣었어요` : `${r.member.name}님 등록했어요${r.registered && r.registered.items && r.registered.items.length > 1 ? ` · ${r.registered.items.length}건 ${won(r.registered.total)}` : ''}`);
     D = null; loadDash().catch(() => {}); listLoaded = false; salesLoaded = false; rpLoaded = false; lockersLoaded = false;
     selected = r.member.id;
     if (current !== 'members') go('members');
