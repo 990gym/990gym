@@ -417,10 +417,14 @@
     .filter-row { background: #fff; border-radius: 0 0 20px 20px; border-bottom: none; margin-bottom: 12px;
       box-shadow: var(--shadow-card); }
     .sub-table tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; background: #fff;
-      padding: 20px; border-radius: 22px; margin-bottom: 12px; box-shadow: var(--shadow-card); align-items: start; }
+      padding: 20px; border-radius: 22px; margin-bottom: 16px; align-items: start;
+      /* 회원 카드만 띄운다 — 가까운 그림자(윤곽) + 먼 그림자(높이) */
+      border: 1px solid rgba(25,31,40,0.04);
+      box-shadow: 0 2px 4px rgba(25,31,40,0.06), 0 14px 32px rgba(25,31,40,0.14);
+      transition: transform .12s ease, box-shadow .12s ease; }
     .sub-table tr:last-child { margin-bottom: 0; }
     .sub-table tbody tr:hover td { background: transparent; }
-    .sub-table tbody tr:active { transform: scale(0.985); }
+    .sub-table tbody tr:active { transform: scale(0.985); box-shadow: 0 1px 2px rgba(25,31,40,0.06), 0 4px 10px rgba(25,31,40,0.08); }
     .sub-table tr { position: relative; }
     .avatar { position: absolute; left: 20px; top: 20px; width: 42px; height: 42px; font-size: 15px; }
     .sub-table td.col-name, .sub-table td.col-phone { padding-left: 56px !important; }
