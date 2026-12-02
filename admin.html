@@ -124,7 +124,11 @@
   .plan-basic { background: white; color: #475569; box-shadow: inset 0 0 0 1.5px #cbd5e1; }
   .plan-standard { background: var(--blue); color: white; }
   .plan-premium { background: var(--navy); color: white; }
-  .m-status { display: none; }
+  .m-status, .promo-tag.m-promo { display: none; }
+  .head-tags { display: inline-flex; align-items: center; gap: 8px; }
+  .btn-manage { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; color: var(--text-light); }
+  .btn-manage:hover { background: var(--border); color: var(--text); }
+  .btn-manage svg { display: block; }
   .btn-manage { background: var(--gray); color: var(--text); border: 1px solid var(--border); }
   .btn-manage:hover { background: var(--border); }
   /* 기본은 꼭 필요한 칸만. '자세히'로 나머지를 편다 */
@@ -257,9 +261,10 @@
       padding: 12px 14px; border-bottom: 1px solid var(--border); align-items: center; }
     .sub-table tr:last-child { border-bottom: none; }
     /* 라벨 칸을 고정해 두 열의 값이 세로로 맞게 */
-    .sub-table td { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px; padding: 0;
+    .sub-table td { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; padding: 0;
       border: none; white-space: normal; min-width: 0; max-width: none; font-size: 13px; }
-    .sub-table td::before { content: attr(data-label); font-size: 11px; color: var(--text-light); }
+    /* 라벨을 짧게(가입·시작·결제) 해 두 열의 값이 같은 자리에서 시작하게 */
+    .sub-table td::before { content: attr(data-m); font-size: 11px; color: var(--text-light); }
     .sub-table td.col-name { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;
       gap: 8px; margin-bottom: 5px; }
     .sub-table td.col-name .name-link { font-size: 17px; }
@@ -267,7 +272,9 @@
     .sub-table td.col-join, .sub-table td.col-start { font-size: 12.5px; }
     .sub-table td.col-name::before { display: none; }
     .sub-table td.col-status { display: none; }          /* 머리로 올렸다 */
-    .m-status { display: inline-flex; }
+    .m-status, .promo-tag.m-promo { display: inline-flex; }
+    .sub-table td.col-plan .promo-tag { display: none; }   /* 머리로 올렸다 */
+    .sub-table td.col-plan .v-wrap { flex-wrap: nowrap; }  /* 플랜 옆에 부가서비스 */
     .sub-table td.col-email, .sub-table td.col-churn { grid-column: 1 / -1; }
     .sub-table td.col-email, .sub-table td.col-join, .sub-table td.col-start { display: grid; }
     .sub-table td.col-cancelled { display: none; }
@@ -1093,17 +1100,17 @@ function renderTable() {
       churnCell = `<select class="churn-inline" onchange="onChurnInlineChange('${s.id}', this.value, this)">${opts}</select>`;
     }
     html += `<tr>
-      <td class="col-name" data-label="이름"><button class="name-link" onclick="openHistory('${s.id}')" title="구독 이력 보기">${escHtml(s.name||'-')}</button><span class="m-status">${statusBadge}</span></td>
-      <td class="col-phone" data-label="연락처">${escHtml(fmtPhone(s.phone))}</td>
+      <td class="col-name" data-label="이름"><button class="name-link" onclick="openHistory('${s.id}')" title="구독 이력 보기">${escHtml(s.name||'-')}</button><span class="head-tags">${s.promo ? (s.price_consent_at ? '<span class="promo-tag promo-ok m-promo">✓ 정가동의</span>' : '<span class="promo-tag promo-wait m-promo">⚠ 동의대기</span>') : ''}<span class="m-status">${statusBadge}</span></span></td>
+      <td class="col-phone" data-label="연락처" data-m="연락처">${escHtml(fmtPhone(s.phone))}</td>
       <td class="col-email" data-label="이메일">${escHtml(s.email||'-')}</td>
-      <td class="col-plan" data-label="플랜"><span class="v-wrap">${planChip(s.plan)}${validAddons(s).map(a => `<span class="addon-tag">+${ADDONS[a].short}</span>`).join('')}${s.promo ? (s.price_consent_at ? '<span class="promo-tag promo-ok">✓ 첫달50% 정가동의</span>' : '<span class="promo-tag promo-wait">⚠ 첫달50% 동의대기</span>') : ''}</span></td>
+      <td class="col-plan" data-label="플랜" data-m="플랜"><span class="v-wrap">${planChip(s.plan)}${validAddons(s).map(a => `<span class="addon-tag">+${ADDONS[a].short}</span>`).join('')}${s.promo ? (s.price_consent_at ? '<span class="promo-tag promo-ok">✓ 첫달50% 정가동의</span>' : '<span class="promo-tag promo-wait">⚠ 첫달50% 동의대기</span>') : ''}</span></td>
       <td class="col-status" data-label="상태">${statusBadge}</td>
       <td class="col-churn" data-label="이탈사유">${churnCell}</td>
-      <td class="col-join" data-label="가입일">${date}</td>
-      <td class="col-start" data-label="운동시작일">${startDate}</td>
-      <td class="col-cancelled" data-label="해지일">${cancelledAt}</td>
-      <td class="col-billing" data-label="다음결제일">${nextBilling}</td>
-      <td class="col-actions" data-label="관리"><div class="actions"><button class="action-btn btn-manage" onclick="openHistory('${s.id}')">관리 ⋯</button></div></td>
+      <td class="col-join" data-label="가입일" data-m="가입">${date}</td>
+      <td class="col-start" data-label="운동시작일" data-m="시작">${startDate}</td>
+      <td class="col-cancelled" data-label="해지일" data-m="해지">${cancelledAt}</td>
+      <td class="col-billing" data-label="다음결제일" data-m="결제">${nextBilling}</td>
+      <td class="col-actions" data-label="관리"><div class="actions"><button class="action-btn btn-manage" onclick="openHistory('${s.id}')" title="관리" aria-label="관리"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button></div></td>
     </tr>`;
   });
   html += '</tbody></table>';
