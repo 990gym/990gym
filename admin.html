@@ -1302,7 +1302,7 @@ function dDayTag(ymd) {
   if (d === 0) return '<span class="dday urgent">오늘</span>';
   if (d <= 3) return `<span class="dday urgent">${d}일 뒤</span>`;   // 코앞은 주황
   if (d <= 7) return `<span class="dday soon">${d}일 뒤</span>`;     // 이번 주는 파랑
-  return `<span class="dday">${d}일 뒤</span>`;
+  return '';   // 한참 남은 날짜엔 붙이지 않는다 — 표시가 있으면 곧 결제된다는 뜻
 }
 
 const SVG_CROWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 6l5.5 4L12 4l3.5 6L21 6l-2 10H5zm0 2h14v2H5v-2z"/></svg>';
