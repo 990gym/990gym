@@ -393,6 +393,9 @@
   .filter-row .lean-btn { margin-left: auto; height: 36px; border-radius: 999px; }
   .filter-row .sort-select { height: 36px; border-radius: 999px; }
   .session-timer { white-space: nowrap; flex-shrink: 0; }
+  /* PC 에서는 줄을 누르면 회원 창이 열리므로 관리 칸을 두지 않는다 (폰은 화살표로 남긴다) */
+  .sub-table .col-actions { display: none; }
+  .sub-table th:nth-last-child(2), .sub-table td:nth-last-child(2) { padding-right: 24px; }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
@@ -1401,7 +1404,7 @@ function renderTable() {
     + thSort('start_date', '운동시작일', 'col-start')
     + thSort('cancelled_at', '해지일', 'col-cancelled')
     + thSort('next_billing_date', '다음결제일')
-    + `<th>관리</th></tr></thead><tbody>`;
+    + `<th class="col-actions">관리</th></tr></thead><tbody>`;
   list.forEach(s => {
     const yy = (v) => v.length === 10 ? `<span class="c20">20</span>${v.slice(2)}` : v;
     const date = yy(fmtDateShort(s.created_at));
