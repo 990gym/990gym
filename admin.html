@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>990짐 관리자</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
   * { margin: 0; padding: 0; box-sizing: border-box; }
   :root {
     --navy: #191F28;
@@ -38,7 +38,7 @@
     --orange: #f59e0b;
     --purple: #8b5cf6;
   }
-  body { font-family: 'Noto Sans KR', sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
+  body { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; background: var(--gray); color: var(--text); min-height: 100vh; }
   #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--navy); }
   .login-box { background: white; border-radius: 16px; padding: 48px 40px; width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
   .login-logo { font-size: 24px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
@@ -347,6 +347,47 @@
   .mini-toast { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 12px 18px;
     background: rgba(25,31,40,0.92); font-size: 13.5px; }
   .mini-toast svg { width: 16px; height: 16px; color: #34D399; flex-shrink: 0; }
+  /* ===== 3차 — 페이지 전체를 같은 말투로: 어두운 머리띠·이모지·원색 숫자를 걷어 낸다 ===== */
+  :root { --green: #00A859; --red: #F04452; --orange: #D97706; }
+  .header { background: transparent; padding: 28px clamp(12px, 2.5vw, 32px) 0; }
+  .header-logo { color: var(--text); font-size: 24px; font-weight: 600; letter-spacing: -0.025em; }
+  .header-right { gap: 8px; }
+  .header-link, .logout-btn { background: #fff; color: var(--text-mid); border-radius: 10px; padding: 9px 14px;
+    font-weight: 500; box-shadow: var(--shadow-card); }
+  .header-link:hover, .logout-btn:hover { background: var(--grey-50); color: var(--text); }
+  .header-link.highlight { background: var(--blue); color: #fff; }
+  .header-link.highlight:hover { background: #1B64DA; color: #fff; }
+  .header-link.alert-on { background: var(--emerald-bg); color: var(--emerald); box-shadow: none; }
+  .header-link.alert-off { background: var(--rose-bg); color: var(--rose); box-shadow: none; }
+  .session-timer { color: var(--text-light); }
+  .main { padding-top: 24px; }
+  .stats { gap: 14px; margin-bottom: 20px; }
+  .stat-card { padding: 18px 22px; }
+  .stat-label { display: flex; align-items: center; justify-content: space-between; font-weight: 500; color: #6B7684; margin-bottom: 6px; }
+  .stat-card[data-k] .stat-label::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #B0B8C1; }
+  .stat-card[data-k="활성"] .stat-label::after { background: var(--green); }
+  .stat-card[data-k="해지"] .stat-label::after { background: var(--red); }
+  .stat-card[data-k="결제실패"] .stat-label::after { background: var(--orange); }
+  .stat-value { font-size: 26px; letter-spacing: -0.02em; line-height: 1.25; color: var(--text) !important; }
+  .todo-panel { border: none; background: #fff; border-radius: 20px; box-shadow: var(--shadow-card); padding: 18px 22px; }
+  .todo-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text); }
+  .todo-title::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex-shrink: 0; }
+  .todo-sub { color: var(--text-light); margin-top: 4px; }
+  .todo-item { background: var(--grey-50); border-radius: 12px; padding: 12px 14px; }
+  .tf-btn { border: none; border-radius: 999px; padding: 7px 13px; background: var(--gray); color: var(--text-mid); font-weight: 500; }
+  .tf-btn.on { background: var(--navy); color: #fff; }
+  .refresh-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; padding: 0; }
+  /* 정렬 화살표 — 늘 보이고, 정렬 중인 방향만 켜진다 */
+  .th-in { display: inline-flex; align-items: center; gap: 6px; }
+  th .sort-arrow { display: inline-flex; flex-direction: column; gap: 2px; margin: 0; opacity: 1; }
+  th .sort-arrow svg { width: 7px; height: 4.5px; fill: #C9D0D8; display: block; }
+  th.sortable:hover .sort-arrow svg { fill: #8B95A1; }
+  th.sorted { color: var(--text); }
+  th.sorted.asc .sort-arrow .up, th.sorted.desc .sort-arrow .down { fill: var(--blue); }
+  th.sorted.asc .sort-arrow .down, th.sorted.desc .sort-arrow .up { fill: #E5E8EB; }
+  /* 아바타 — CRM 사진이 있으면 글자 위를 덮는다 */
+  .avatar { width: 36px; height: 36px; position: relative; overflow: hidden; }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stat-card.stat-revenue { grid-column: 1 / -1; }
@@ -372,7 +413,11 @@
     .sub-table tr:last-child { margin-bottom: 0; }
     .sub-table tbody tr:hover td { background: transparent; }
     .sub-table tbody tr:active { transform: scale(0.985); }
-    .avatar { display: none; }
+    .sub-table tr { position: relative; }
+    .avatar { position: absolute; left: 18px; top: 16px; width: 42px; height: 42px; font-size: 15px; }
+    .sub-table td.col-name, .sub-table td.col-phone { padding-left: 54px !important; }
+    .header { padding: 16px 12px 0; }
+    .header-logo { font-size: 20px; }
     .sub-table th:first-child, .sub-table td:first-child, .sub-table td:last-child { padding-left: 0; padding-right: 0; }
     .btn-manage { background: none; padding: 0; height: auto; }
     .btn-manage .mg-text { display: none; }
@@ -473,12 +518,12 @@
   <div class="header">
     <div class="header-logo">990짐 관리자</div>
     <div class="header-right">
-      <button class="header-link" id="signup-alert-btn" onclick="enableSignupAlerts()" title="새 구독자가 결제를 마치면 이 컴퓨터에 알림을 띄웁니다">🔔 신규 알림 켜기</button>
+      <button class="header-link" id="signup-alert-btn" onclick="enableSignupAlerts()" title="새 구독자가 결제를 마치면 이 컴퓨터에 알림을 띄웁니다">신규 알림 켜기</button>
       <span class="session-timer" id="session-timer"></span>
-      <a href="stats.html" class="header-link">📈 구독 추이</a>
-      <a href="#traffic" class="header-link">🧭 유입 분석</a>
-      <a href="inquiry.html" class="header-link highlight">📋 상담 신청 <span id="inquiry-count"></span></a>
-      <button class="logout-btn" onclick="openPwModal()">🔑 비밀번호 변경</button>
+      <a href="stats.html" class="header-link">구독 추이</a>
+      <a href="#traffic" class="header-link">유입 분석</a>
+      <a href="inquiry.html" class="header-link highlight">상담 신청 <span id="inquiry-count"></span></a>
+      <button class="logout-btn" onclick="openPwModal()">비밀번호 변경</button>
       <button class="logout-btn" onclick="doLogout()">로그아웃</button>
     </div>
   </div>
@@ -539,8 +584,8 @@
             <option value="status:asc">상태별</option>
             <option value="plan:asc">플랜별</option>
           </select>
-          <button class="lean-btn" id="lean-btn" onclick="toggleLean()" title="이메일 · 이탈사유 · 해지일 칸을 함께 보기">＋ 자세히</button>
-          <button class="refresh-btn" onclick="loadSubscribers()">🔄 새로고침</button>
+          <button class="lean-btn" id="lean-btn" onclick="toggleLean()" title="이메일 · 이탈사유 · 해지일 칸을 함께 보기">자세히</button>
+          <button class="refresh-btn" onclick="loadSubscribers()" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36" stroke-linecap="round"/><path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
       <div class="filter-row">
@@ -551,7 +596,6 @@
           <option value="스탠다드">스탠다드</option>
           <option value="프리미엄">프리미엄</option>
         </select>
-        <button class="chip-toggle" id="locker-chip" onclick="toggleLockerOnly()">락커만 보기</button>
       </div>
       <div id="table-body">
         <div class="loading">불러오는 중...</div>
@@ -570,7 +614,7 @@
           <button class="tf-btn" data-tf-page="main" onclick="setTraffic({page:'main'})">메인</button>
           <button class="tf-btn" data-tf-page="spinning" onclick="setTraffic({page:'spinning'})">스피닝</button>
           <span class="tf-sep"></span>
-          <button class="refresh-btn" onclick="loadTraffic()">🔄</button>
+          <button class="refresh-btn" onclick="loadTraffic()" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36" stroke-linecap="round"/><path d="M21 3v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
       <div id="traffic-body"><div class="loading">불러오는 중...</div></div>
@@ -578,7 +622,7 @@
         <span>전체 기록 <span style="font-size:12px;font-weight:400;color:var(--text-light);">기록 한 줄씩 · 위에서 고른 기간과 페이지</span></span>
         <span class="tf-controls">
           <button class="tf-btn" id="tf-rows-btn" onclick="toggleTrafficRows()">펼쳐 보기</button>
-          <button class="tf-btn" onclick="downloadTrafficCsv()">⬇ 엑셀 다운로드</button>
+          <button class="tf-btn" onclick="downloadTrafficCsv()">엑셀 다운로드</button>
         </span>
       </div>
       <div id="traffic-rows"></div>
@@ -1027,6 +1071,7 @@ async function loadSubscribers() {
   try {
     const out = await api('listSubscribers');
     applyList(out);
+    loadSubPhotos();
     try { sessionStorage.setItem(LIST_CACHE_KEY, JSON.stringify(out)); } catch (e) {}
   } catch(e) {
     if (!subscribers.length) document.getElementById('table-body').innerHTML = `<div class="empty">데이터를 불러오지 못했습니다.</div>`;
@@ -1053,7 +1098,7 @@ function nameOf(id) { const s = subscribers.find(x => String(x.id) === String(id
 // ── 목록 검색 · 정렬 ───────────────────────────────────────────
 // 이미 받아 둔 목록을 화면에서만 걸러내고 줄세운다 (서버에 다시 묻지 않음)
 let leanMode = true;
-let statusFilter = '전체', planFilter = 'all', lockerOnly = false;      // true = 꼭 필요한 칸만
+let statusFilter = '전체', planFilter = 'all';      // true = 꼭 필요한 칸만
 let searchQuery = '';
 let sortKey = '';            // '' = 서버가 준 기본 순서
 let sortDir = 'asc';
@@ -1108,10 +1153,6 @@ const STATUS_TABS = [
   { key: '전체',     always: true,  match: () => true },
   { key: '활성',     always: true,  match: s => s.status === 'active' },
   { key: '동의대기', always: false, match: s => isPromoWaiting(s) },
-  { key: '7일 내 결제', always: false, match: s => {
-      if (s.status !== 'active' || !s.next_billing_date) return false;
-      const d = diffDaysYmd(todayKST(), String(s.next_billing_date).slice(0, 10));
-      return d >= 0 && d <= 7; } },
   { key: '쉬는 중',  always: false, match: s => s.status === 'paused' },
   { key: '결제실패', always: false, match: s => s.status === 'payment_failed' },
   { key: '해지',     always: false, match: s => s.status === 'cancelled' }
@@ -1119,12 +1160,6 @@ const STATUS_TABS = [
 
 function setStatusFilter(k) { statusFilter = k; renderTable(); }
 function setPlanFilter(v) { planFilter = v; renderTable(); }
-function toggleLockerOnly() {
-  lockerOnly = !lockerOnly;
-  const b = document.getElementById('locker-chip');
-  if (b) b.classList.toggle('on', lockerOnly);
-  renderTable();
-}
 
 function renderStatusTabs() {
   document.querySelectorAll('.stat-card[data-k]').forEach(c => c.classList.toggle('on', c.dataset.k === statusFilter));
@@ -1143,7 +1178,6 @@ function visibleSubscribers() {
   const tab = STATUS_TABS.find(t => t.key === statusFilter);
   if (tab && statusFilter !== '전체') list = list.filter(tab.match);
   if (planFilter !== 'all') list = list.filter(s => s.plan === planFilter);
-  if (lockerOnly) list = list.filter(s => validAddons(s).includes('locker'));
   const q = (searchQuery || '').trim();
   if (q) {
     const qText = q.toLowerCase();
@@ -1184,8 +1218,10 @@ function visibleSubscribers() {
 
 function thSort(key, label, cls) {
   const on = sortKey === key;
-  const arrow = on ? (sortDir === 'asc' ? '▲' : '▼') : '↕';
-  return `<th class="sortable${on ? ' sorted' : ''}${cls ? ' ' + cls : ''}" onclick="toggleSort('${key}')">${label}<span class="sort-arrow">${arrow}</span></th>`;
+  // 위·아래 화살표를 늘 보여 주고, 지금 정렬 중인 방향만 파랗게 켠다
+  const dirCls = on ? (sortDir === 'asc' ? ' asc' : ' desc') : '';
+  const tip = on ? (sortDir === 'asc' ? '오름차순 · 누르면 내림차순' : '내림차순 · 누르면 정렬 해제') : '누르면 오름차순 정렬';
+  return `<th class="sortable${on ? ' sorted' : ''}${dirCls}${cls ? ' ' + cls : ''}" onclick="toggleSort('${key}')" title="${tip}"><span class="th-in">${label}<span class="sort-arrow"><svg viewBox="0 0 8 5" class="up"><path d="M4 0l4 5H0z"/></svg><svg viewBox="0 0 8 5" class="down"><path d="M4 5L0 0h8z"/></svg></span></span></th>`;
 }
 
 // 회원 창(이름 클릭)에서 쓰는 작업 버튼. 목록에는 '관리 ⋯' 하나만 둔다.
@@ -1239,10 +1275,21 @@ const SVG_CROWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tru
 const SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 118 0v4" stroke-linecap="round"/></svg>';
 const SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SVG_CHEV = '<svg class="mg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// CRM 에 찍어 둔 회원 사진. 주소는 1시간짜리라 목록을 불러올 때마다 새로 받는다.
+// 사진이 없거나 CRM 이 응답하지 않으면 이름 첫 글자가 그대로 보인다
+let photoBySub = {};
+async function loadSubPhotos() {
+  let r;
+  try { r = await crmApi('subPhotos'); } catch (e) { return; }
+  photoBySub = (r && r.photos) || {};
+  if (Object.keys(photoBySub).length) renderTable();
+}
 function avatarOf(s) {
   const key = String(s.id || s.name || '');
   let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return `<span class="avatar av-${h % 5}">${escHtml(String(s.name || '?').charAt(0))}</span>`;
+  const url = photoBySub[s.id];
+  const img = url ? `<img loading="lazy" src="${escHtml(url)}" alt="" onerror="this.remove()">` : '';
+  return `<span class="avatar av-${h % 5}">${escHtml(String(s.name || '?').charAt(0))}${img}</span>`;
 }
 const SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
 
@@ -1592,7 +1639,7 @@ function renderTodo() {
   if (send.length) parts.push(`계속하기 문자 ${send.length}명`);
   if (remind.length) parts.push(`재안내 ${remind.length}명`);
   if (resume.length) parts.push(`재시작 안내 ${resume.length}명`);
-  document.getElementById('todo-title').textContent = `📩 오늘 할 일 · ${parts.join(' · ')}`;
+  document.getElementById('todo-title').textContent = `오늘 할 일 · ${parts.join(' · ')}`;
   const subs = [];
   if (send.length || remind.length) subs.push('스피닝 첫 달 50% 회원 · 손님이 동의해야 다음 달 99,000원 자동결제 (동의 없으면 결제일에 자동 종료)');
   if (resume.length) subs.push('쉬어가기 회원 · 재시작 3일 전 안내 (문자 보낸 뒤 그날 자동결제로 다시 시작)');
@@ -2278,20 +2325,20 @@ function renderSignupAlertBtn() {
   if (!btn) return;
   btn.classList.remove('alert-on', 'alert-off');
   if (!('Notification' in window)) {
-    btn.textContent = '🔔 화면 알림만 가능';
+    btn.textContent = '화면 알림만 가능';
     btn.title = '이 브라우저는 컴퓨터 알림을 지원하지 않아 화면 배너와 소리로만 알려드립니다';
     return;
   }
   if (Notification.permission === 'granted' && lsGet(SIGNUP_ALERT_KEY) === '1') {
-    btn.textContent = '🔔 신규 알림 켜짐';
+    btn.textContent = '신규 알림 켜짐';
     btn.classList.add('alert-on');
     btn.title = '이 컴퓨터에서 새 구독 알림을 받고 있어요. 다시 누르면 시험 알림이 떠요.';
   } else if (Notification.permission === 'denied') {
-    btn.textContent = '🔕 알림 차단됨';
+    btn.textContent = '알림 차단됨';
     btn.classList.add('alert-off');
     btn.title = '주소창 왼쪽 자물쇠 아이콘 → 알림 → 허용으로 바꾼 뒤 새로고침하세요';
   } else {
-    btn.textContent = '🔔 신규 알림 켜기';
+    btn.textContent = '신규 알림 켜기';
   }
 }
 
