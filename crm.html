@@ -184,6 +184,9 @@
   #locker-grid.lk-dragging .lk[data-free] { background: #fff !important; border: 2px solid #8FAEEE !important; border-style: solid !important; }
   #locker-grid .lk.lk-over { background: #DCE6FB !important; border-color: #2B5FC7 !important; }
   /* ── PC 회원 페이지 (넓은 화면에서 회원을 누르면 화면 전체로) ── */
+  /* 폰: 다른 탭에서 회원을 열면 그 탭은 그대로 보이고 회원 창만 올라온다 */
+  #tab-members.sheet-only { display: block !important; visibility: hidden; height: 0; overflow: hidden; padding: 0 !important; margin: 0 !important; }
+  #tab-members.sheet-only :is(#detail, #detail-bg, #detail-close, #detail-grip) { visibility: visible; }
   body.at-under #att-modal { z-index: 41; } body.at-under #mpage { background: rgba(15, 23, 42, .28); }
   #pass-modal input[type=date] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; min-height: 44px; background: #fff; text-align: left; }
   #pass-modal input[type=date]::-webkit-date-and-time-value { text-align: left; }
@@ -1102,9 +1105,9 @@ window.addEventListener('popstate', (e) => {
   const st = e.state || { tab: TITLES[location.hash.slice(1)] ? location.hash.slice(1) : 'today' };
   MODALS.forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
   doneKey = null;
-  go(st.tab, true);
+  if (st.tab !== current) go(st.tab, true); // 같은 탭이면 그대로 (스크롤 위치를 지킨다)
   if (st.member) openMember(st.member, false, true);
-  else { sheetClose(); atBack(); }
+  else { sheetClose(); atBack(); mpReturn(); }
 });
 // ── 폰: 회원 상세 창 (아래에서 올라옴). 닫으면 목록은 보던 자리 그대로 ──
 const isPhone = () => window.innerWidth < 1024;
@@ -1116,12 +1119,16 @@ function sheetOpen() {
   document.body.style.overflow = 'hidden';
 }
 function sheetClose() {
+  $('tab-members').classList.remove('sheet-only');
   ['detail-bg', 'detail-close', 'detail-grip'].forEach((id) => $(id).classList.add('hidden'));
   document.body.style.overflow = '';
   if (isPhone()) { selected = null; $('detail').classList.add('hidden'); document.querySelectorAll('.row-m').forEach((x) => x.classList.remove('bg-blue-50/70')); }
 }
 // 닫기: 열 때 기록을 하나 쌓았으면 뒤로가기로 (폰 뒤로가기 버튼과 똑같이 동작)
-const sheetBack = () => { if (history.state && history.state.member) history.back(); else { sheetClose(); atBack(); } };
+// 회원 창을 닫은 뒤 돌아갈 곳 (예: 락커 창 다시 열기). 한 번 쓰면 비운다
+let MP_BACK = null;
+const mpReturn = () => { const f = MP_BACK; MP_BACK = null; if (f) setTimeout(f, 0); };
+const sheetBack = () => { if (history.state && history.state.member) history.back(); else { sheetClose(); atBack(); mpReturn(); } };
 $('detail-bg').addEventListener('click', sheetBack);
 $('detail-close').addEventListener('click', sheetBack);
 // 폰: 창 맨 위에서 아래로 끌어내리면 닫힌다 (조금만 끌면 제자리로)
@@ -1149,6 +1156,7 @@ $('detail-close').addEventListener('click', sheetBack);
   box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
 })();
 function go(tab, fromHistory) {
+  if ($('tab-members').classList.contains('sheet-only')) sheetClose(); // 다른 탭 위에 띄운 회원 창은 탭을 옮기면 닫는다
   current = tab;
   if (!fromHistory) navPush({ tab });
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('hidden', s.id !== `tab-${tab}`));
@@ -2783,9 +2791,11 @@ function miBind(m) {
 }
 async function openMember(id, fromList, fromHistory, byClick) {
   selected = id; histOpen = false; tlFilter = '전체'; tlMore = false;
-  if (current !== 'members') go('members', true);
+  // 다른 탭(오늘·락커·숫자…)에서 열면 그 화면은 그대로 두고 회원 창만 위에 띄운다 → 닫으면 보던 자리로 돌아온다
+  const away = current !== 'members';
+  if (away) { byClick = true; if (isPhone()) $('tab-members').classList.add('sheet-only'); }
   // 넓은 화면에서 목록 안에서 회원을 바꿔 보는 건 기록을 쌓지 않는다 (뒤로가기 = 전 화면으로)
-  if (!fromHistory) { if (fromList && window.innerWidth >= 1024) { try { history.replaceState({ tab: 'members', member: id }, '', navUrl('members')); } catch (e) {} } else navPush({ tab: 'members', member: id }); }
+  if (!fromHistory) { if (fromList && window.innerWidth >= 1024) { try { history.replaceState({ tab: 'members', member: id }, '', navUrl('members')); } catch (e) {} } else navPush({ tab: current, member: id }); }
   document.querySelectorAll('.row-m').forEach((b) => b.classList.toggle('bg-blue-50/70', b.dataset.id === id));
   const box = $('detail');
   box.scrollTop = 0;
@@ -3198,7 +3208,7 @@ const mpY = (d) => (d ? `${+d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}`
 const mpKst = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
 const MP_SIL = '<svg width="124" height="124" viewBox="0 0 120 120" fill="#BDC7D6" style="transform:translateY(8px)"><circle cx="60" cy="42" r="22"/><path d="M20 112C20 88 37.9 72 60 72s40 16 40 40H20z"/></svg>';
 function mpOpen(r) { MP.open = true; MP.id = r.member.id; MP.att = null; MP.month = null; MP.day = null; MP.more = false; MP.past = false; MP.memoIn = false; $('mpage').classList.add('on'); mpRender(r); $('mpage').querySelector('.mp-main').scrollTop = 0; mpLoadAtt(); }
-function mpClose(back = true) { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; if (AT_BACK) { if (back) atBack(); else { AT_BACK = null; document.body.classList.remove('at-under'); $('att-modal').classList.add('hidden'); } } }
+function mpClose(back = true) { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; if (back) mpReturn(); else MP_BACK = null; if (AT_BACK) { if (back) atBack(); else { AT_BACK = null; document.body.classList.remove('at-under'); $('att-modal').classList.add('hidden'); } } }
 async function mpRefresh() { if (!MP.open) return; try { renderDetail(await crm('member', { id: MP.id })); mpLoadAtt(MP.month); } catch (e) { toast(e.message); } }
 async function mpLoadAtt(month) {
   const id = MP.id;
@@ -3303,7 +3313,7 @@ function mpRender(r) {
   box.onclick = (e) => { if (e.target === box) mpClose(); }; // 바깥 어두운 곳을 누르면 닫힌다
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('mp-back', mpClose);
-  on('mp-detail', () => { mpClose(false); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
+  on('mp-detail', () => { mpClose(false); if (current !== 'members') go('members'); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
   on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
   on('mp-hold', () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
   const addIn = (d) => { MA = { m, month: MP.month || today.slice(0, 7) }; attAddSheet(d); };
@@ -4098,7 +4108,7 @@ function lockerSheet(no) {
     <button class="ls-x mt-2 w-full py-2.5 text-sm font-bold text-slate-500">닫기</button></div>`;
   document.body.appendChild(w);
   w.querySelector('.ls-x').onclick = () => w.remove();
-  const mb = w.querySelector('.ls-mem'); if (mb) mb.onclick = () => { w.remove(); openMember(l.member_id, false, false, true); };
+  const mb = w.querySelector('.ls-mem'); if (mb) mb.onclick = () => { w.remove(); MP_BACK = () => { if (current === 'lockers') lockerSheet(no); }; openMember(l.member_id, false, false, true); };
   const rc = w.querySelector('.ls-rc'); if (rc) rc.onclick = () => { w.remove(); reclaimSheet(no, l.name || ''); };
   const as = w.querySelector('.ls-as'); if (as) as.onclick = () => { w.remove(); openLockerRegister(no); };
   const mv = w.querySelector('.ls-mv'); if (mv) mv.onclick = () => { w.remove(); lockerMoveStart(l.number); };
