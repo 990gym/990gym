@@ -251,6 +251,8 @@
   .mp-ev .amt { font-size: 14px; font-weight: 700; white-space: nowrap; margin-top: 2px; }
   .td-av { flex-shrink: 0; margin-top: 1px; } .td-av .m-av { width: 44px; height: 44px; font-size: 16px; } .td-av-q { background: #F3EEFF; color: #7C5CE0; }
   @media (max-width: 639px) { .td-av .m-av { width: 40px; height: 40px; } }
+  .clampable { display: block; } .clampable.cl3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cl-more { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #2B5FC7; } .cl-more:hover { text-decoration: underline; }
   .tl-acts { display: flex; gap: 2px; flex-shrink: 0; margin-top: -2px; } .tl-acts button { padding: 4px; border-radius: 8px; color: #B0B8C1; } .tl-acts .tl-ed:hover { color: #2B5FC7; background: #EAF1FD; } .tl-acts .tl-rm:hover { color: #E5484D; background: #FDECEC; }
   .mp-del { font-size: 12px; color: #B0B8C1; padding: 2px 6px; border-radius: 6px; opacity: 0; flex-shrink: 0; } .mp-ev:hover .mp-del { opacity: 1; } .mp-del:hover { color: #E5484D; background: #FDECEC; } .mp-del.mp-edit:hover { color: #2B5FC7; background: #EAF1FD; }
   .mp-in { display: flex; gap: 8px; margin-bottom: 14px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E8ECF1; } .mp-in input { flex: 1; min-width: 0; padding: 8px 11px; border-radius: 9px; border: 1px solid #E5E8EB; font-size: 14px; outline: none; background: #fff; } .mp-in input:focus { border-color: #2B5FC7; }
@@ -1502,6 +1504,17 @@ function logDraw() {
 const shiftYMD = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 // 할 일 줄 앞 얼굴: 회원은 사진(없으면 성 한 글자), 문의는 보라 말풍선 — 누르면 회원 창 / 문의 기록
 const tdAv = (x) => `<button class="td-av" data-m="${esc(x.member_id || '')}" data-q="${x.member_id ? '' : esc(x.name || '')}" aria-label="${esc(x.name || '')}">${!x.member_id ? '<span class="m-av td-av-q"><i data-lucide="message-circle" class="w-[18px] h-[18px]"></i></span>' : avatar(x)}</button>`;
+// 이력 한 줄이 3줄을 넘으면 접어 두고 '더보기'로 펼친다 (문의 내용·긴 메모)
+function clampLong(root) {
+  (root || document).querySelectorAll('.clampable:not([data-cl])').forEach((el) => {
+    if (!el.offsetParent) return; // 숨은 화면은 보일 때 다시
+    el.dataset.cl = '1'; el.classList.add('cl3');
+    if (el.scrollHeight <= el.clientHeight + 2) { el.classList.remove('cl3'); return; }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cl-more'; b.textContent = '더보기';
+    b.onclick = (ev) => { ev.stopPropagation(); const open = el.classList.toggle('cl3'); b.textContent = open ? '더보기' : '접기'; };
+    el.after(b);
+  });
+}
 function tdRow(x) {
   const red = x.due === 'now' && !x.in_gym;
   const tag = x.tag ? `<span class="t-12 t-btn" style="color:${red ? '#E5484D' : '#8B95A1'}">${esc(x.tag)}</span>` : '';
@@ -2904,7 +2917,7 @@ function renderDetail(r) {
     <div class="mt-4">
       <div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold">이력</span><span class="text-xs text-slate-400">결제 · 연락 · 문의 · 메모 (방문은 출석 달력에서)</span></div>
       <div class="mt-2 flex flex-wrap gap-1">${tlKinds.map((k) => `<button data-k="${k}" class="tl-f px-2.5 py-1 rounded-lg text-[12px] font-bold ${k === tlFilter ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${k}${k === '전체' ? '' : ` ${TL.filter((x) => x.t === k).length}`}</button>`).join('')}</div>
-      <ol class="mt-2.5 space-y-2">${tlCut.map((e) => `<li class="flex gap-2 items-start"><span class="shrink-0 text-[11px] font-bold text-slate-400 tabular-nums pt-0.5" style="width:52px">${e.at.slice(2, 10).replace(/-/g, '.')}</span><span class="shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${TLC[e.t]}">${e.t}</span><span class="text-[13px] leading-snug text-slate-800 flex-1 min-w-0">${e.text}${e.who ? ` <span class="text-slate-400">· ${esc(e.who)}</span>` : ''}</span>${e.right ? `<span class="shrink-0 text-[13px] font-extrabold tabular-nums">${e.right}</span>` : ''}${e.id ? `<span class="tl-acts">${e.edit ? `<button class="tl-ed" data-eid="${e.id}" aria-label="고치기"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}<button class="tl-rm" data-eid="${e.id}" aria-label="지우기"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></span>` : ''}</li>`).join('') || '<li class="text-[13px] text-slate-400">아직 기록이 없어요</li>'}</ol>
+      <ol class="mt-2.5 space-y-2">${tlCut.map((e) => `<li class="flex gap-2 items-start"><span class="shrink-0 text-[11px] font-bold text-slate-400 tabular-nums pt-0.5" style="width:52px">${e.at.slice(2, 10).replace(/-/g, '.')}</span><span class="shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${TLC[e.t]}">${e.t}</span><span class="text-[13px] leading-snug text-slate-800 flex-1 min-w-0"><span class="clampable">${e.text}${e.who ? ` <span class="text-slate-400">· ${esc(e.who)}</span>` : ''}</span></span>${e.right ? `<span class="shrink-0 text-[13px] font-extrabold tabular-nums">${e.right}</span>` : ''}${e.id ? `<span class="tl-acts">${e.edit ? `<button class="tl-ed" data-eid="${e.id}" aria-label="고치기"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}<button class="tl-rm" data-eid="${e.id}" aria-label="지우기"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></span>` : ''}</li>`).join('') || '<li class="text-[13px] text-slate-400">아직 기록이 없어요</li>'}</ol>
       ${tlShown.length > 10 ? `<button id="tl-more" class="mt-2 w-full py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">${tlMore ? '접기' : `${tlShown.length - 10}건 더 보기`}</button>` : ''}
       <div id="memo-box" class="hidden mt-2"><textarea id="memo-text" rows="2" maxlength="500" placeholder="예: 다음 주 화요일 재등록 상담 오시기로 함" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea><div class="mt-1.5 flex gap-2"><select id="memo-staff" class="px-2 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select><button id="memo-save" class="ml-auto px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">메모 저장</button></div></div>
     </div>
@@ -2934,6 +2947,7 @@ function renderDetail(r) {
   const tg = $('hist-toggle'); if (tg) tg.onclick = () => { histOpen = !histOpen; renderDetail(r); };
   document.querySelectorAll('.tl-f').forEach((b) => b.onclick = () => { tlFilter = b.dataset.k; tlMore = false; renderDetail(r); });
   box.querySelectorAll('.tl-rm').forEach((b) => (b.onclick = () => mpDelEvent(r, +b.dataset.eid)));
+  requestAnimationFrame(() => clampLong(box));
   box.querySelectorAll('.tl-ed').forEach((b) => (b.onclick = () => { const x = TL.find((t) => t.id === +b.dataset.eid); if (x) mpEditEvent(r, x.id, x.raw, x.t); }));
   const tm = $('tl-more'); if (tm) tm.onclick = () => { tlMore = !tlMore; renderDetail(r); };
   const da = $('d-att'); if (da) da.onclick = () => openMemberAtt(m);
@@ -3266,7 +3280,7 @@ function mpRender(r) {
   const tlCut = MP.more ? TL : TL.slice(0, 7), yNow = today.slice(0, 4);
   const hist = `<section class="mp-card mp-pad" style="display:flex;flex-direction:column"><div class="mp-h3"><h3>최근 이력</h3><div>${TL.length > 7 ? `<button class="mp-link g" id="mp-more">${MP.more ? '접기' : `전체 ${TL.length}건 보기`}</button>` : ''}<button class="mp-link" id="mp-memo-add">＋ 메모 남기기</button></div></div>
     ${MP.memoIn ? `<div class="mp-in"><input id="mp-memo-in" maxlength="300" placeholder="상담 내용이나 메모를 적어 주세요"><button id="mp-memo-go">남기기</button></div>` : ''}
-    ${tlCut.length ? `<div class="mp-tl">${tlCut.map((x) => { const c = COL[x.k] || ['#CBD5E1', '#4E5968']; return `<div class="mp-ev" style="--c:${c[0]};--c2:${c[1]}"><div class="m tabular-nums"><b${x.ed ? ` title="${esc(x.ed)}" style="cursor:help"` : ''}>${x.at.slice(0, 4) === yNow ? md(x.at) : mpY(x.at)}</b><span>${esc(x.who || '')}</span><span class="mp-tag mp-t-sl" style="font-size:10.5px;padding:1px 6px">${esc(x.k)}</span></div><div class="x"><p>${x.text}</p>${x.amt ? `<span class="amt tabular-nums">${x.amt}</span>` : x.id ? `<span style="display:flex;gap:2px;flex-shrink:0">${x.edit ? `<button class="mp-del mp-edit" data-eid="${x.id}">고치기</button>` : ''}<button class="mp-del mp-rm" data-eid="${x.id}">지우기</button></span>` : ''}</div></div>`; }).join('')}</div>` : '<p class="mp-empty">아직 이력이 없어요</p>'}</section>`;
+    ${tlCut.length ? `<div class="mp-tl">${tlCut.map((x) => { const c = COL[x.k] || ['#CBD5E1', '#4E5968']; return `<div class="mp-ev" style="--c:${c[0]};--c2:${c[1]}"><div class="m tabular-nums"><b${x.ed ? ` title="${esc(x.ed)}" style="cursor:help"` : ''}>${x.at.slice(0, 4) === yNow ? md(x.at) : mpY(x.at)}</b><span>${esc(x.who || '')}</span><span class="mp-tag mp-t-sl" style="font-size:10.5px;padding:1px 6px">${esc(x.k)}</span></div><div class="x"><div style="flex:1;min-width:0"><p class="clampable">${x.text}</p></div>${x.amt ? `<span class="amt tabular-nums">${x.amt}</span>` : x.id ? `<span style="display:flex;gap:2px;flex-shrink:0">${x.edit ? `<button class="mp-del mp-edit" data-eid="${x.id}">고치기</button>` : ''}<button class="mp-del mp-rm" data-eid="${x.id}">지우기</button></span>` : ''}</div></div>`; }).join('')}</div>` : '<p class="mp-empty">아직 이력이 없어요</p>'}</section>`;
   const memoCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>메모 · 특이사항</h3><button class="mp-link" id="mp-memo-edit">${m.memo ? '수정' : '＋ 적기'}</button></div>${m.memo ? `<div class="mp-memo">${esc(m.memo)}</div>` : '<p class="mp-empty" style="padding:14px 0">적어 둔 특이사항이 없어요</p>'}</section>`;
   const info = [['첫 등록', firstReg ? mpY(firstReg) : null], ['복귀', m.back_on ? mpY(m.back_on) : null], ['오신 경로', m.source], ['월구독', m.sub ? `${m.sub}${m.next_billing ? ` · 다음 ${md(m.next_billing)}` : ''}` : null]].filter((x) => x[1]);
   const keep = box.querySelector('.mp-main') ? box.querySelector('.mp-main').scrollTop : 0;
@@ -3315,6 +3329,7 @@ function mpRender(r) {
   box.querySelectorAll('.mp-pedit').forEach((b) => b.onclick = () => openPassEdit(r, b.dataset.pid));
   box.querySelectorAll('.mp-plock').forEach((b) => b.onclick = () => lockPlaceSheet(r, b.dataset.pid));
   box.querySelectorAll('.mp-rm').forEach((b) => b.onclick = () => mpDelEvent(r, +b.dataset.eid));
+  requestAnimationFrame(() => clampLong(box));
   box.querySelectorAll('.mp-edit').forEach((b) => b.onclick = () => { const x = TL.find((t) => t.id === +b.dataset.eid); if (x) mpEditEvent(r, x.id, x.raw, x.k); });
   if (MP.att) { mpDrawAtt(); mpDrawKpiAtt(); }
 }
