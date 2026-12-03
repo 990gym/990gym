@@ -249,6 +249,8 @@
   .mp-ev .m { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #8B95A1; } .mp-ev .m b { font-weight: 700; color: var(--c2, #4E5968); }
   .mp-ev .x { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .mp-ev .x p { font-size: 14px; font-weight: 500; color: #333D4B; margin-top: 2px; line-height: 1.45; word-break: break-word; white-space: pre-line; }
   .mp-ev .amt { font-size: 14px; font-weight: 700; white-space: nowrap; margin-top: 2px; }
+  .td-av { flex-shrink: 0; margin-top: 1px; } .td-av .m-av { width: 44px; height: 44px; font-size: 16px; } .td-av-q { background: #F3EEFF; color: #7C5CE0; }
+  @media (max-width: 639px) { .td-av .m-av { width: 40px; height: 40px; } }
   .tl-acts { display: flex; gap: 2px; flex-shrink: 0; margin-top: -2px; } .tl-acts button { padding: 4px; border-radius: 8px; color: #B0B8C1; } .tl-acts .tl-ed:hover { color: #2B5FC7; background: #EAF1FD; } .tl-acts .tl-rm:hover { color: #E5484D; background: #FDECEC; }
   .mp-del { font-size: 12px; color: #B0B8C1; padding: 2px 6px; border-radius: 6px; opacity: 0; flex-shrink: 0; } .mp-ev:hover .mp-del { opacity: 1; } .mp-del:hover { color: #E5484D; background: #FDECEC; } .mp-del.mp-edit:hover { color: #2B5FC7; background: #EAF1FD; }
   .mp-in { display: flex; gap: 8px; margin-bottom: 14px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid #E8ECF1; } .mp-in input { flex: 1; min-width: 0; padding: 8px 11px; border-radius: 9px; border: 1px solid #E5E8EB; font-size: 14px; outline: none; background: #fff; } .mp-in input:focus { border-color: #2B5FC7; }
@@ -1498,6 +1500,8 @@ function logDraw() {
   lucide.createIcons();
 }
 const shiftYMD = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+// 할 일 줄 앞 얼굴: 회원은 사진(없으면 성 한 글자), 문의는 보라 말풍선 — 누르면 회원 창 / 문의 기록
+const tdAv = (x) => `<button class="td-av" data-m="${esc(x.member_id || '')}" data-q="${x.member_id ? '' : esc(x.name || '')}" aria-label="${esc(x.name || '')}">${!x.member_id ? '<span class="m-av td-av-q"><i data-lucide="message-circle" class="w-[18px] h-[18px]"></i></span>' : avatar(x)}</button>`;
 function tdRow(x) {
   const red = x.due === 'now' && !x.in_gym;
   const tag = x.tag ? `<span class="t-12 t-btn" style="color:${red ? '#E5484D' : '#8B95A1'}">${esc(x.tag)}</span>` : '';
@@ -1505,11 +1509,11 @@ function tdRow(x) {
   const stake = x.stake ? `<span class="t-12 t-g whitespace-nowrap">놓칠 매출 <span class="t-17 t-b t-k">${man1(x.stake)}</span></span>` : '';
   if (x.done) return `<div class="flex items-center gap-3 py-3 border-t border-slate-100 text-slate-400"><span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span><div class="flex-1 min-w-0 truncate"><b class="text-slate-600">${esc(x.name)}</b> · ${esc(x.action)}${x.result ? ` <span class="text-slate-500 font-bold">· ${esc(x.result)}</span>` : ''}${x.next_on ? ` <span class="text-blue-600 font-bold">· 다음 연락 ${md(x.next_on)}</span>` : ''}</div><button data-k="${esc(x.key)}" class="td-more text-[11px] font-bold text-slate-400 hover:text-slate-700 underline underline-offset-2">결과</button><span class="text-[11px] font-bold whitespace-nowrap">${esc(x.done_by || '')} ${x.done_at ? new Date(x.done_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''}</span><button data-k="${esc(x.key)}" class="td-undo text-[11px] font-bold text-slate-400 hover:text-slate-700 underline underline-offset-2">되돌리기</button></div>`;
   return `<div class="t-row flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-    <div class="flex-1 min-w-0">
+    <div class="flex-1 min-w-0 flex items-start gap-3">${tdAv(x)}<div class="flex-1 min-w-0">
       <div class="flex items-center gap-2 flex-wrap"><button data-m="${esc(x.member_id || '')}" class="td-name t-17 t-b t-k hover:text-blue-600">${esc(x.name)}</button>${gym}${tag}<span class="ml-auto sm:hidden">${stake}</span></div>
       <div class="mt-1 t-14 leading-snug" style="color:#2B5FC7">${esc(x.action)}</div>
       <div class="mt-0.5 t-12 t-g leading-snug">${esc(x.why)}${x.basis && x.basis.n ? ` · 비슷한 분 10명 중 ${x.basis.of10}명 재등록` : ''}</div>
-    </div>
+    </div></div>
     <div class="flex items-center gap-2 shrink-0"><span class="hidden sm:inline mr-2">${stake}</span>${tdVerb(x)}<button data-k="${esc(x.key)}" class="td-do h-11 px-5 rounded-xl text-white t-14 t-btn ml-auto sm:ml-0" style="background:#191F28">했어요</button></div>
   </div>`;
 }
@@ -1612,6 +1616,7 @@ function renderToday() {
   const tck = $('td-ck'); if (tck) tck.onclick = () => go('check');
   document.querySelectorAll('.td-undo').forEach((b) => b.onclick = async () => { try { await crm('taskUndo', { key: b.dataset.k }); if (tdJust === b.dataset.k) { tdJust = null; tdJustAt = null; } toast('되돌렸어요'); D = null; loadDash().catch(() => {}); loadToday(); } catch (e) { toast(e.message); } });
   document.querySelectorAll('.td-name').forEach((b) => b.onclick = () => (b.dataset.m ? openMember(b.dataset.m) : openInquiry(b.textContent.trim())));
+  document.querySelectorAll('.td-av').forEach((b) => b.onclick = () => (b.dataset.m ? openMember(b.dataset.m) : openInquiry(b.dataset.q)));
   const dn = $('td-done'); if (dn) dn.onclick = () => { tdDone = !tdDone; renderToday(); };
   const wb = $('td-wm'); if (wb) wb.onclick = () => go('work');
   const ab = $('td-att'); if (ab) ab.onclick = () => { atTab = 'all'; openAttendance(addDaysISO(0)); };
