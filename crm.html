@@ -184,6 +184,7 @@
   #locker-grid.lk-dragging .lk[data-free] { background: #fff !important; border: 2px solid #8FAEEE !important; border-style: solid !important; }
   #locker-grid .lk.lk-over { background: #DCE6FB !important; border-color: #2B5FC7 !important; }
   /* ── PC 회원 페이지 (넓은 화면에서 회원을 누르면 화면 전체로) ── */
+  body.at-under #att-modal { z-index: 41; } body.at-under #mpage { background: rgba(15, 23, 42, .28); }
   #mpage { position: fixed; inset: 0; z-index: 42; background: rgba(15, 23, 42, .52); display: none; align-items: center; justify-content: center; padding: 28px; color: #191F28; }
   .mp-win { width: min(1400px, 100%); height: min(900px, 100%); background: #F5F7FA; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(15, 23, 42, .35); }
   #mpage.on { display: flex; }
@@ -1093,7 +1094,7 @@ window.addEventListener('popstate', (e) => {
   doneKey = null;
   go(st.tab, true);
   if (st.member) openMember(st.member, false, true);
-  else sheetClose();
+  else { sheetClose(); atBack(); }
 });
 // ── 폰: 회원 상세 창 (아래에서 올라옴). 닫으면 목록은 보던 자리 그대로 ──
 const isPhone = () => window.innerWidth < 1024;
@@ -1110,7 +1111,7 @@ function sheetClose() {
   if (isPhone()) { selected = null; $('detail').classList.add('hidden'); document.querySelectorAll('.row-m').forEach((x) => x.classList.remove('bg-blue-50/70')); }
 }
 // 닫기: 열 때 기록을 하나 쌓았으면 뒤로가기로 (폰 뒤로가기 버튼과 똑같이 동작)
-const sheetBack = () => { if (history.state && history.state.member) history.back(); else sheetClose(); };
+const sheetBack = () => { if (history.state && history.state.member) history.back(); else { sheetClose(); atBack(); } };
 $('detail-bg').addEventListener('click', sheetBack);
 $('detail-close').addEventListener('click', sheetBack);
 // 폰: 창 맨 위에서 아래로 끌어내리면 닫힌다 (조금만 끌면 제자리로)
@@ -3164,7 +3165,7 @@ const mpY = (d) => (d ? `${+d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}`
 const mpKst = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
 const MP_SIL = '<svg width="124" height="124" viewBox="0 0 120 120" fill="#BDC7D6" style="transform:translateY(8px)"><circle cx="60" cy="42" r="22"/><path d="M20 112C20 88 37.9 72 60 72s40 16 40 40H20z"/></svg>';
 function mpOpen(r) { MP.open = true; MP.id = r.member.id; MP.att = null; MP.month = null; MP.day = null; MP.more = false; MP.past = false; MP.memoIn = false; $('mpage').classList.add('on'); mpRender(r); $('mpage').querySelector('.mp-main').scrollTop = 0; mpLoadAtt(); }
-function mpClose() { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; }
+function mpClose(back = true) { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; if (AT_BACK) { if (back) atBack(); else { AT_BACK = null; document.body.classList.remove('at-under'); $('att-modal').classList.add('hidden'); } } }
 async function mpRefresh() { if (!MP.open) return; try { renderDetail(await crm('member', { id: MP.id })); mpLoadAtt(MP.month); } catch (e) { toast(e.message); } }
 async function mpLoadAtt(month) {
   const id = MP.id;
@@ -3269,7 +3270,7 @@ function mpRender(r) {
   box.onclick = (e) => { if (e.target === box) mpClose(); }; // 바깥 어두운 곳을 누르면 닫힌다
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('mp-back', mpClose);
-  on('mp-detail', () => { mpClose(); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
+  on('mp-detail', () => { mpClose(false); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
   on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
   on('mp-hold', () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
   const addIn = (d) => { MA = { m, month: MP.month || today.slice(0, 7) }; attAddSheet(d); };
@@ -3386,6 +3387,14 @@ $('ma-modal').addEventListener('click', (e) => { if (e.target.id === 'ma-modal')
 
 // ── 출석부 ──
 let AT = null, atDate = null, atTab = 'all';
+// 출석부에서 회원을 열면: 출석부는 뒤에 그대로 두고(창 위의 창), 회원 창을 닫으면 출석부로 돌아온다
+let AT_BACK = null;
+function atBack() {
+  if (!AT_BACK) return; const b = AT_BACK; AT_BACK = null;
+  document.body.classList.remove('at-under');
+  if (current !== b.tab) go(b.tab, true);
+  $('att-modal').classList.remove('hidden'); $('at-list').scrollTop = b.sc;
+}
 // 사진이 없는 회원: 빈 얼굴 그림 (회원 창과 같은 모양)
 const AT_SIL = '<svg width="40" height="40" viewBox="0 0 120 120" fill="#BDC7D6" style="transform:translateY(5px)"><circle cx="60" cy="42" r="22"/><path d="M20 112C20 88 37.9 72 60 72s40 16 40 40H20z"/></svg>';
 async function openAttendance(date) {
@@ -3421,7 +3430,7 @@ function renderAttendance() {
       ${careChip(x, 'hidden sm:inline-flex')}
       <span class="shrink-0 text-right"><span class="block text-[10px] font-bold text-slate-400">이번 달</span><span class="text-sm font-extrabold tabular-nums">${x.month}번째</span></span></button>`).join('')
     : `<p class="p-10 text-center text-sm text-slate-500">${atTab === 'now' ? '지금 운동 중인 분이 없어요' : '이날 입실 체크 기록이 없어요'}</p>`;
-  document.querySelectorAll('.atm').forEach((b) => b.onclick = () => { $('att-modal').classList.add('hidden'); openMember(b.dataset.id, false, false, true); });
+  document.querySelectorAll('.atm').forEach((b) => b.onclick = () => { AT_BACK = { tab: current, sc: $('at-list').scrollTop }; if (isPhone()) $('att-modal').classList.add('hidden'); else document.body.classList.add('at-under'); openMember(b.dataset.id, false, false, true); });
   { const ta = $('td-att-t'); if (ta) ta.textContent = tdAttText(); }
 }
 // 출석부를 오늘 날짜로 열어 둔 동안에는 30초마다 조용히 새로 고친다 (실시간 현황판)
