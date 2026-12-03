@@ -2606,7 +2606,7 @@ function statusOf(m, full = false) {
   if (m.sub === '해지 신청' && m.stage === '만료 예정') return ['해지 신청', 'stc-soon'];
   if (m.stage === '미출석') return [m.days_absent == null ? '방문 없음' : m.days_absent >= 30 ? '장기 미출석' : '2주 미출석', STAGE_CHIP['미출석']];
   // NEW = 처음 다니기 시작한 날(시작일)부터 2주. 등록(결제)일과 시작일이 다르면 둘 다 보여준다
-  if (m.stage === '신규' && newDay(m) != null) { const d = newDay(m), st = `${+m.first_started_on.slice(5, 7)}/${+m.first_started_on.slice(8, 10)}`; return [!full ? 'NEW' : d >= 1 ? `NEW · ${st} 시작 ${d}일째` : `NEW · ${st} 시작 예정`, 'newtag']; }
+  if (m.stage === '신규' && newDay(m) != null) { const d = newDay(m), s0 = newStart(m), st = `${+s0.slice(5, 7)}/${+s0.slice(8, 10)}`, w = m.back_new ? '복귀' : '시작'; return [!full ? 'NEW' : d >= 1 ? `NEW · ${st} ${w} ${d}일째` : `NEW · ${st} ${w} 예정`, 'newtag']; }
   return [m.stage, STAGE_CHIP[m.stage] || 'stc stc-ex'];
 }
 // ── 회원 목록 글자 (토스처럼: 굵기로 순서를 만든다 — 남은 기간 SemiBold · 이용권 Regular · 보조 글자 Regular 회색) ──
@@ -2628,7 +2628,9 @@ function lastText(m) {
 const passShort = (n) => String(n || '').replace(/\s*무제한권?/g, '').replace(/(\d+개월)권/g, '$1').replace(/\s*구독권/g, ' 구독').replace(/\s*포함$/, '').replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim() || '-';
 const passLabel = (m, short = false) => esc(short ? passShort(m.pass_name || m.usage_tag) : (m.pass_name || m.usage_tag || '-')) + (m.pt_name ? ' <span class="text-rose-500 font-semibold">+PT</span>' : '');
 // 처음 등록 2주 안: '신규' 네모 대신 눈에 띄는 동그란 NEW (며칠째인지 함께)
-const newDay = (m) => { if (!m.first_started_on) return null; const d = Math.floor((Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) - Date.parse(m.first_started_on)) / 864e5) + 1; return d <= 14 ? d : null; };
+// NEW 기준일: 처음 시작한 날, 3개월 넘게 쉬다 돌아온 분은 복귀한 날
+const newStart = (m) => (m.back_new && m.back_on ? m.back_on : m.first_started_on);
+const newDay = (m) => { const st = newStart(m); if (!st) return null; const d = Math.floor((Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) - Date.parse(st)) / 864e5) + 1; return d <= 14 ? d : null; };
 const newTag = () => '';
 // 폰 회원 목록: 회원권 앞 작은 색 점으로 종류를 알려 준다 (헬스 파랑 · GX 보라 · PT만 빨강 · 월구독 검정 · 그 밖 회색)
 const PASS_DOT = { 월구독: '#475569', GX: '#C4B5FD', PT: '#FDA4AF', 헬스: '#93C5FD' }; // 연한 색: 종류만 살짝 알려 주고 눈에 튀지 않게
