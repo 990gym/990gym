@@ -185,6 +185,8 @@
   #locker-grid .lk.lk-over { background: #DCE6FB !important; border-color: #2B5FC7 !important; }
   /* ── PC 회원 페이지 (넓은 화면에서 회원을 누르면 화면 전체로) ── */
   body.at-under #att-modal { z-index: 41; } body.at-under #mpage { background: rgba(15, 23, 42, .28); }
+  #pass-modal input[type=date] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; min-height: 44px; background: #fff; text-align: left; }
+  #pass-modal input[type=date]::-webkit-date-and-time-value { text-align: left; }
   #mpage { position: fixed; inset: 0; z-index: 42; background: rgba(15, 23, 42, .52); display: none; align-items: center; justify-content: center; padding: 28px; color: #191F28; }
   .mp-win { width: min(1400px, 100%); height: min(900px, 100%); background: #F5F7FA; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px rgba(15, 23, 42, .35); }
   #mpage.on { display: flex; }
@@ -891,15 +893,18 @@
       <div><label class="block text-xs font-bold text-slate-700 mb-1">상품명</label><input id="pm-name" maxlength="60" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-semibold focus:border-blue-600 outline-none"></div>
       <div><span class="block text-xs font-bold text-slate-700 mb-1">상태</span><div id="pm-status" class="flex flex-wrap gap-1.5"></div></div>
       <div class="grid grid-cols-2 gap-2">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">시작일</label><input id="pm-start" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">만료일</label><input id="pm-end" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
+        <div class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">시작일</label><input id="pm-start" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
+        <div class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">만료일</label><input id="pm-end" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
       </div>
       <div id="pm-quick" class="flex flex-wrap gap-1.5"></div>
       <div class="grid grid-cols-2 gap-2">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">전체 횟수 <span class="font-normal text-slate-400">(횟수권만)</span></label><input id="pm-total" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">남은 횟수</label><input id="pm-left" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
       </div>
-      <div><label class="block text-xs font-bold text-slate-700 mb-1">결제 금액 (원)</label><input id="pm-price" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div id="pm-reg-wrap" class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">결제일</label><input id="pm-reg" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
+        <div class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">결제 금액 (원)</label><input id="pm-price" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
+      </div>
       <div id="pm-method-wrap"><span class="block text-xs font-bold text-slate-700 mb-1">결제 방법</span><div id="pm-method" class="flex gap-1.5"></div><p id="pm-method-detail" class="hidden mt-1.5 text-xs font-bold text-slate-500"></p></div>
       <div><label class="block text-xs font-bold text-slate-700 mb-1">수정한 사람</label><select id="pm-staff" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white"></select></div>
       <p id="pm-err" class="hidden text-sm font-bold text-rose-600"></p>
@@ -3504,6 +3509,9 @@ function openPassEdit(r, pid) {
   $('pm-price').value = p.price_paid || '';
   const sub = kindOf(p) === '월구독';
   $('pm-method-wrap').classList.toggle('hidden', sub);
+  // 결제일: 이용권 등록일 (없으면 결제 기록 날짜). 월구독은 자동결제라 고치지 않는다
+  PE.reg0 = p.registered_on || (pay && pay.paid_at ? new Date(Date.parse(pay.paid_at) + 9 * 3600e3).toISOString().slice(0, 10) : '');
+  $('pm-reg').value = PE.reg0; $('pm-reg').max = addDaysISO(0); $('pm-reg-wrap').classList.toggle('hidden', sub);
   const st = (D && D.staff) || [];
   $('pm-staff').innerHTML = '<option value="">선택 안 함</option>' + st.map((x) => `<option ${x.name === lastStaff.get() ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   $('pm-err').classList.add('hidden');
@@ -3527,6 +3535,7 @@ $('pm-save').onclick = async () => {
     const staff = $('pm-staff').value; if (staff) lastStaff.set(staff);
     const body = { id: PE.p.id, product_name: $('pm-name').value, status: PE.status, starts_on: $('pm-start').value, ends_on: $('pm-end').value, total_count: $('pm-total').value.replace(/\D/g, ''), remaining_count: $('pm-left').value.replace(/\D/g, ''), price_paid: $('pm-price').value.replace(/\D/g, ''), staff };
     if (kindOf(PE.p) !== '월구독' && PE.method !== PE.method0) body.method = PE.method;
+    if (kindOf(PE.p) !== '월구독' && $('pm-reg').value && $('pm-reg').value !== PE.reg0) body.registered_on = $('pm-reg').value;
     renderDetail(await crm('passUpdate', body)); $('pass-modal').classList.add('hidden'); toast('이용권을 고쳤어요'); D = null; loadDash().catch(() => {}); if (listLoaded) loadList();
   } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
   finally { btn.disabled = false; btn.textContent = '저장'; }
