@@ -187,7 +187,7 @@
   /* 프리 트레이너(보기 전용): 사람 탭만, 고치는 버튼은 숨긴다 (서버에서도 막는다) */
   body.view .nav:not([data-g="people"]), body.view [data-tab="settings"], body.view #side-todo, body.view a[href="checkin.html"], body.view #push-btn, body.view #asof, body.view nav.lg\:hidden.fixed,
   body.view :is(#d-register, #d-register2, #d-extend, #d-hold, #d-memo-edit, #memo-open, #memo-box, #mp-reg, #mp-ext, #mp-hold, #mp-in, #mp-in2, #mp-memo-add, #mp-memo-edit, #mp-memo-go, #mp-done),
-  body.view :is(.mp-hold2, .mp-edit, .mp-pedit, .mp-plock, .mp-rm, .mp-cancel, .pedit, .plock, .prefund, .pundo, .vw-hide) { display: none !important; }
+  body.view :is(.mp-hold1, .mp-hold2, .mp-edit, .mp-pedit, .mp-plock, .mp-rm, .mp-cancel, .pedit, .plock, .prefund, .pundo, .vw-hide) { display: none !important; }
   body.view :is(#m-att, #m-export, #m-quick, #mi-edit, #sub-link, #mp-detail, #inq-form-toggle, #inq-form-wrap, .nsync, .ls-save, .ls-rc, .ls-as, .ls-mv, .ires, .ptw, .pts) { display: none !important; }
   body.view :is(.ls-code, .ptl, .mp-day, #mp-trainer) { pointer-events: none; } body.view #mp-trainer { appearance: none; -webkit-appearance: none; background-image: none; } body.view .ptl { text-decoration: none; }
   body.view #view-chip { display: inline-flex !important; }
@@ -3374,8 +3374,9 @@ function mpRender(r) {
     const sub = [ln ? `${ln}번` : pendSet.has(p.id) ? '<span style="color:#B45309;font-weight:600">락커 번호 없음</span>' : '', isPT && p.trainer ? esc(p.trainer) : '', p.price_paid ? won(p.price_paid) : '', pay && pay.method ? esc(pay.method) : ''].filter(Boolean).join(' · ');
     return `<div class="mp-tr${past ? ' past' : ''}"><div style="min-width:0"><div class="t">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div>${past ? '' : holdLine(p)}</div>
       <div class="p tabular-nums">${isPT ? `${mpY(p.starts_on)} 시작` : `${mpY(p.starts_on)} ~ ${mpY(p.ends_on)}`}</div>
-      <div class="e">${past ? '' : pendSet.has(p.id) ? `<button class="mp-mini mp-plock" data-pid="${p.id}" style="opacity:1;color:#2B5FC7">락커 배정</button>` : `<button class="mp-mini mp-pedit" data-pid="${p.id}">수정</button>`}${rem}</div></div>`; };
+      <div class="e">${past ? '' : pendSet.has(p.id) ? `<button class="mp-mini mp-plock" data-pid="${p.id}" style="opacity:1;color:#2B5FC7">락커 배정</button>` : `${!HN && canHold.has(p.id) ? '<button class="mp-mini mp-hold1">홀딩</button>' : ''}<button class="mp-mini mp-pedit" data-pid="${p.id}">수정</button>`}${rem}</div></div>`; };
   // 홀딩: 같이 미뤄진 회원권 줄마다 기간·사유를 붙인다
+  const canHold = new Set(r.hold && r.hold.can ? (r.hold.passes || []).map((x) => x.id) : []); // 홀딩할 수 있는 기간 이용권
   const HN = r.hold && r.hold.now && r.hold.now.ends_on ? r.hold.now : null, heldIds = new Set(HN ? (r.hold.passes || []).map((x) => x.id) : []);
   const holdLine = (p) => { if (!HN || !heldIds.has(p.id)) return ''; const nd = Math.round((Date.parse(HN.ends_on) - Date.parse(HN.starts_on)) / 864e5) + 1;
     return `<div class="mp-hl tabular-nums"><b>${HN.started ? '홀딩' : '홀딩 예정'} ${md(HN.starts_on)} ~ ${md(HN.ends_on)}</b> (${nd}일)${HN.reason ? ` · ${esc(HN.reason)}` : ''}<button class="mp-hold2">늘리기 · 풀기</button></div>`; };
@@ -3420,7 +3421,7 @@ function mpRender(r) {
   if (!VIEW) mpBindEdits(r);
   on('mp-detail', () => { mpClose(false); if (current !== 'members') go('members'); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
   on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
-  on('mp-hold', () => holdSheet(r, 'hold')); box.querySelectorAll('.mp-hold2').forEach((b) => b.onclick = () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
+  on('mp-hold', () => holdSheet(r, 'hold')); box.querySelectorAll('.mp-hold2, .mp-hold1').forEach((b) => b.onclick = () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
   const addIn = (d) => { MA = { m, month: MP.month || today.slice(0, 7) }; attAddSheet(d); };
   on('mp-in', () => addIn()); on('mp-in2', () => addIn());
   on('mp-reg', () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); });
