@@ -187,7 +187,7 @@
   /* 프리 트레이너(보기 전용): 사람 탭만, 고치는 버튼은 숨긴다 (서버에서도 막는다) */
   body.view .nav:not([data-g="people"]), body.view [data-tab="settings"], body.view #side-todo, body.view a[href="checkin.html"], body.view #push-btn, body.view #asof, body.view nav.lg\:hidden.fixed,
   body.view :is(#d-register, #d-register2, #d-extend, #d-hold, #d-memo-edit, #memo-open, #memo-box, #mp-reg, #mp-ext, #mp-hold, #mp-in, #mp-in2, #mp-memo-add, #mp-memo-edit, #mp-memo-go, #mp-done),
-  body.view :is(.mp-edit, .mp-pedit, .mp-plock, .mp-rm, .mp-cancel, .pedit, .plock, .prefund, .pundo, .vw-hide) { display: none !important; }
+  body.view :is(.mp-hold2, .mp-edit, .mp-pedit, .mp-plock, .mp-rm, .mp-cancel, .pedit, .plock, .prefund, .pundo, .vw-hide) { display: none !important; }
   body.view :is(#m-att, #m-export, #m-quick, #mi-edit, #sub-link, #mp-detail, #inq-form-toggle, #inq-form-wrap, .nsync, .ls-save, .ls-rc, .ls-as, .ls-mv, .ires, .ptw, .pts) { display: none !important; }
   body.view :is(.ls-code, .ptl, .mp-day, #mp-trainer) { pointer-events: none; } body.view #mp-trainer { appearance: none; -webkit-appearance: none; background-image: none; } body.view .ptl { text-decoration: none; }
   body.view #view-chip { display: inline-flex !important; }
@@ -222,6 +222,8 @@
   .mp-photo { position: relative; } .mp-photo.mp-ed:hover { filter: brightness(.97); }
   .mp-ph-btn { position: absolute; right: 10px; bottom: 10px; padding: 6px 10px; border-radius: 999px; background: rgba(25,31,40,.62); color: #fff; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }
   .mp-ph-add { color: #8B95A1; font-weight: 500; }
+  .mp-hold2 { margin-left: 8px; padding-left: 8px; border-left: 1px solid #DDD0FB; font-weight: 700; color: #7C3AED; } .mp-hold2:hover { text-decoration: underline; }
+  .mp-hl { margin-top: 5px; display: inline-block; padding: 3px 8px; border-radius: 7px; background: #F5F0FF; color: #6D28D9; font-size: 12.5px; font-weight: 500; } .mp-hl b { font-weight: 700; }
   .mpi { width: 100%; min-width: 0; border: 1.5px solid #3182F6; border-radius: 8px; padding: 2px 7px; margin: -3px -8px; background: #fff; outline: none; font: inherit; color: #191F28; box-shadow: 0 0 0 3px rgba(49,130,246,.12); }
   .mpi.busy { opacity: .55; } .mpi.bad { border-color: #F04452; box-shadow: 0 0 0 3px rgba(240,68,82,.12); }
   .mpi-name { width: 170px; font-size: 23px; font-weight: 700; letter-spacing: -.4px; margin: -4px -8px; }
@@ -3111,7 +3113,7 @@ function holdSheet(r, mode) {
   if (!H.can) { toast(m.sub === '구독 중' || m.sub === '쉬어가기' ? '월구독은 홈페이지의 쉬어가기로 해요' : '미룰 수 있는 기간 이용권이 없어요 (PT는 만료가 없어요)'); return; }
   const on = !!(H.now || H.flag), w = document.createElement('div');
   w.className = 'fixed inset-0 z-[60] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
-  const st = { days: mode === 'extend' ? 7 : 14, start: today, pass: (H.passes.slice().sort((a, b) => String(b.ends_on).localeCompare(String(a.ends_on)))[0] || {}).id, locker: mode === 'hold' && H.lockers.length > 0, busy: false };
+  const st = { sub: 'add', days: mode === 'extend' || on ? 7 : 14, start: today, pass: (H.passes.slice().sort((a, b) => String(b.ends_on).localeCompare(String(a.ends_on)))[0] || {}).id, locker: mode === 'hold' && H.lockers.length > 0 && (!on || H.lockers.some((l) => l.status === '홀딩')), busy: false };
   const plus = (d, n) => { const x = new Date(Date.parse(`${d}T00:00:00Z`) + n * 864e5); return x.toISOString().slice(0, 10); };
   const chip = (act) => `px-3.5 py-2 rounded-xl text-sm font-bold border ${act ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}`;
   const who = () => lastStaff.get() || null;
@@ -3121,11 +3123,25 @@ function holdSheet(r, mode) {
     const lk = H.lockers.length ? `<label class="mt-4 flex items-center gap-2 text-[13px] font-bold text-slate-700"><input type="checkbox" class="hx-lock w-4 h-4" ${st.locker ? 'checked' : ''}>락커 ${H.lockers.map((l) => `${l.locker_no}번`).join(', ')}도 같이 미루기</label>` : '';
     let body;
     if (mode === 'hold' && on) {
+      const n = H.now, seg = `<div class="mt-3 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">${[['add', '홀딩 늘리기'], ['end', '홀딩 풀기']].map(([k, t]) => `<button data-s="${k}" class="hx-s py-2 rounded-lg text-sm font-bold ${st.sub === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">${t}</button>`).join('')}</div>`;
+      if (st.sub === 'add' && n && n.ends_on) {
+        const to = plus(n.ends_on, st.days);
+        body = `<div class="text-lg font-extrabold">${esc(m.name)}님 홀딩</div>${seg}
+        <div class="mt-4 text-[13px] text-slate-600">지금 홀딩 <b class="text-slate-900">${md(n.starts_on)} ~ ${md(n.ends_on)}</b>${n.reason ? ` · ${esc(n.reason)}` : ''}</div>
+        <div class="mt-4 text-[11px] font-bold text-slate-500">며칠 더 쉬나요</div>
+        <div class="mt-1.5 flex flex-wrap items-center gap-1.5">${[7, 14, 30].map((x) => `<button data-n="${x}" class="hx-n ${chip(st.days === x)}">+${x}일</button>`).join('')}<input class="hx-days w-20 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" type="number" min="1" max="180" value="${st.days}"><span class="text-sm text-slate-500">일</span></div>
+        <div class="mt-4 px-3.5 py-3 rounded-xl bg-purple-50 border border-purple-100 text-[13px] text-purple-900 leading-relaxed">홀딩 끝나는 날 ${md(n.ends_on)} → <b>${md(to)}</b>${H.passes.map((p) => `<br>${esc(p.product_name)}: 끝나는 날 ${md(p.ends_on)} → <b>${md(plus(p.ends_on, st.days))}</b>`).join('')}</div>
+        ${lk}
+        <input class="hx-why mt-4 w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" maxlength="100" placeholder="늘리는 사유 (안 적어도 돼요)">
+        <p class="hx-err hidden mt-3 text-sm font-bold text-rose-600"></p>
+        <button class="hx-go mt-4 w-full py-3.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-extrabold">${st.days}일 더 홀딩</button>`;
+      } else {
       const n = H.now, left = n ? Math.max(0, Math.round((Date.parse(n.ends_on) - Date.parse(n.starts_on > today ? n.starts_on : today)) / 864e5) + 1) : 0;
-      body = `<div class="text-lg font-extrabold">${esc(m.name)}님 홀딩 풀기</div>
+      body = `<div class="text-lg font-extrabold">${esc(m.name)}님 홀딩</div>${n && n.ends_on ? seg : ''}
         <p class="mt-2 text-sm text-slate-600 leading-relaxed">${n ? `${md(n.starts_on)} ~ ${md(n.ends_on)} 홀딩이 잡혀 있어요. 지금 풀면 오늘부터 다시 이용하고, <b class="text-slate-900">안 쓴 ${left}일</b>만큼 끝나는 날이 다시 당겨져요.` : '홀딩 상태를 풀고 오늘부터 다시 이용해요. 끝나는 날은 그대로예요.'}</p>
         <p class="hx-err hidden mt-3 text-sm font-bold text-rose-600"></p>
         <button class="hx-go mt-5 w-full py-3.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-extrabold">홀딩 풀기</button>`;
+      }
     } else if (mode === 'hold') {
       const end = plus(st.start, st.days - 1);
       body = `<div class="text-lg font-extrabold">${esc(m.name)}님 홀딩</div>
@@ -3155,6 +3171,7 @@ function holdSheet(r, mode) {
     const q = (c) => w.querySelector(c);
     if (q('.hx-why')) q('.hx-why').value = why;
     w.querySelectorAll('.hx-n').forEach((b) => b.onclick = () => { st.days = +b.dataset.n; draw(); });
+    w.querySelectorAll('.hx-s').forEach((b) => b.onclick = () => { st.sub = b.dataset.s; if (st.sub === 'add') st.days = 7; draw(); });
     if (q('.hx-days')) q('.hx-days').onchange = (e) => { const v = Math.round(+e.target.value); if (v >= 1 && v <= (mode === 'extend' ? 365 : 180)) st.days = v; draw(); };
     if (q('.hx-start')) q('.hx-start').onchange = (e) => { if (e.target.value) st.start = e.target.value; draw(); };
     if (q('.hx-pass')) q('.hx-pass').onchange = (e) => { st.pass = e.target.value; draw(); };
@@ -3162,7 +3179,8 @@ function holdSheet(r, mode) {
     q('.hx-x').onclick = close;
     q('.hx-go').onclick = () => {
       const reason = q('.hx-why') ? q('.hx-why').value.trim() : '';
-      if (mode === 'hold' && on) done(() => crm('holdEnd', { member_id: m.id, staff: who() }), `${m.name}님 홀딩을 풀었어요`);
+      if (mode === 'hold' && on && st.sub === 'add' && H.now && H.now.ends_on) done(() => crm('holdAdd', { member_id: m.id, days: st.days, reason, locker: st.locker, staff: who() }), `${m.name}님 홀딩을 ${st.days}일 늘렸어요`);
+      else if (mode === 'hold' && on) done(() => crm('holdEnd', { member_id: m.id, staff: who() }), `${m.name}님 홀딩을 풀었어요`);
       else if (mode === 'hold') done(() => crm('holdStart', { member_id: m.id, starts_on: st.start, days: st.days, reason, locker: st.locker, staff: who() }), `${m.name}님 ${st.days}일 홀딩했어요`);
       else done(() => crm('passExtend', { pass_id: st.pass, days: st.days, reason, locker: st.locker, staff: who() }), `${m.name}님 ${st.days}일 연장했어요`);
     };
@@ -3353,10 +3371,14 @@ function mpRender(r) {
   const row = (p, past) => { const k = kindOf(p), pay = payOf[p.id], rk = mpRank(r, p), ln = lockOf(p), isPT = k === 'PT';
     const d = p.ends_on ? Math.round((Date.parse(p.ends_on) - Date.parse(today)) / 864e5) : null;
     const rem = past ? `<span class="mp-rem mp-t-sl">${esc(p.status)}</span>` : isPT ? `<span class="mp-rem mp-t-gr tabular-nums">${p.remaining_count ?? '-'}회</span>` : p.status === '예정' ? '<span class="mp-rem mp-t-sl">시작 전</span>' : d == null ? '' : `<span class="mp-rem ${d <= 14 ? 'mp-t-am' : 'mp-t-bl'} tabular-nums">${d <= 0 ? '오늘' : `${d}일`}</span>`;
-    const sub = [ln ? `${ln}번` : pendSet.has(p.id) ? '<span style="color:#B45309;font-weight:600">락커 번호 없음</span>' : '', isPT && p.trainer ? esc(p.trainer) : '', p.price_paid ? won(p.price_paid) : '', pay && pay.method ? esc(pay.method) : '', p.status === '홀딩' ? '홀딩 중' : ''].filter(Boolean).join(' · ');
-    return `<div class="mp-tr${past ? ' past' : ''}"><div style="min-width:0"><div class="t">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div></div>
+    const sub = [ln ? `${ln}번` : pendSet.has(p.id) ? '<span style="color:#B45309;font-weight:600">락커 번호 없음</span>' : '', isPT && p.trainer ? esc(p.trainer) : '', p.price_paid ? won(p.price_paid) : '', pay && pay.method ? esc(pay.method) : ''].filter(Boolean).join(' · ');
+    return `<div class="mp-tr${past ? ' past' : ''}"><div style="min-width:0"><div class="t">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div>${past ? '' : holdLine(p)}</div>
       <div class="p tabular-nums">${isPT ? `${mpY(p.starts_on)} 시작` : `${mpY(p.starts_on)} ~ ${mpY(p.ends_on)}`}</div>
       <div class="e">${past ? '' : pendSet.has(p.id) ? `<button class="mp-mini mp-plock" data-pid="${p.id}" style="opacity:1;color:#2B5FC7">락커 배정</button>` : `<button class="mp-mini mp-pedit" data-pid="${p.id}">수정</button>`}${rem}</div></div>`; };
+  // 홀딩: 같이 미뤄진 회원권 줄마다 기간·사유를 붙인다
+  const HN = r.hold && r.hold.now && r.hold.now.ends_on ? r.hold.now : null, heldIds = new Set(HN ? (r.hold.passes || []).map((x) => x.id) : []);
+  const holdLine = (p) => { if (!HN || !heldIds.has(p.id)) return ''; const nd = Math.round((Date.parse(HN.ends_on) - Date.parse(HN.starts_on)) / 864e5) + 1;
+    return `<div class="mp-hl tabular-nums"><b>${HN.started ? '홀딩' : '홀딩 예정'} ${md(HN.starts_on)} ~ ${md(HN.ends_on)}</b> (${nd}일)${HN.reason ? ` · ${esc(HN.reason)}` : ''}<button class="mp-hold2">늘리기 · 풀기</button></div>`; };
   const passCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>이용 중인 회원권 <span class="mp-cnt tabular-nums">${lives.length}</span></h3>${pasts.length ? `<button class="mp-link g" id="mp-past">${MP.past ? '지난 이용권 접기' : `지난 이용권 ${pasts.length}개 보기`}</button>` : ''}</div>
     <div class="mp-th"><div>이용권 · 결제</div><div>이용 기간</div><div style="text-align:right">남음</div></div>
     ${lives.map((p) => row(p, false)).join('') || '<p class="mp-empty">지금 쓰는 이용권이 없어요</p>'}${MP.past ? pasts.map((p) => row(p, true)).join('') : ''}</section>`;
@@ -3398,7 +3420,7 @@ function mpRender(r) {
   if (!VIEW) mpBindEdits(r);
   on('mp-detail', () => { mpClose(false); if (current !== 'members') go('members'); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
   on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
-  on('mp-hold', () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
+  on('mp-hold', () => holdSheet(r, 'hold')); box.querySelectorAll('.mp-hold2').forEach((b) => b.onclick = () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
   const addIn = (d) => { MA = { m, month: MP.month || today.slice(0, 7) }; attAddSheet(d); };
   on('mp-in', () => addIn()); on('mp-in2', () => addIn());
   on('mp-reg', () => { openRegister(r).then(() => { if (RG) { RG.fixed = true; renderRegister(); } }); });
