@@ -924,7 +924,11 @@
         <div class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">만료일</label><input id="pm-end" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
       </div>
       <div id="pm-quick" class="flex flex-wrap gap-1.5"></div>
-      <div class="grid grid-cols-2 gap-2">
+      <div id="pm-lock-wrap" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2"><div><span class="block text-xs font-bold text-slate-700">락커 번호</span><b id="pm-lock-no" class="text-lg font-extrabold tabular-nums"></b></div><button id="pm-lock-mv" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-blue-500">다른 락커로 옮기기</button></div>
+        <label class="block mt-3 text-xs font-bold text-slate-700 mb-1">락커 비밀번호 <span class="font-normal text-slate-400">(비워두면 그대로)</span></label><input id="pm-lock-code" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="비워두면 그대로" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white tabular-nums font-bold tracking-wider focus:border-blue-600 outline-none">
+      </div>
+      <div id="pm-count-wrap" class="grid grid-cols-2 gap-2">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">전체 횟수 <span class="font-normal text-slate-400">(횟수권만)</span></label><input id="pm-total" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">남은 횟수</label><input id="pm-left" inputmode="numeric" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
       </div>
@@ -2824,7 +2828,7 @@ function kindOf(p) {
 }
 let histOpen = false, tlFilter = '전체', tlMore = false;
 // 이력 꼬리표: 직원이 직접 쓴 메모와 자동으로 남는 기록(등록·수정 등)을 나눠 보여 준다
-const EV_EDIT = ['이용권 수정', '기간 연장', '등록 취소', '홀딩'];
+const EV_EDIT = ['이용권 수정', '기간 연장', '등록 취소', '홀딩', '정보 수정'];
 const EV_TEXT = ['메모', '연락', '할 일']; // 글을 고칠 수 있는 이력 (자동 기록은 지우기만)
 const evGroup = (k) => (['연락', '할 일'].includes(k) ? '연락' : k === '메모' ? '메모' : ['등록', '월구독 결제'].includes(k) ? '등록' : EV_EDIT.includes(k) ? '수정' : '기록');
 // 생년월일·성별: 한 줄로 보여 주고 눌러서 고친다 (주민번호 뒷자리는 받지 않는다)
@@ -3362,7 +3366,7 @@ function mpRender(r) {
     <div class="mp-box mp-phone"><div><div class="mp-cap">전화번호</div><b class="tabular-nums">${esc(m.phone || '번호 없음')}</b></div>${m.phone ? `<a class="mp-sms" href="sms:${esc(m.phone)}">문자</a>` : ''}</div>
     <div class="mp-two"><div class="mp-box"><div class="mp-cap">락커</div><div class="v tabular-nums">${lkNow.length ? `${[...new Set(lkNow.map((l) => l.locker_no))].join(', ')}<small>번</small>` : '<span style="color:#B0B8C1;font-size:15px;font-weight:600">없음</span>'}</div>${lkNow[0] && (r.lockerCodes || {})[lkNow[0].locker_no] ? `<div style="margin-top:4px"><span class="mp-code tabular-nums" style="white-space:nowrap">비번 ${esc(r.lockerCodes[lkNow[0].locker_no])}</span></div>` : ''}</div>
       <div class="mp-box"><div class="mp-cap">총 방문</div><div class="v tabular-nums">${fmt(m.total_visits || 0)}<small>회</small></div></div></div>
-    <div class="mp-sec">회원 정보</div><dl class="mp-dl"><div><dt>담당</dt><dd><select id="mp-trainer" class="mp-sel" title="담당 직원 바꾸기">${mpTrainerOpts(m.trainer || m.counselor)}</select></dd></div>${info.map(([a, b]) => `<div><dt>${a}</dt><dd class="tabular-nums">${esc(b)}</dd></div>`).join('')}</dl></div>
+    <div class="mp-sec" style="display:flex;align-items:center;justify-content:space-between">회원 정보<button class="mp-link" id="mp-info" style="font-size:12.5px">정보 수정</button></div><dl class="mp-dl"><div><dt>담당</dt><dd><select id="mp-trainer" class="mp-sel" title="담당 직원 바꾸기">${mpTrainerOpts(m.trainer || m.counselor)}</select></dd></div>${info.map(([a, b]) => `<div><dt>${a}</dt><dd class="tabular-nums">${esc(b)}</dd></div>`).join('')}</dl></div>
     <div class="mp-acts"><div class="g"><button class="mp-btn" id="mp-hold">홀딩</button><button class="mp-btn b" id="mp-in">입실 넣기</button><button class="mp-btn" id="mp-ext">기간 연장</button></div><button class="mp-go" id="mp-reg">등록 · 결제</button></div></aside>
   <main class="mp-main"><div class="mp-wrap">${hero}${kpis}
     <div class="mp-grid"><div class="mp-col">${passCard}<div class="mp-low">${memoCard}${hist}</div></div>
@@ -3373,6 +3377,7 @@ function mpRender(r) {
   box.onclick = (e) => { if (e.target === box) mpClose(); }; // 바깥 어두운 곳을 누르면 닫힌다
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   on('mp-back', mpClose);
+  on('mp-info', () => infoSheet(r));
   on('mp-detail', () => { mpClose(false); if (current !== 'members') go('members'); if (drawerMode()) drawerOpen(); else { const d = $('detail'); d.scrollTop = 0; if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' }); } });
   on('mp-done', async () => { try { if (!D) await loadDash(); openDone(task.key); } catch (e) { toast(e.message); } });
   on('mp-hold', () => holdSheet(r, 'hold')); on('mp-ext', () => holdSheet(r, 'extend'));
@@ -3614,8 +3619,19 @@ function openPassEdit(r, pid) {
   const st = (D && D.staff) || [];
   $('pm-staff').innerHTML = '<option value="">선택 안 함</option>' + st.map((x) => `<option ${x.name === lastStaff.get() ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
   $('pm-err').classList.add('hidden');
+  // 락커 이용권: 번호(옮기기)·비밀번호를 여기서 바로 고친다. 횟수 칸은 안 쓰니 숨긴다
+  const isLock = /락커/.test(p.product_name || '') && kindOf(p) !== '월구독';
+  const la = isLock ? ((r.lockers || []).find((l) => l.starts_on === p.starts_on && l.ends_on === p.ends_on) || (r.lockers || []).find((l) => ['사용 중', '예정', '홀딩'].includes(l.status) && (!l.ends_on || l.ends_on >= addDaysISO(0)))) : null;
+  PE.lockNo = la ? la.locker_no : null; PE.code0 = PE.lockNo ? String((r.lockerCodes || {})[PE.lockNo] || '') : '';
+  $('pm-lock-wrap').classList.toggle('hidden', !PE.lockNo); $('pm-count-wrap').classList.toggle('hidden', isLock && !p.total_count);
+  if (PE.lockNo) { $('pm-lock-no').textContent = `${PE.lockNo}번`; $('pm-lock-code').value = PE.code0; }
   renderPassEdit(); $('pass-modal').classList.remove('hidden'); icons();
 }
+$('pm-lock-mv').onclick = () => {
+  if (!PE || !PE.lockNo) return; const mid = PE.r.member.id;
+  $('pass-modal').classList.add('hidden');
+  lockerMoveSheet({ number: PE.lockNo, name: PE.r.member.name }, async () => { try { renderDetail(await crm('member', { id: mid })); } catch (e) {} });
+};
 function renderPassEdit() {
   const pill = (on) => `px-3 py-2 rounded-xl text-xs font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-700'}`;
   $('pm-status').innerHTML = ['사용 중', '예정', '홀딩', '만료', '무효'].map((x) => `<button data-v="${x}" class="pms ${pill(PE.status === x)}">${x}</button>`).join('');
@@ -3635,7 +3651,10 @@ $('pm-save').onclick = async () => {
     const body = { id: PE.p.id, product_name: $('pm-name').value, status: PE.status, starts_on: $('pm-start').value, ends_on: $('pm-end').value, total_count: $('pm-total').value.replace(/\D/g, ''), remaining_count: $('pm-left').value.replace(/\D/g, ''), price_paid: $('pm-price').value.replace(/\D/g, ''), staff };
     if (kindOf(PE.p) !== '월구독' && PE.method !== PE.method0) body.method = PE.method;
     if (kindOf(PE.p) !== '월구독' && $('pm-reg').value && $('pm-reg').value !== PE.reg0) body.registered_on = $('pm-reg').value;
-    renderDetail(await crm('passUpdate', body)); $('pass-modal').classList.add('hidden'); toast('이용권을 고쳤어요'); D = null; loadDash().catch(() => {}); if (listLoaded) loadList();
+    let nr = await crm('passUpdate', body);
+    const code = PE.lockNo ? $('pm-lock-code').value.trim() : '';
+    if (code && code !== PE.code0) { await crm('lockerCode', { locker_no: PE.lockNo, code, staff: staff || lastStaff.get() || null }); nr = await crm('member', { id: PE.r.member.id }); lockersLoaded = false; }
+    renderDetail(nr); $('pass-modal').classList.add('hidden'); toast(code && code !== PE.code0 ? `이용권을 고치고 ${PE.lockNo}번 비밀번호를 바꿨어요` : '이용권을 고쳤어요'); D = null; loadDash().catch(() => {}); if (listLoaded) loadList();
   } catch (e) { err.textContent = e.message; err.classList.remove('hidden'); }
   finally { btn.disabled = false; btn.textContent = '저장'; }
 };
@@ -3776,7 +3795,7 @@ function renderRegister() {
     ${isLocker && RG.r && (RG.r.lockerPending || []).length ? `<div class="mt-3 p-3.5 rounded-xl text-[13px]" style="background:#FFF7E6;border:1px solid #F5D9A8"><div class="font-extrabold" style="color:#92400E">이미 결제한 락커가 있어요 · 결제 없이 번호만 배정할 수 있어요</div>${RG.r.lockerPending.map((x) => `<button data-pid="${x.pass_id}" class="rg-lp mt-2 w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-white border text-left" style="border-color:#F5D9A8"><span class="font-bold">${esc(x.product_name)} · ${x.starts_on ? md(x.starts_on) : '-'} ~ ${x.ends_on ? md(x.ends_on) : '-'}</span><span class="shrink-0 text-xs font-extrabold" style="color:#B45309">${RG.locker ? `${esc(RG.locker)}번 배정` : '번호 고르기'}</span></button>`).join('')}<p class="rg-lp-err hidden mt-1.5 text-xs font-bold text-rose-600"></p></div>` : ''}
     ${isLocker ? `<div class="mt-3">${rgLabel('몇 개월', `(1개월 ${won(lockUnit(p))})`)}<div class="flex items-center gap-2"><button data-d="-1" class="rglm w-12 h-11 rounded-xl border border-slate-300 bg-white text-xl font-extrabold text-slate-700 disabled:opacity-30" ${(RG.lmonths || 1) <= 1 ? 'disabled' : ''}>−</button><div class="w-24 text-center text-[17px] font-extrabold tabular-nums">${RG.lmonths || 1}개월</div><button data-d="1" class="rglm w-12 h-11 rounded-xl border border-slate-300 bg-white text-xl font-extrabold text-slate-700 disabled:opacity-30" ${(RG.lmonths || 1) >= 24 ? 'disabled' : ''}>+</button></div></div>
     <div class="mt-3">${rgLabel('락커 번호', RG.locker ? '' : '(비우면 나중에 배정)')}<div class="flex gap-2"><button id="rg-lock-pick" class="${rgInput} text-left font-extrabold flex items-center justify-between"><span>${RG.locker ? `${esc(RG.locker)}번` : '<span style="color:#94A3B8">락커 판에서 고르기</span>'}</span><span class="text-xs font-bold" style="color:#2B5FC7">${RG.locker ? '바꾸기' : '판 열기'}</span></button>${RG.locker ? '<button id="rg-lock-clear" class="shrink-0 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-500">비우기</button>' : ''}</div></div>
-    ${RG.locker ? `<div class="mt-2">${rgLabel('락커 비밀번호', '(선택 · 락커 판에 저장돼요)')}<input id="rg-lock-code" value="${esc(RG.lockCode || '')}" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="예: 1234" class="${rgInput} tabular-nums"></div>` : ''}` : ''}`;
+    ${RG.locker ? `<div class="mt-2">${rgLabel('락커 비밀번호', '(비워두면 지금 비번 그대로 · 바꿀 때만 적기)')}<input id="rg-lock-code" value="${esc(RG.lockCode || '')}" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="비워두면 그대로" class="${rgInput} tabular-nums"></div>` : ''}` : ''}`;
   // 3-2. 함께 결제할 상품 (락커·운동복·PT 등을 한 번에)
   const sx = !ready ? '' : `${RG.extras.map((x, i) => rgExtraCard(x, i)).join('')}<button id="rgx-add" class="w-full py-3 rounded-xl border-2 border-dashed border-slate-300 text-[14px] font-extrabold text-slate-600 hover:border-blue-500 hover:text-blue-700">＋ 상품 더 담기 <span class="font-semibold text-slate-400">(락커 · 운동복 · PT)</span></button>`;
   // 4. 금액·결제
@@ -4179,14 +4198,47 @@ function lockerSheet(no) {
     catch (e) { er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; }
   };
 }
+// 회원 기본 정보 고치기: 이름·전화번호·생년월일·성별·오신 경로
+function infoSheet(r) {
+  const m = r.member; let g = m.gender ? String(m.gender).replace('성', '') : '';
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[60] bg-slate-900/50 flex items-end sm:items-center justify-center sm:p-4';
+  const inp = 'w-full px-3.5 py-3 rounded-xl border border-slate-300 text-[15px] outline-none focus:border-blue-600';
+  const lab = (t, sub = '') => `<div class="mt-3 mb-1 text-xs font-bold text-slate-600">${t}${sub ? ` <span class="font-normal text-slate-400">${sub}</span>` : ''}</div>`;
+  w.innerHTML = `<div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5 text-sm" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
+    <div class="flex items-start justify-between gap-2"><div><div class="text-lg font-extrabold">회원 정보 수정</div><div class="text-sm text-slate-500 mt-0.5">${esc(m.name)}님</div></div><button class="if-x p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    ${lab('이름')}<input class="if-name ${inp}" maxlength="30" value="${esc(m.name || '')}">
+    ${lab('전화번호', '(바꾸면 입실 번호도 새 번호 뒷 4자리로 바뀌어요)')}<input class="if-phone ${inp} tabular-nums" inputmode="numeric" maxlength="13" value="${esc(m.phone || '')}" placeholder="010-1234-5678">
+    <div class="grid grid-cols-2 gap-2"><div>${lab('생년월일', '(6자리)')}<input class="if-bd ${inp} tabular-nums" inputmode="numeric" maxlength="8" placeholder="예: 900315" value="${m.birth ? m.birth.slice(2).replace(/-/g, '') : ''}"></div>
+      <div>${lab('성별')}<div class="if-gs flex gap-1.5"></div></div></div>
+    ${lab('오신 경로')}<input class="if-src ${inp}" maxlength="30" value="${esc(m.source || '')}" placeholder="예: 지인 소개, 네이버">
+    <p class="if-err hidden mt-3 text-sm font-bold text-rose-600"></p>
+    <button class="if-go mt-4 w-full py-3.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-extrabold">저장</button>
+    <p class="mt-2 text-[11px] text-slate-400 text-center">이름·번호를 바꾸면 회원 '연락·처리 기록'에 남아요</p></div>`;
+  document.body.appendChild(w); icons();
+  const gs = () => { w.querySelector('.if-gs').innerHTML = ['남', '여'].map((x) => `<button data-g="${x}" class="if-g flex-1 py-3 rounded-xl border text-[15px] font-bold ${g === x ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700'}">${x}</button>`).join(''); w.querySelectorAll('.if-g').forEach((b) => b.onclick = () => { g = g === b.dataset.g ? '' : b.dataset.g; gs(); }); };
+  gs();
+  const ph = w.querySelector('.if-phone');
+  ph.addEventListener('input', () => { const d = ph.value.replace(/\D/g, '').slice(0, 11); ph.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; });
+  w.querySelector('.if-x').onclick = () => w.remove();
+  w.querySelector('.if-go').onclick = async () => {
+    const b = w.querySelector('.if-go'), er = w.querySelector('.if-err'); er.classList.add('hidden'); b.disabled = true; b.textContent = '저장 중…';
+    try {
+      const nr = await crm('memberInfo', { id: m.id, name: w.querySelector('.if-name').value, phone: ph.value, birth: w.querySelector('.if-bd').value, gender: g || null, source: w.querySelector('.if-src').value, staff: lastStaff.get() || null });
+      w.remove(); renderDetail(nr); toast('회원 정보를 고쳤어요'); D = null; if (listLoaded) loadList();
+    } catch (e) { er.textContent = e.message; er.classList.remove('hidden'); b.disabled = false; b.textContent = '저장'; }
+  };
+  setTimeout(() => w.querySelector('.if-name').focus(), 50);
+}
 // 락커 이동: 판에서 빈 칸을 고르면 기간·결제는 그대로 번호만 옮긴다
-function lockerMoveSheet(l) {
+function lockerMoveSheet(l, after) {
   lockerPicker({ title: `${l.number}번 락커 이동`, sub: `<b>${esc(l.name || '')}</b>님 · 옮길 빈 락커를 골라 주세요. 기간·결제는 그대로예요`, okLabel: (n) => `${l.number}번 → ${n}번으로 이동`,
     onOk: async (n) => {
       const r = await crm('lockerMove', { from: l.number, to: n, staff: lastStaff.get() || null });
       toast(`${r.name || ''}님 ${r.from}번 → ${r.to}번으로 옮겼어요${r.code ? ` · ${r.to}번 비밀번호 ${r.code}` : ' · 새 락커 비밀번호를 알려 주세요'}`);
       lockersLoaded = false; TD = null; D = null;
       try { lockerData = await crm('lockerBoard'); if (!$('tab-lockers') || !$('tab-lockers').classList.contains('hidden')) renderLockers(); } catch (e) {}
+      if (after) after();
     } });
 }
 // 락커 판의 빈 칸에서 바로 배정: 등록 창을 락커 상품 + 그 번호로 열고, 회원만 고르면 된다
