@@ -725,9 +725,10 @@ var CLIENT_KEY = 'live_ck_ma60RZblrqzd2wpjj05M8wzYWBn1';
     // 1) 토스가 실패로 리다이렉트한 경우 (가장 흔한 첫시도 실패 원인)
     if (params.get('fail') === '1' || params.get('code')) {
       var failMsg = params.get('message');
+      var failCode = params.get('code') || '';
       history.replaceState({}, '', window.location.pathname);
       try { sessionStorage.removeItem('pendingBilling'); } catch(e) {}
-      T990('fail');
+      T990('fail', (failCode + ' ' + (failMsg ? decodeURIComponent(failMsg) : '')).trim());
       alert('카드 등록이 완료되지 않았습니다.\n' + (failMsg ? decodeURIComponent(failMsg) + '\n\n' : '') + '다시 시도해주세요.');
       return;
     }
@@ -801,7 +802,7 @@ var CLIENT_KEY = 'live_ck_ma60RZblrqzd2wpjj05M8wzYWBn1';
   }
 })();
 // 유입 기록 (track.js가 막혀 있어도 결제는 그대로 되게)
-function T990(stage) { try { if (window.t990) window.t990(stage); } catch (e) {} }
+function T990(stage, detail) { try { if (window.t990) window.t990(stage, detail); } catch (e) {} }
 function T990vid() { try { return window.t990vid ? window.t990vid() : ''; } catch (e) { return ''; } }
 var selectedPlan = { name: '', price: 0 };
 
@@ -887,6 +888,8 @@ async function requestBilling() {
     customerMobilePhone: phone.replace(/-/g, ''),
   }).catch(function(e) {
     console.error(e);
+    // 카드창이 열리지 않았거나 닫힌 경우 — 사유를 남겨 다음에 원인을 볼 수 있게
+    T990('card_err', ((e && e.code) || '') + ' ' + ((e && e.message) || ''));
     if (e.code !== 'USER_CANCEL') {
       alert('결제 요청 중 오류가 발생했습니다: ' + e.message);
     }

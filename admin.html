@@ -855,7 +855,7 @@
     <div class="pause-info">
       · 이미 결제한 기간은 끝까지 이용하고, 원래 결제일부터 쉬어요. 쉬는 동안은 결제가 없어요.<br>
       · 다시 시작하는 날 오후 6시에 등록된 카드로 자동결제되고, 그날부터 매달 같은 날짜로 이어져요.<br>
-      · 재시작 3일 전 '오늘 할 일'에 안내 문자가 떠요. 쉬는 동안 브로제이 출입은 막아주세요.
+      · 재시작 3일 전 '오늘 할 일'에 안내 문자가 떠요. 쉬는 기간은 CRM에서 홀딩으로 걸어 주세요.
     </div>
     <div class="modal-btns" style="margin-top:20px;">
       <button class="modal-btn modal-btn-cancel" onclick="closePauseModal()">취소</button>
@@ -1208,14 +1208,14 @@ async function loadSubscribers() {
 
 function renderStats() {
   const total = subscribers.length;
-  const active = subscribers.filter(s => s.status === 'active').length;
+  const active = subscribers.filter(isActiveNow).length;
   const cancelled = subscribers.filter(s => s.status === 'cancelled').length;
   const revenue = subscribers.filter(s => s.status === 'active').reduce((sum, s) => sum + expectedAmount(s), 0);
   document.getElementById('stat-total').textContent = total;
   document.getElementById('stat-active').textContent = active;
   document.getElementById('stat-cancelled').textContent = cancelled;
   document.getElementById('stat-failed').textContent = subscribers.filter(s => s.status === 'payment_failed').length;
-  const paused = subscribers.filter(s => s.status === 'paused').length;
+  const paused = subscribers.filter(isPausedNow).length;
   document.getElementById('stat-active-sub').textContent = paused ? `현재 · 쉬는 중 ${paused}명 별도` : '현재';
   document.getElementById('stat-revenue').textContent = revenue.toLocaleString();
 }
@@ -1237,6 +1237,14 @@ const SORT_TYPES = {
 };
 // 상태는 글자순(영문)이 아니라 운영상 의미 순서로
 const STATUS_ORDER = { active: 0, paused: 1, payment_failed: 2, cancelled: 3 };
+
+// 쉬어가기를 걸어 뒀지만 아직 시작 전 — 이미 결제한 이번 기간은 그대로 이용 중이다.
+// (서버는 쉬어가기를 거는 순간 상태를 paused 로 바꾸고, 쉬기 시작하는 날을 pause_from_date 에 둔다)
+function pauseUpcoming(s) {
+  return !!(s && s.status === 'paused' && s.pause_from_date && String(s.pause_from_date).slice(0, 10) > todayKST());
+}
+const isActiveNow = (s) => s.status === 'active' || pauseUpcoming(s);
+const isPausedNow = (s) => s.status === 'paused' && !pauseUpcoming(s);
 
 function digitsOnly(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
 
@@ -1279,9 +1287,9 @@ function onSortSelect(v) {
 // 상태 탭 — 쓰이지 않는 탭(0명)은 숨겨서 폰에서 두 줄이 되지 않게 한다
 const STATUS_TABS = [
   { key: '전체',     always: true,  match: () => true },
-  { key: '활성',     always: true,  match: s => s.status === 'active' },
+  { key: '활성',     always: true,  match: isActiveNow },
   { key: '동의대기', always: false, match: s => isPromoWaiting(s) },
-  { key: '쉬는 중',  always: false, match: s => s.status === 'paused' },
+  { key: '쉬는 중',  always: false, match: isPausedNow },
   { key: '결제실패', always: false, match: s => s.status === 'payment_failed' },
   { key: '해지',     always: false, match: s => s.status === 'cancelled' }
 ];
@@ -1368,7 +1376,7 @@ function actionButtonsFor(s) {
          <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
       : s.status === 'paused'
         ? `<button class="action-btn btn-pause" onclick="openPauseModal('${s.id}')">재시작일 변경</button>
-           <button class="action-btn btn-activate" onclick="openResumeNowModal('${s.id}')">지금 다시 시작</button>
+           ${pauseUpcoming(s) ? '' : `<button class="action-btn btn-activate" onclick="openResumeNowModal('${s.id}')">지금 다시 시작</button>`}
            <button class="action-btn btn-cancel" onclick="openCancelModal('${s.id}', nameOf('${s.id}'))">해지</button>`
       : `<button class="action-btn btn-activate" onclick="openActivateModal('${s.id}', nameOf('${s.id}'))">복구</button>`;
 }
@@ -1502,6 +1510,8 @@ function renderTable() {
     const startDate = yy(fmtDateShort(s.start_date));
     const statusBadge = s.status === 'active'
       ? '<span class="badge badge-active">활성</span>'
+      : pauseUpcoming(s)
+        ? `<span class="badge badge-active">활성</span><span class="resume-date">${fmtYmdKo(String(s.pause_from_date).slice(0, 10))}부터 쉼</span>`
       : s.status === 'paused'
         ? `<span class="badge badge-paused">쉬는 중</span><span class="resume-date">${s.next_billing_date ? fmtYmdKo(String(s.next_billing_date).slice(0, 10)) + ' 재시작' : ''}</span>`
       : s.status === 'payment_failed'
@@ -1980,7 +1990,7 @@ async function loadAttendance(s) {
 async function openHistory(id) {
   const s = subscribers.find(x => String(x.id) === String(id));
   if (!s) return;
-  const statusTxt = s.status === 'active' ? '활성' : s.status === 'paused' ? `쉬는 중 (${fmtYmdKo(String(s.next_billing_date).slice(0, 10))} 재시작)` : s.status === 'payment_failed' ? '결제실패' : '해지';
+  const statusTxt = s.status === 'active' ? '활성' : pauseUpcoming(s) ? `활성 · ${fmtYmdKo(String(s.pause_from_date).slice(0, 10))}부터 쉬어가기 (${fmtYmdKo(String(s.next_billing_date).slice(0, 10))} 재시작)` : s.status === 'paused' ? `쉬는 중 (${fmtYmdKo(String(s.next_billing_date).slice(0, 10))} 재시작)` : s.status === 'payment_failed' ? '결제실패' : '해지';
   document.getElementById('history-title').textContent = `${s.name || '-'}님 구독 이력`;
   document.getElementById('history-meta').textContent = `${s.phone || '-'} · 현재 ${s.plan || '-'} · ${statusTxt}`;
   document.getElementById('history-summary').innerHTML = '';
@@ -2185,7 +2195,11 @@ async function confirmPause() {
     if (out.success) {
       closePauseModal();
       loadSubscribers();
-      alert(paused ? `${name}님 재시작일이 ${fmtYmdKo(v)}로 바뀌었어요.` : `${name}님 쉬어가기 시작. ${fmtYmdKo(v)}에 다시 시작해요.\n브로제이 출입을 쉬는 기간 동안 막아주세요.`);
+      const from = a.base;
+      alert(paused ? `${name}님 재시작일이 ${fmtYmdKo(v)}로 바뀌었어요.`
+        : from > todayKST()
+          ? `${name}님 쉬어가기 예약.\n${fmtYmdKo(from)} 전까지는 이미 결제한 기간이라 그대로 이용하고, ${fmtYmdKo(from)}부터 쉬어요.\n${fmtYmdKo(v)}에 다시 결제되며 시작해요.\nCRM에서 ${fmtYmdKo(from)} ~ ${fmtYmdKo(addDaysYmd(v, -1))} 홀딩을 걸어 주세요.`
+          : `${name}님 쉬어가기 시작. ${fmtYmdKo(v)}에 다시 시작해요.\nCRM에서 ${fmtYmdKo(addDaysYmd(v, -1))}까지 홀딩을 걸어 주세요.`);
     } else {
       btn.disabled = false;
       alert('오류: ' + (out.error || '다시 시도해주세요'));

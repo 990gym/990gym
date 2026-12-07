@@ -78,9 +78,10 @@
   }
   save(st);
 
-  function send(stage) {
+  // detail: 카드창이 실패했을 때 토스가 준 코드·문구 (개인정보 없음)
+  function send(stage, detail) {
     try {
-      var body = JSON.stringify({ vid: st.vid, stage: stage, page: page, src: st.src || '', med: st.med || '', camp: st.camp || '', app: inApp() });
+      var body = JSON.stringify({ vid: st.vid, stage: stage, page: page, src: st.src || '', med: st.med || '', camp: st.camp || '', app: inApp(), detail: detail || '' });
       // 토스로 넘어가기 직전에도 빠지지 않게 sendBeacon 우선
       if (navigator.sendBeacon && navigator.sendBeacon(EP, new Blob([body], { type: 'text/plain' }))) return;
       fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true }).catch(function () {});
