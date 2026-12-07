@@ -185,7 +185,7 @@
   #locker-grid .lk.lk-over { background: #DCE6FB !important; border-color: #2B5FC7 !important; }
   /* ── PC 회원 페이지 (넓은 화면에서 회원을 누르면 화면 전체로) ── */
   /* 프리 트레이너(보기 전용): 사람 탭만, 고치는 버튼은 숨긴다 (서버에서도 막는다) */
-  body.view .nav:not([data-g="people"]), body.view [data-tab="settings"], body.view #side-todo, body.view a[href="checkin.html"], body.view #push-btn, body.view #asof, body.view nav.lg\:hidden.fixed,
+  body.view .nav:not([data-g="people"]), body.view [data-tab="settings"], body.view #side-todo, body.view a[href="checkin.html"], body.view #asof, body.view nav.lg\:hidden.fixed,
   body.view :is(#d-register, #d-register2, #d-extend, #d-hold, #d-memo-edit, #memo-open, #memo-box, #mp-reg, #mp-ext, #mp-hold, #mp-in, #mp-in2, #mp-memo-add, #mp-memo-edit, #mp-memo-go, #mp-done),
   body.view :is(.d-hold1, .mp-hold1, .mp-hold2, .mp-edit, .mp-pedit, .mp-plock, .mp-rm, .mp-cancel, .pedit, .plock, .prefund, .pundo, .vw-hide) { display: none !important; }
   body.view :is(#m-att, #m-export, #m-quick, #mi-edit, #sub-link, #mp-detail, #inq-form-toggle, #inq-form-wrap, .nsync, .ls-save, .ls-rc, .ls-rc2, .ls-as, .ls-mv, .ires, .ptw, .pts) { display: none !important; }
@@ -1063,8 +1063,8 @@ async function call(path, body) {
 const READS = ['rev', 'pushKey', 'pushWho', 'memberAttendance', 'smsTemplates', 'doneLog', 'renewEngine', 'renewCheck', 'todayQueue', 'products', 'regInquiries', 'dashboard', 'members', 'member', 'revenue', 'salesDays', 'salesYear', 'reportV2', 'report', 'inquiryList', 'ptBoard', 'lockerBoard', 'msgRules', 'staffList', 'financeGet', 'attendanceDay', 'subSearch', 'staffAttendance'];
 // 프리 트레이너 보기 전용: 사람 탭에서 보는 요청만 보낸다 (서버도 같은 목록으로 막는다)
 const VIEW_KEY = 'crm_view';
-const VIEW_OK = ['rev', 'viewMe', 'members', 'member', 'memberAttendance', 'inquiryList', 'ptBoard', 'lockerBoard', 'staffList', 'dashboard'];
-const VIEW_TABS = ['members', 'inquiry', 'pt', 'lockers'];
+const VIEW_OK = ['rev', 'viewMe', 'members', 'member', 'memberAttendance', 'lockerBoard', 'staffList', 'dashboard', 'pushKey', 'pushWho', 'pushSubscribe', 'pushTest'];
+const VIEW_TABS = ['members']; // 프리 트레이너: 사람 → 회원만
 let VIEW = (() => { try { return JSON.parse(localStorage.getItem(VIEW_KEY) || 'null'); } catch (e) { return null; } })();
 function applyView() { document.body.classList.toggle('view', !!VIEW); const n = $('view-name'); if (n) n.textContent = VIEW ? VIEW.name : ''; }
 const crm = (action, params = {}) => (VIEW && !VIEW_OK.includes(action) ? Promise.reject(new Error('보기 전용이라 고칠 수 없어요')) : call('crm', { action, ...params }));
@@ -1147,7 +1147,7 @@ let current = 'today';
 const GROUPS = { today: [['today', '오늘']], people: [['members', '회원'], ['inquiry', '문의'], ['pt', 'PT'], ['lockers', '락커']], biz: [['dash', '현황'], ['sales', '매출'], ['report', '보고서'], ['work', '직원 출근부'], ['check', '검증']], set: [['settings', '기본 설정'], ['auto', '문자']] };
 const groupOf = (tab) => Object.keys(GROUPS).find((g) => GROUPS[g].some(([t]) => t === tab)) || 'today';
 function renderSubnav(tab) {
-  const el = $('subnav'), list = GROUPS[groupOf(tab)];
+  const el = $('subnav'), list = GROUPS[groupOf(tab)].filter(([t]) => !VIEW || VIEW_TABS.includes(t));
   el.classList.toggle('hidden', list.length < 2);
   el.innerHTML = `<div class="inline-flex max-w-full overflow-x-auto gap-1 p-1 rounded-xl bg-slate-200/60">${list.map(([t, l]) => `<button data-t="${t}" class="sn px-3.5 py-1.5 rounded-lg text-[13px] font-bold whitespace-nowrap ${t === tab ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}">${l}</button>`).join('')}</div>`;
   el.querySelectorAll('.sn').forEach((b) => b.onclick = () => go(b.dataset.t));
@@ -4509,12 +4509,12 @@ async function pushState() {
   if (!on) { ME = null; return; }
   const sub = await pushSub(); if (!sub) return;
   try { ME = await crm('pushWho', { endpoint: sub.endpoint }); } catch (e) { return; }
-  if (ME.known && !ME.staff_name && !pushState.asked) { // 예전에 켠 폰: 주인을 한 번 고르게
+  if (!VIEW && ME.known && !ME.staff_name && !pushState.asked) { // 예전에 켠 폰: 주인을 한 번 고르게
     pushState.asked = true;
     const pk = await pickStaff('알림을 기기별로 나눠 보내게 됐어요. 이 기기가 누구 기기인지 한 번만 골라 주세요.');
     if (pk) { try { await crm('pushSubscribe', { sub: sub.toJSON(), staff: pk.who, pin: pk.pin, device: (navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/) || ['기기'])[0] }); deviceSaved(pk); ME = await crm('pushWho', { endpoint: sub.endpoint }); } catch (e) { toast(e.message); } }
   }
-  if (ME.staff_name) $('push-label').textContent = `알림 · ${ME.staff_name === '센터폰' ? '센터 공용' : ME.staff_name}`;
+  if (ME.staff_name) $('push-label').textContent = VIEW ? '알림 · 내 회원' : `알림 · ${ME.staff_name === '센터폰' ? '센터 공용' : ME.staff_name}`;
   if (setLoaded) rpRefresh();
 }
 $('push-btn').addEventListener('click', async () => {
@@ -4528,15 +4528,15 @@ $('push-btn').addEventListener('click', async () => {
     }
     const perm = await Notification.requestPermission(); // 버튼을 누른 순간에 물어봐야 아이폰이 허용 창을 띄운다
     if (perm !== 'granted') { pushHelp(AND ? '이 폰에서 알림이 막혀 있어요.\n① 주소창 왼쪽 아이콘(또는 ⋮ → 설정 → 사이트 설정) → 알림 → 허용\n② 폰 설정 → 애플리케이션 → Chrome(또는 삼성 인터넷) → 알림 켜기\n그다음 이 버튼을 다시 눌러주세요' : '알림이 허용되지 않았어요. 브라우저 설정 → 사이트 설정 → 알림에서 허용해 주세요'); return; }
-    const pk = await pickStaff(); if (!pk) { toast('누구 기기인지 골라야 알림을 켤 수 있어요'); return; }
+    const pk = VIEW ? { who: VIEW.name, pin: null } : await pickStaff(); if (!pk) { toast('누구 기기인지 골라야 알림을 켤 수 있어요'); return; } // 프리 트레이너는 본인 폰으로 바로
     const who = pk.who;
     const reg = await navigator.serviceWorker.register('/crm-sw.js', { scope: '/' }); await navigator.serviceWorker.ready;
     const { key } = await crm('pushKey');
     const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
     await crm('pushSubscribe', { sub: sub.toJSON(), staff: who, pin: pk.pin, device: (navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows/) || ['기기'])[0] });
-    deviceSaved(pk);
+    if (!VIEW) deviceSaved(pk);
     await crm('pushTest', { sub: sub.toJSON() });
-    toast('출석 알림을 켰어요. 시험 알림을 보냈어요');
+    toast(VIEW ? '알림을 켰어요. 내 담당 회원이 입실하면 알려 드려요' : '출석 알림을 켰어요. 시험 알림을 보냈어요');
   } catch (e) { pushHelp(`알림을 켜지 못했어요: ${e.message || e.name || '알 수 없는 오류'}${AND ? '\n크롬을 최신으로 업데이트하고, 절전 모드·데이터 절약을 끈 뒤 다시 눌러주세요' : ''}`); }
   pushState();
 });
