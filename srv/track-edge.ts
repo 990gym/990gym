@@ -5,7 +5,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
 
 const ORIGINS = ["https://the990.co.kr", "https://www.the990.co.kr"];
-const STAGES = ["visit", "start", "card", "complete", "fail", "inquiry"];
+const STAGES = ["visit", "start", "card", "complete", "fail", "inquiry", "card_err"];
 const PAGES = ["main", "spinning"];
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -114,6 +114,8 @@ Deno.serve(async (req) => {
 
   const { error } = await db.from("visit_events").insert({
     visitor_id: vid, stage, page, source, medium: medium || null, campaign: campaign || null, app: clean(b.app, 20) || null,
+    // 카드 실패 사유(토스 코드·문구)만. 그 밖의 단계는 비운다
+    detail: (stage === "card_err" || stage === "fail") ? (clean(b.detail, 160) || null) : null,
   });
   if (error) return json(req, { error: "save failed" }, 500);
   return json(req, { ok: true });
