@@ -943,6 +943,7 @@
         <div class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">시작일</label><input id="pm-start" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
         <div class="min-w-0"><label class="block text-xs font-bold text-slate-700 mb-1">만료일</label><input id="pm-end" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 tabular-nums focus:border-blue-600 outline-none"></div>
       </div>
+      <p id="pm-shift" class="hidden -mt-1 text-xs font-bold text-blue-700"></p>
       <div id="pm-quick" class="flex flex-wrap gap-1.5"></div>
       <div id="pm-lock-wrap" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between gap-2"><div><span class="block text-xs font-bold text-slate-700">락커 번호</span><b id="pm-lock-no" class="text-lg font-extrabold tabular-nums"></b></div><button id="pm-lock-mv" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-blue-500">다른 락커로 옮기기</button></div>
@@ -3684,6 +3685,7 @@ function openPassEdit(r, pid) {
   $('pm-sub').textContent = `${r.member.name} · ${p.product_name}`;
   $('pm-name').value = p.product_name || '';
   $('pm-start').value = p.starts_on || ''; $('pm-end').value = p.ends_on || '';
+  PE.startPrev = p.starts_on || ''; PE.shift = 0; $('pm-shift').classList.add('hidden');
   $('pm-total').value = p.total_count ?? ''; $('pm-left').value = p.remaining_count ?? '';
   $('pm-price').value = p.price_paid || '';
   const sub = kindOf(p) === '월구독';
@@ -3717,6 +3719,15 @@ function renderPassEdit() {
   document.querySelectorAll('.pmm').forEach((b) => b.onclick = () => { PE.method = PE.method === b.dataset.v ? '' : b.dataset.v; renderPassEdit(); });
   document.querySelectorAll('.pmq').forEach((b) => b.onclick = () => { const base = $('pm-end').value || addDaysISO(0); const n = b.dataset.n; $('pm-end').value = n[0] === 'm' ? addMonths(addDays(base, 1), +n.slice(1)) : addDays(base, +n); });
 }
+// 시작일을 옮기면 기간(일수)은 그대로 두고 만료일도 같이 옮긴다. 상태도 오늘 기준으로 사용 중·예정을 맞춘다
+$('pm-start').onchange = () => {
+  if (!PE) return; const s = $('pm-start').value, prev = PE.startPrev, e = $('pm-end').value;
+  if (s && prev && e) { const d = Math.round((Date.parse(s) - Date.parse(prev)) / 864e5); if (d) { $('pm-end').value = addDays(e, d); PE.shift += d; } }
+  PE.startPrev = s; const t = addDaysISO(0);
+  if (s && s > t && PE.status === '사용 중') PE.status = '예정'; else if (s && s <= t && PE.status === '예정') PE.status = '사용 중';
+  const el = $('pm-shift'); el.textContent = PE.shift ? `만료일도 같이 ${PE.shift > 0 ? '+' : ''}${PE.shift}일 옮겼어요 (기간 그대로)` : ''; el.classList.toggle('hidden', !PE.shift);
+  renderPassEdit();
+};
 $('pm-close').onclick = () => $('pass-modal').classList.add('hidden');
 // 적던 내용이 날아가지 않게: 바깥을 눌러도 닫지 않는다 (X로 닫기)
 $('pm-save').onclick = async () => {
