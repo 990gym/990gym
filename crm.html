@@ -267,7 +267,13 @@
   .mp-pad { padding: 20px 22px; } .mp-h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .mp-h3 h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .mp-cnt { padding: 1px 8px; border-radius: 99px; background: #F1F3F6; color: #4E5968; font-size: 12px; font-weight: 700; }
   .mp-link { font-size: 12px; font-weight: 600; color: #2B5FC7; padding: 5px 9px; border-radius: 8px; } .mp-link:hover { background: #EAF1FD; } .mp-link.g { color: #6B7684; font-weight: 500; }
+  .mp-big .mp-tr { padding: 17px 16px; } .mp-big .mp-tr .t { font-size: 16.5px; } .mp-big .mp-tr .s { font-size: 13.5px; margin-top: 4px; } .mp-big .mp-tr .p { font-size: 15.5px; } .mp-big .mp-th { font-size: 13px; padding: 10px 16px; } .mp-big .mp-rem { font-size: 15px; } .mp-big h3 { font-size: 19px; }
+  .mp-big .mp-pv { padding: 3px 16px; font-size: 13.5px; } .mp-big .mp-prev .h, .mp-big .mp-prev summary { font-size: 12.5px; padding-left: 30px; } .mp-big .mp-pv .st { font-size: 12.5px; }
   .mp-th { display: grid; grid-template-columns: minmax(0, 6fr) 4fr minmax(96px, 2.4fr); padding: 9px 14px; background: #F8FAFC; border-radius: 11px; font-size: 12px; font-weight: 600; color: #8B95A1; }
+  .mp-prev { margin: 0 0 8px; padding: 4px 0 6px; font-size: 12.5px; color: #6B7684; }
+  .mp-prev .h, .mp-prev summary { padding: 0 14px 0 28px; font-size: 11.5px; font-weight: 700; color: #94A3B8; margin-bottom: 2px; }
+  .mp-pv { display: grid; grid-template-columns: minmax(0, 6fr) 4fr minmax(96px, 2.4fr); align-items: baseline; padding: 2px 14px; } .mp-pv .t { padding-left: 14px; border-left: 2px solid #E2E8F0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mp-pv .st { text-align: right; color: #94A3B8; font-size: 11.5px; } .mp-pv .st.on { color: #2B5FC7; font-weight: 700; }
+  .mp-prev summary { list-style: none; cursor: pointer; color: #2B5FC7; font-size: 12px; margin-top: 2px; }
   .mp-tr { display: grid; grid-template-columns: minmax(0, 6fr) 4fr minmax(96px, 2.4fr); align-items: center; padding: 13px 14px; border-bottom: 1px solid #F1F3F6; border-radius: 11px; } .mp-tr:last-child { border-bottom: 0; } .mp-tr:hover { background: #F8FAFC; }
   .mp-tr .t { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .mp-tr .s { font-size: 12px; color: #6B7684; margin-top: 2px; }
   .mp-tr .p { font-size: 14px; font-weight: 500; color: #4E5968; } .mp-tr .e { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
@@ -3415,9 +3421,26 @@ function mpRender(r) {
   const HN = r.hold && r.hold.now && r.hold.now.ends_on ? r.hold.now : null, heldIds = new Set(HN ? (r.hold.held || (r.hold.passes || []).map((x) => x.id)) : []);
   const holdLine = (p) => { if (!HN || !heldIds.has(p.id)) return ''; const nd = Math.round((Date.parse(HN.ends_on) - Date.parse(HN.starts_on)) / 864e5) + 1;
     return `<div class="mp-hl tabular-nums"><b>${HN.started ? '홀딩' : '홀딩 예정'} ${mdy(HN.starts_on)} ~ ${mdy(HN.ends_on)}</b> (${nd}일)${HN.reason ? ` · ${esc(HN.reason)}` : ''}<button class="mp-hold2">수정 ›</button></div>`; };
-  const passCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>이용 중인 회원권 <span class="mp-cnt tabular-nums">${lives.length}</span></h3>${pasts.length ? `<button class="mp-link g" id="mp-past">${MP.past ? '지난 이용권 접기' : `지난 이용권 ${pasts.length}개 보기`}</button>` : ''}</div>
+  // 같은 종류(기간권·PT·락커)끼리 묶고, 지금 쓰는 이용권 바로 밑에 이전 결제·기간을 붙인다
+  const gk = (p) => /락커/.test(p.product_name || '') && kindOf(p) !== '월구독' ? 'L' : /PT/.test(kindOf(p)) ? 'P' : kindOf(p) === '월구독' ? 'S' : 'M';
+  const liveG = new Set(lives.map(gk));
+  const lkOrph = (r.lockers || []).filter((l) => !r.passes.some((p) => /락커/.test(p.product_name || '') && p.starts_on === l.starts_on && p.ends_on === l.ends_on));
+  const lkOn = (l) => ['사용 중', '홀딩', '예정'].includes(l.status || '사용 중') && (!l.ends_on || l.ends_on >= today);
+  const prevItems = (g) => { const it = pasts.filter((p) => gk(p) === g).map((p) => ({ s: p.starts_on, e: p.ends_on, t: esc(p.product_name), x: [p.price_paid ? won(p.price_paid) : '', payOf[p.id] && payOf[p.id].method ? esc(payOf[p.id].method) : ''].filter(Boolean).join(' · '), st: p.status, on: false }));
+    if (g === 'L') it.push(...lkOrph.map((l) => ({ s: l.starts_on, e: l.ends_on, t: `${l.locker_no}번 락커`, x: [l.price_paid ? won(l.price_paid) : '', l.billing ? esc(l.billing) : ''].filter(Boolean).join(' · '), st: lkOn(l) ? (l.status || '사용 중') : '만료', on: lkOn(l) })));
+    return it.sort((a, b) => String(b.s || '').localeCompare(String(a.s || ''))); };
+  const prevLine = (x) => `<div class="mp-pv tabular-nums"><span class="t">${x.t}${x.x ? ` · ${x.x}` : ''}</span><span class="d">${x.s ? mpY(x.s) : ''}${x.e ? ` ~ ${mpY(x.e)}` : x.s ? ' 시작' : ''}</span><span class="st${x.on ? ' on' : ''}">${x.on ? `${esc(x.st)}${x.e ? ` · ${md(x.e)}까지` : ''}` : esc(x.st || '')}</span></div>`;
+  const prevBlock = (g) => { const it = prevItems(g); if (!it.length) return ''; const top = it.slice(0, 2), rest = it.slice(2);
+    return `<div class="mp-prev"><div class="h">이전 결제 · 기간 ${it.length}건</div>${top.map(prevLine).join('')}${rest.length ? `<details><summary>더보기 ${rest.length}건 ›</summary>${rest.map(prevLine).join('')}</details>` : ''}</div>`; };
+  const GORD = ['M', 'S', 'L', 'P'];
+  let liveBody = GORD.map((g) => { const L = lives.filter((p) => gk(p) === g); return L.length ? L.map((p) => row(p, false)).join('') + prevBlock(g) : ''; }).join('');
+  // 이용권(결제) 없이 남아 있는 락커만 지금 쓰는 중이면: 락커 줄로 따로 보여 준다
+  if (!liveG.has('L') && lkOrph.some(lkOn)) liveBody += `<div class="mp-tr"><div style="min-width:0"><div class="t">개인락커 <span class="mp-tag mp-t-sl">이전 등록</span></div><div class="s">${lkOrph.filter(lkOn).map((l) => `${l.locker_no}번`).join(', ')}</div></div><div class="p tabular-nums">${lkOrph.filter(lkOn).map((l) => `${mpY(l.starts_on)} ~ ${l.ends_on ? mpY(l.ends_on) : ''}`).join('<br>')}</div><div class="e"></div></div>` + prevBlock('L').replace(/^<div class="mp-prev">/, '<div class="mp-prev">');
+  const pastsLeft = pasts.filter((p) => !liveG.has(gk(p)));
+  const nLive = lives.length + (!liveG.has('L') && lkOrph.some(lkOn) ? 1 : 0);
+  const passCard = `<section class="mp-card mp-pad mp-big"><div class="mp-h3"><h3>이용 중인 회원권 <span class="mp-cnt tabular-nums">${nLive}</span></h3>${pastsLeft.length ? `<button class="mp-link g" id="mp-past">${MP.past ? '지난 이용권 접기' : `지난 이용권 ${pastsLeft.length}개 보기`}</button>` : ''}</div>
     <div class="mp-th"><div>이용권 · 결제</div><div>이용 기간</div><div style="text-align:right">남음</div></div>
-    ${lives.map((p) => row(p, false)).join('') || '<p class="mp-empty">지금 쓰는 이용권이 없어요</p>'}${MP.past ? pasts.map((p) => row(p, true)).join('') : ''}</section>`;
+    ${liveBody || '<p class="mp-empty">지금 쓰는 이용권이 없어요</p>'}${MP.past ? pastsLeft.map((p) => row(p, true)).join('') : ''}</section>`;
   // 이력
   const passName = Object.fromEntries(r.passes.map((p) => [p.id, p.product_name]));
   const CAN_DEL = { includes: (k) => k !== '환불' }; // 환불 기록만 못 지운다
@@ -3427,8 +3450,8 @@ function mpRender(r) {
     ...(r.inquiries || []).map((q) => ({ k: '문의', at: mpKst(q.inquired_at), text: `${esc(q.raw_note || '문의')}${q.result ? ` · ${esc(q.result)}` : ''}` })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   const COL = { 결제: ['#3AA76D', '#15803D'], 환불: ['#E5484D', '#C2362F'], 연락: ['#2B5FC7', '#2B5FC7'], 문의: ['#8B5CF6', '#6D28D9'] };
-  const tlCut = MP.more ? TL : TL.slice(0, 7), yNow = today.slice(0, 4);
-  const hist = `<section class="mp-card mp-pad" style="display:flex;flex-direction:column"><div class="mp-h3"><h3>최근 이력</h3><div>${TL.length > 7 ? `<button class="mp-link g" id="mp-more">${MP.more ? '접기' : `전체 ${TL.length}건 보기`}</button>` : ''}<button class="mp-link" id="mp-memo-add">＋ 메모 남기기</button></div></div>
+  const tlCut = MP.more ? TL : TL.slice(0, 3), yNow = today.slice(0, 4); // 이력은 3건만, 나머지는 더보기
+  const hist = `<section class="mp-card mp-pad" style="display:flex;flex-direction:column"><div class="mp-h3"><h3>최근 이력</h3><div>${TL.length > 3 ? `<button class="mp-link g" id="mp-more">${MP.more ? '접기' : `더보기 (전체 ${TL.length}건)`}</button>` : ''}<button class="mp-link" id="mp-memo-add">＋ 메모 남기기</button></div></div>
     ${MP.memoIn ? `<div class="mp-in"><input id="mp-memo-in" maxlength="300" placeholder="상담 내용이나 메모를 적어 주세요"><button id="mp-memo-go">남기기</button></div>` : ''}
     ${tlCut.length ? `<div class="mp-tl">${tlCut.map((x) => { const c = COL[x.k] || ['#CBD5E1', '#4E5968']; return `<div class="mp-ev" style="--c:${c[0]};--c2:${c[1]}"><div class="m tabular-nums"><b${x.ed ? ` title="${esc(x.ed)}" style="cursor:help"` : ''}>${x.at.slice(0, 4) === yNow ? md(x.at) : mpY(x.at)}</b><span>${esc(x.who || '')}</span><span class="mp-tag mp-t-sl" style="font-size:10.5px;padding:1px 6px">${esc(x.k)}</span></div><div class="x"><div style="flex:1;min-width:0"><p class="clampable">${x.text}</p></div>${x.amt ? `<span class="amt tabular-nums">${x.amt}</span>` : x.id ? `<span style="display:flex;gap:2px;flex-shrink:0">${x.edit ? `<button class="mp-del mp-edit" data-eid="${x.id}">고치기</button>` : ''}<button class="mp-del mp-rm" data-eid="${x.id}">지우기</button></span>` : ''}</div></div>`; }).join('')}</div>` : '<p class="mp-empty">아직 이력이 없어요</p>'}</section>`;
   const memoCard = `<section class="mp-card mp-pad"><div class="mp-h3"><h3>메모 · 특이사항</h3><button class="mp-link" id="mp-memo-edit">${m.memo ? '수정' : '＋ 적기'}</button></div>${m.memo ? `<div class="mp-memo">${esc(m.memo)}</div>` : '<p class="mp-empty" style="padding:14px 0">적어 둔 특이사항이 없어요</p>'}</section>`;
