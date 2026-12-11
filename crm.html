@@ -2526,7 +2526,7 @@ function renderWork() {
   }
   // 직원별
   $('wk-staff').innerHTML = D2.staff.length ? D2.staff.map((x) => `<div class="flex items-center gap-2.5 py-2.5"><span class="w-8 h-8 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0" style="background:${x.role ? roleColorOf(x.role)[0] : '#EEF2FF'};color:${x.role ? roleColorOf(x.role)[1] : '#1E3A8A'}">${esc(x.name[0])}</span>
-      <div class="min-w-0"><div class="font-bold flex items-center gap-1.5">${esc(x.name)}${x.working ? '<span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-extrabold">근무 중</span>' : ''}${x.missing ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[11px] font-extrabold">퇴근 미기록 ${x.missing}</span>` : ''}</div><div class="text-xs text-slate-400">${x.phone ? esc(x.phone) : '출퇴근 번호 없음 (설정에서 넣어 주세요)'}</div></div>
+      <div class="min-w-0"><div class="font-bold flex items-center gap-1.5">${esc(x.name)}${x.active === false ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-extrabold">퇴사</span>' : ''}${x.working ? '<span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-extrabold">근무 중</span>' : ''}${x.missing ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[11px] font-extrabold">퇴근 미기록 ${x.missing}</span>` : ''}</div><div class="text-xs text-slate-400">${x.phone ? esc(x.phone) : '출퇴근 번호 없음 (설정에서 넣어 주세요)'}</div></div>
       <div class="ml-auto text-right tabular-nums"><div class="font-extrabold">${wkMin(x.minutes)}</div><div class="text-xs text-slate-400">${x.days}일</div></div></div>`).join('')
     : '<p class="py-4 text-sm text-slate-500">아직 출퇴근 번호가 등록된 직원이 없어요. 설정 → 직원 명단에서 휴대폰 번호를 넣어 주세요.</p>';
   // 날짜별
@@ -2566,7 +2566,9 @@ const PAL = { 파랑: ['#2B5FC7', '#fff'], 남색: ['#1A2744', '#fff'], 빨강: 
 const roleColorOf = (r) => PAL[(ROLE_COLORS[r]) || (D && D.roleColors && D.roleColors[r])] || PAL['회색'];
 const roleChip = (r, extra = '') => r ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-extrabold ${extra}" style="background:${roleColorOf(r)[0]};color:${roleColorOf(r)[1]}">${esc(r)}</span>` : '<span class="text-[11px] text-slate-400">직책 없음</span>';
 const roleOpts = (sel) => ['<option value="">직책 없음</option>', ...ROLES.map((r) => `<option ${r === sel ? 'selected' : ''}>${esc(r)}</option>`)].join('');
-function applyStaff(r) { STAFF = r.staff; ROLES = r.roles || ROLES; ROLE_COLORS = r.roleColors || ROLE_COLORS; COLOR_NAMES = r.colorNames || COLOR_NAMES; if (D) D.roleColors = ROLE_COLORS; renderStaff(STAFF); }
+let LEFT = [];
+const leftNames = () => new Set([...(LEFT || []).map((x) => x.name), ...((D && D.staffLeft) || [])]);
+function applyStaff(r) { STAFF = r.staff; LEFT = r.left || LEFT; ROLES = r.roles || ROLES; ROLE_COLORS = r.roleColors || ROLE_COLORS; COLOR_NAMES = r.colorNames || COLOR_NAMES; if (D) D.roleColors = ROLE_COLORS; renderStaff(STAFF); }
 function renderStaff(list) {
   if (D) D.staff = list.map((s) => ({ ...s, ...((D.staff || []).find((y) => y.name === s.name) || { today: 0, month: 0 }) }));
   $('role-colors').innerHTML = colorPick ? `<div class="mt-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50"><div class="text-xs font-bold text-slate-600 mb-1.5">'${esc(colorPick)}' 색 고르기</div><div class="flex flex-wrap gap-1.5">${COLOR_NAMES.map((c) => `<button data-c="${c}" class="rcol px-2.5 py-1 rounded-md text-[11px] font-extrabold ring-offset-1 ${ROLE_COLORS[colorPick] === c ? 'ring-2 ring-slate-900' : ''}" style="background:${PAL[c][0]};color:${PAL[c][1]}">${c}</button>`).join('')}</div></div>` : '';
@@ -2574,8 +2576,10 @@ function renderStaff(list) {
   $('role-list').innerHTML = ROLES.map((r) => `<span class="inline-flex items-center gap-0.5 pl-0.5 pr-1 py-0.5 rounded-lg bg-white border border-slate-200 text-xs font-bold"><button data-r="${esc(r)}" class="rpick px-2 py-0.5 rounded-md" style="background:${roleColorOf(r)[0]};color:${roleColorOf(r)[1]}" title="눌러서 색 바꾸기">${esc(r)}</button><button data-r="${esc(r)}" class="rrm p-0.5 rounded hover:bg-slate-100 text-slate-400 hover:text-rose-600" title="직책 빼기"><i data-lucide="x" class="w-3 h-3"></i></button></span>`).join('');
   $('staff-list').innerHTML = list.length ? list.map((s) => editing === s.id
     ? `<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 py-2.5"><input id="se-name" value="${esc(s.name)}" maxlength="20" class="w-full sm:w-auto sm:flex-1 min-w-0 px-3 py-2 rounded-lg border border-blue-400 text-sm font-bold outline-none"><select id="se-role" class="flex-1 sm:flex-none px-2 py-2 rounded-lg border border-slate-300 text-sm bg-white">${roleOpts(s.role)}</select><input id="se-phone" value="${esc(s.phone || '')}" inputmode="numeric" maxlength="13" placeholder="휴대폰 (출퇴근용)" class="flex-1 sm:flex-none sm:w-36 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-blue-400"><button data-id="${s.id}" class="sesave px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-extrabold">저장</button><button class="secancel px-2 py-2 rounded-lg text-xs font-bold text-slate-500">취소</button></div>`
-    : `<div class="flex items-center gap-2.5 py-2.5"><div class="flex flex-col -my-1 shrink-0"><button data-i="${list.indexOf(s)}" data-d="-1" class="smv p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20" ${list.indexOf(s) === 0 ? 'disabled' : ''} title="위로"><i data-lucide="chevron-up" class="w-4 h-4"></i></button><button data-i="${list.indexOf(s)}" data-d="1" class="smv p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20" ${list.indexOf(s) === list.length - 1 ? 'disabled' : ''} title="아래로"><i data-lucide="chevron-down" class="w-4 h-4"></i></button></div><span class="w-8 h-8 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0" style="background:${s.role ? roleColorOf(s.role)[0] : '#EEF2FF'};color:${s.role ? roleColorOf(s.role)[1] : '#1E3A8A'}">${esc(s.name[0])}</span><span class="font-bold whitespace-nowrap">${esc(s.name)}</span><span class="shrink-0 whitespace-nowrap">${roleChip(s.role)}</span>${s.phone ? `<span class="hidden sm:inline min-w-0 truncate whitespace-nowrap text-xs text-slate-400 tabular-nums">${esc(s.phone)}</span>` : '<span class="text-[11px] text-slate-300">출퇴근 번호 없음</span>'}${'view_pin' in s ? `<button data-id="${s.id}" data-n="${esc(s.name)}" class="svpin ml-auto shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-xs font-semibold ${s.view_pin ? 'text-slate-500 hover:bg-slate-100' : 'text-amber-700 bg-amber-50 hover:bg-amber-100'}">${s.view_pin ? '비번 바꾸기' : '비번 정하기'}</button>` : ''}<button data-id="${s.id}" class="sedit ${'view_pin' in s ? '' : 'ml-auto '}shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold text-blue-600 hover:bg-blue-50">수정</button><button data-id="${s.id}" data-n="${esc(s.name)}" class="srm p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="명단에서 빼기"><i data-lucide="x" class="w-4 h-4"></i></button></div>`).join('')
+    : `<div class="flex items-center gap-2.5 py-2.5"><div class="flex flex-col -my-1 shrink-0"><button data-i="${list.indexOf(s)}" data-d="-1" class="smv p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20" ${list.indexOf(s) === 0 ? 'disabled' : ''} title="위로"><i data-lucide="chevron-up" class="w-4 h-4"></i></button><button data-i="${list.indexOf(s)}" data-d="1" class="smv p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20" ${list.indexOf(s) === list.length - 1 ? 'disabled' : ''} title="아래로"><i data-lucide="chevron-down" class="w-4 h-4"></i></button></div><span class="w-8 h-8 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0" style="background:${s.role ? roleColorOf(s.role)[0] : '#EEF2FF'};color:${s.role ? roleColorOf(s.role)[1] : '#1E3A8A'}">${esc(s.name[0])}</span><span class="font-bold whitespace-nowrap">${esc(s.name)}</span><span class="shrink-0 whitespace-nowrap">${roleChip(s.role)}</span>${s.phone ? `<span class="hidden sm:inline min-w-0 truncate whitespace-nowrap text-xs text-slate-400 tabular-nums">${esc(s.phone)}</span>` : '<span class="text-[11px] text-slate-300">출퇴근 번호 없음</span>'}${'view_pin' in s ? `<button data-id="${s.id}" data-n="${esc(s.name)}" class="svpin ml-auto shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-xs font-semibold ${s.view_pin ? 'text-slate-500 hover:bg-slate-100' : 'text-amber-700 bg-amber-50 hover:bg-amber-100'}">${s.view_pin ? '비번 바꾸기' : '비번 정하기'}</button>` : ''}<button data-id="${s.id}" class="sedit ${'view_pin' in s ? '' : 'ml-auto '}shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-xs font-bold text-blue-600 hover:bg-blue-50">수정</button><button data-id="${s.id}" data-n="${esc(s.name)}" class="srm p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="퇴사 처리 (기록은 남아요)"><i data-lucide="x" class="w-4 h-4"></i></button></div>`).join('')
     : '<p class="py-4 text-sm text-slate-500">아직 아무도 없어요. 아래에서 추가해 주세요.</p>';
+  // 퇴사한 직원: 기록은 그대로, 다시 넣을 수 있다
+  $('staff-list').insertAdjacentHTML('beforeend', LEFT.length ? `<div class="mt-2 pt-3 border-t border-slate-200"><div class="text-xs font-extrabold text-slate-500">퇴사한 직원 ${LEFT.length}명 <span class="font-semibold text-slate-400">· 출근부·처리 기록은 그대로 남아요</span></div>${LEFT.map((s) => `<div class="flex items-center gap-2.5 py-2"><span class="font-bold text-slate-400">${esc(s.name)}</span>${roleChip(s.role, 'opacity-60')}<span class="text-xs text-slate-400 tabular-nums">${s.left_on ? `${mdy(s.left_on)} 퇴사` : '퇴사'}</span><button data-id="${s.id}" data-n="${esc(s.name)}" class="srestore ml-auto px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">다시 넣기</button></div>`).join('')}</div>` : '');
   document.querySelectorAll('.sedit').forEach((b) => b.onclick = () => { editing = b.dataset.id; renderStaff(STAFF); $('se-name').focus(); });
   document.querySelectorAll('.svpin').forEach((b) => b.onclick = () => viewPinSheet(b.dataset.id, b.dataset.n, (STAFF.find((x) => x.id === b.dataset.id) || {}).view_pin));
   document.querySelectorAll('.smv').forEach((b) => b.onclick = async () => {
@@ -2593,8 +2597,12 @@ function renderStaff(list) {
     if (!confirm(`'${b.dataset.r}' 직책을 목록에서 뺄까요? 이미 이 직책인 직원은 그대로예요.`)) return;
     try { applyStaff(await crm('rolesSave', { roles: ROLES.filter((r) => r !== b.dataset.r) })); } catch (e) { toast(e.message); }
   });
+  document.querySelectorAll('.srestore').forEach((b) => b.onclick = async () => {
+    if (!confirm(`${b.dataset.n}님을 다시 직원 명단에 넣을까요?`)) return;
+    try { applyStaff(await crm('staffRestore', { id: b.dataset.id })); if (D) renderDash(); toast('다시 넣었어요'); } catch (e) { toast(e.message); }
+  });
   document.querySelectorAll('.srm').forEach((b) => b.onclick = async () => {
-    if (!confirm(`${b.dataset.n}님을 명단에서 뺄까요? 처리 기록은 그대로 남아요.`)) return;
+    if (!confirm(`${b.dataset.n}님을 퇴사 처리할까요? 명단에서만 빠지고 출근부·처리 기록은 그대로 남아요. 나중에 다시 넣을 수 있어요.`)) return;
     try { applyStaff(await crm('staffRemove', { id: b.dataset.id })); if (D) renderDash(); } catch (e) { toast(e.message); }
   });
   icons();
@@ -3076,7 +3084,7 @@ function renderDetail(r) {
   // 담당 바꾸기 (휴대폰): PC 회원 창과 같은 저장
   const dTr = $('d-trainer');
   if (dTr) {
-    if (!rgStaff().length) crm('staffList', {}).then((x) => { RG_STAFF = x.staff; const s2 = $('d-trainer'); if (s2) s2.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }).catch(() => {});
+    if (!rgStaff().length) crm('staffList', {}).then((x) => { RG_STAFF = x.staff; LEFT = x.left || LEFT; const s2 = $('d-trainer'); if (s2) s2.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }).catch(() => {});
     dTr.onchange = async () => { const v = dTr.value; dTr.disabled = true;
       try { const x = await crm('memberInfo', { id: m.id, trainer: v, staff: lastStaff.get() || '' }); m.trainer = x.member ? x.member.trainer : v || null; toast(v ? `담당을 ${v}(으)로 바꿨어요` : '담당을 비웠어요'); }
       catch (e) { toast(e.message); dTr.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }
@@ -3511,7 +3519,7 @@ function mpRender(r) {
   // 담당 바꾸기: 직원 목록 드롭다운에서 고르면 바로 저장
   const trSel = box.querySelector('#mp-trainer');
   if (trSel) {
-    if (!rgStaff().length) crm('staffList', {}).then((r) => { RG_STAFF = r.staff; const s2 = box.querySelector('#mp-trainer'); if (s2) s2.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }).catch(() => {});
+    if (!rgStaff().length) crm('staffList', {}).then((r) => { RG_STAFF = r.staff; LEFT = r.left || LEFT; const s2 = box.querySelector('#mp-trainer'); if (s2) s2.innerHTML = mpTrainerOpts(m.trainer || m.counselor); }).catch(() => {});
     trSel.onchange = async () => {
       const v = trSel.value; trSel.disabled = true;
       try { const r = await crm('memberInfo', { id: m.id, trainer: v, staff: lastStaff.get() || '' }); m.trainer = r.member ? r.member.trainer : v || null; toast(v ? `담당을 ${v}(으)로 바꿨어요` : '담당을 비웠어요'); }
@@ -3798,7 +3806,8 @@ let RG = null, PRODUCTS = null, RG_STAFF = null, RG_INQ = null;
 function mpTrainerOpts(cur) {
   const names = rgStaff().map((x) => x.name).filter(Boolean), c = cur ? String(cur) : '';
   const list = c && !names.includes(c) ? [c, ...names] : names;
-  return `<option value="">담당 없음</option>` + list.map((n) => `<option value="${esc(n)}" ${n === c ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  const gone = leftNames();
+  return `<option value="">담당 없음</option>` + list.map((n) => `<option value="${esc(n)}" ${n === c ? 'selected' : ''}>${esc(n)}${!names.includes(n) && gone.has(n) ? ' (퇴사)' : ''}</option>`).join('');
 }
 const rgStaff = () => (D && D.staff) || RG_STAFF || [];
 const RG_CATS = [['헬스 기간권', '헬스'], ['GX 무제한', 'GX'], ['PT', 'PT'], ['체험', '체험'], ['부가', '락커·운동복'], ['직접', '직접 입력']];
