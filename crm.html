@@ -1060,7 +1060,7 @@ function token() { const k = keptToken(); if (k) return k; try { return sessionS
 // CRM 보기·고치기는 DB 옆 서울 서버(Supabase)로 보낸다. 노션 가져오기·로그인은 미국 서버(Vercel) 그대로.
 // 서울 서버가 대답을 못 하면 알아서 미국 서버로 다시 보낸다 (고치는 요청은 서버에 닿지 않았을 때만)
 const FAST = window.CRM_API_BASE ? null : 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/crm';
-const SEOUL_ONLY = ['msgSend']; // 문자 업체(솔라피)는 국외 서버에서 보내는 문자를 막는다 → 꼭 서울 서버에서 보내게
+const SEOUL_ONLY = ['msgSend', 'msgAutoTest']; // 문자 업체(솔라피)는 국외 서버에서 보내는 문자를 막는다 → 꼭 서울 서버에서 보내게
 const VIA_US = ['notionSync', 'pushKey', 'pushSubscribe', 'pushTest', 'reportPush']; // 출석 알림은 입실 태블릿과 같은 미국 서버에서
 let REV = null, tdStale = false, detailSig = ''; // REV: 서버가 알려 준 '마지막으로 바뀐 시각' (다른 기기에서 바뀐 것을 알아채는 데 쓴다)
 async function call(path, body) {
@@ -2489,12 +2489,13 @@ async function loadMsg() { try { MSG = await crm('msgList'); renderMsg(); } catc
 function renderMsg() {
   const M = MSG, ST = { '발송': 'text-blue-600', '실패': 'text-rose-600', '취소': 'text-slate-400', '지남': 'text-slate-400' };
   $('msg-conn').className = `ml-auto text-[11px] font-bold px-2 py-0.5 rounded ${M.connected ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`;
-  $('msg-conn').textContent = M.connected ? (M.templateReady ? '솔라피 연결됨' : '솔라피 연결됨 · 알림톡 템플릿 심사 전') : '솔라피 연결 전';
+  $('msg-conn').textContent = (M.connected ? (M.templateReady ? '솔라피 연결됨' : '솔라피 연결됨 · 알림톡 템플릿 심사 전') : '솔라피 연결 전') + (M.autoOn ? ' · 알림톡 자동 발송 켜짐' : ' · 알림톡 자동 발송 꺼짐');
   const row = (m, pick) => `<label class="flex items-start gap-3 py-2.5 ${pick ? 'cursor-pointer' : ''}">${pick ? `<input type="checkbox" class="mg-k mt-1 w-4 h-4" value="${m.id}" checked>` : ''}
       <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(m.name || '')}</strong><span class="text-xs text-slate-500 tabular-nums">${esc(m.phone || '')}</span><span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${m.channel === '알림톡' ? 'bg-yellow-100 text-yellow-800' : 'bg-slate-100 text-slate-600'}">${esc(m.channel)}</span>${pick ? '' : `<span class="text-[11px] font-bold ${ST[m.status] || ''}">${esc(m.status)}${m.error ? ` · ${esc(m.error)}` : ''}</span>`}</div>
       <p class="text-[11px] text-slate-500 mt-0.5">${esc(m.title)}</p><p class="mt-1 text-[13px] text-slate-700 whitespace-pre-line">${esc(m.body)}</p></div></label>`;
   const pend = M.pending || [], rec = (M.recent || []).slice(0, 20);
-  $('msg-box').innerHTML = `${pend.length ? `<div class="divide-y divide-slate-100">${pend.map((m) => row(m, true)).join('')}</div>
+  const test = M.connected && M.templateReady ? `<div class="mb-3 flex items-center gap-2 flex-wrap"><button id="mg-test" class="px-3 py-2 rounded-xl bg-yellow-100 text-yellow-900 text-xs font-extrabold">알림톡 시험 보내기</button><span class="text-[11px] text-slate-500">승인된 템플릿을 한 건씩 대표님 폰으로만 보내요. 회원에게는 안 가요.</span></div>` : '';
+  $('msg-box').innerHTML = `${test}${pend.length ? `<div class="divide-y divide-slate-100">${pend.map((m) => row(m, true)).join('')}</div>
       <div class="mt-3 flex items-center gap-2 flex-wrap"><button id="mg-send" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold" ${M.connected ? '' : 'disabled style="opacity:.4"'}>확인하고 보내기</button><button id="mg-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold">고른 분 빼기</button>
       <span class="text-[11px] text-slate-500">${M.adHours ? '' : '(광고) 문자는 오전 10시~저녁 8시에만 나가요. 그 밖에는 명단에 남아 있어요. '}보내기 직전에 등록·결과를 다시 확인해서 뺄 분은 빼요.</span></div>`
     : '<p class="text-sm text-slate-500">오늘 보낼 분이 없어요.</p>'}
@@ -2502,12 +2503,13 @@ function renderMsg() {
   const picked = () => [...document.querySelectorAll('.mg-k')].filter((x) => x.checked).map((x) => +x.value);
   if ($('mg-cancel')) $('mg-cancel').onclick = async () => { const ids = picked(); if (!ids.length) return toast('뺄 분을 골라 주세요'); try { MSG = await crm('msgCancel', { ids }); renderMsg(); toast(`${ids.length}분 뺐어요`); } catch (e) { toast(e.message); } };
   if ($('mg-send')) $('mg-send').onclick = () => { const ids = picked(); if (!ids.length) return toast('보낼 분을 골라 주세요'); msgConfirm(ids); };
+  if ($('mg-test')) $('mg-test').onclick = () => msgConfirm([], true);
 }
-function msgConfirm(ids) {
+function msgConfirm(ids, test) {
   const owners = ((D && D.staff) || STAFF || []).filter((x) => /대표/.test(x.role || ''));
   const w = document.createElement('div');
   w.className = 'fixed inset-0 z-[60] bg-slate-900/50 flex items-end sm:items-center justify-center p-4';
-  w.innerHTML = `<div class="w-full max-w-sm bg-white rounded-2xl p-5"><div class="text-base font-extrabold">${ids.length}분께 보낼까요?</div><p class="mt-1 text-xs text-slate-500">보내면 되돌릴 수 없어요. 대표님 PIN을 넣어 주세요.</p>
+  w.innerHTML = `<div class="w-full max-w-sm bg-white rounded-2xl p-5"><div class="text-base font-extrabold">${test ? '알림톡을 대표님 폰으로 시험 발송할까요?' : `${ids.length}분께 보낼까요?`}</div><p class="mt-1 text-xs text-slate-500">${test ? '승인된 템플릿마다 한 건씩 가요. 회원에게는 안 가요.' : '보내면 되돌릴 수 없어요.'} 대표님 PIN을 넣어 주세요.</p>
     <select class="mc-n mt-3 w-full px-3 py-3 rounded-xl border border-slate-300 text-base font-bold bg-white">${owners.map((x) => `<option>${esc(x.name)}</option>`).join('')}</select>
     <input class="mc-p mt-2 w-full px-4 py-3 rounded-xl border border-slate-300 text-lg font-extrabold tracking-[.4em] text-center outline-none focus:border-blue-600" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
     <p class="mc-e hidden mt-2 text-sm font-bold text-rose-600"></p>
@@ -2519,6 +2521,7 @@ function msgConfirm(ids) {
   q('.mc-ok').onclick = async () => {
     const b = q('.mc-ok'); b.disabled = true; b.textContent = '보내는 중…';
     try {
+      if (test) { const t = await crm('msgAutoTest', { name: q('.mc-n').value, pin: q('.mc-p').value }); w.remove(); toast(`시험 ${t.sent}건 보냈어요${t.failed && t.failed.length ? ` · 실패: ${t.failed.join(', ')}` : ''}`); return; }
       const r = await crm('msgSend', { ids, name: q('.mc-n').value, pin: q('.mc-p').value });
       w.remove(); MSG = r; renderMsg();
       toast(`${r.sent}건 보냈어요${r.failed ? ` · ${r.failed}건 실패` : ''}${r.skipped ? ` · ${r.skipped}건 뺌` : ''}${r.held ? ` · ${r.held}건은 시간이 맞지 않아 남겨 뒀어요` : ''}`);
