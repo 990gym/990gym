@@ -223,6 +223,7 @@
   .form-select option { background: #1e4aaa; }
   .form-submit { background: var(--white); color: var(--blue); border: none; padding: 1rem; border-radius: 999px !important; font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: 4px; margin-top: 0.3rem; transition: background 0.15s; }
   .form-submit:hover { background: #f0f4ff; }
+  .form-consent{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.8);text-align:left;cursor:pointer}.form-consent input{margin-top:3px;flex:none;width:16px;height:16px}
   .form-note { font-size: 0.72rem; color: rgba(255,255,255,0.45); line-height: 1.6; word-break: keep-all; }
 
   /* FOOTER */
@@ -562,6 +563,8 @@
       <div class="form-group"><label class="form-label">이름</label><input type="text" class="form-input" id="inquiry-name" placeholder="성함"></div>
       <div class="form-group"><label class="form-label">연락처</label><input type="tel" class="form-input" id="inquiry-phone" placeholder="010-0000-0000"></div>
     </div>
+    <label class="form-consent"><input type="checkbox" id="inquiry-privacy"> <span><b>[필수]</b> 상담 연락을 위해 이름·연락처를 수집하고, 상담이 끝난 뒤 1년간 보관하는 데 동의합니다.</span></label>
+    <label class="form-consent"><input type="checkbox" id="inquiry-marketing"> <span><b>[선택]</b> 990짐의 이벤트·방문 안내 등 광고성 정보를 문자로 받는 데 동의합니다. 동의하지 않아도 상담은 받으실 수 있고, 언제든 수신거부할 수 있어요.</span></label>
     <button class="form-submit" onclick="handleSubmit()">상담 신청하기 →</button>
     <p class="form-note">개인정보는 상담 목적으로만 사용되며, 관련 법령에 따라 안전하게 보호됩니다.</p>
   </div>
@@ -925,8 +928,10 @@ async function handleSubmit() {
   var phone = document.getElementById('inquiry-phone').value.trim();
   if (!name) { alert('이름을 입력해주세요.'); return; }
   if (!phone) { alert('연락처를 입력해주세요.'); return; }
+  if (!document.getElementById('inquiry-privacy').checked) { alert('상담 연락을 위해 [필수] 개인정보 수집에 동의해주세요.'); return; }
+  var mkt = document.getElementById('inquiry-marketing').checked;
   try {
-    await fetch('https://twwpxtveupsqwenkprdw.supabase.co/rest/v1/inquiries', {
+    var res = await fetch('https://twwpxtveupsqwenkprdw.supabase.co/rest/v1/inquiries', {
       method: 'POST',
       headers: {
         'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3d3B4dHZldXBzcXdlbmtwcmR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NTcyNjYsImV4cCI6MjA4OTIzMzI2Nn0.uoDrUFNiLhDVTHDeGOWPBeQCeI5kzTOP678r9rLbioM',
@@ -934,12 +939,15 @@ async function handleSubmit() {
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
-      body: JSON.stringify({ name: name, phone: phone })
+      body: JSON.stringify({ name: name, phone: phone, privacy_agreed: true, marketing_consent: mkt, consent_at: new Date().toISOString() })
     });
+    if (!res.ok) throw new Error('inquiry ' + res.status);
     T990('inquiry');
     alert('상담 신청이 완료되었습니다!\n담당자가 빠르게 연락드리겠습니다. 감사합니다!');
     document.getElementById('inquiry-name').value = '';
     document.getElementById('inquiry-phone').value = '';
+    document.getElementById('inquiry-privacy').checked = false;
+    document.getElementById('inquiry-marketing').checked = false;
   } catch(e) {
     alert('오류가 발생했습니다. 다시 시도해주세요.');
   }

@@ -687,6 +687,10 @@
         </div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">오늘 보낼 문의 안내</strong><span class="text-[11px] font-bold text-slate-500">대표님이 확인하고 보내기를 눌러야 나가요</span><span id="msg-conn" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded"></span></div>
+        <div id="msg-box" class="p-5 text-sm text-slate-500">불러오는 중…</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100 text-sm font-extrabold">단계별 규칙 · 1 유입 · 2 체험 · 3 신규 · 4 미출석 · 5 만료 예정 · 6 만료·이탈</div>
         <div id="auto-rules" class="divide-y divide-slate-100"></div>
       </div>
@@ -1056,12 +1060,13 @@ function token() { const k = keptToken(); if (k) return k; try { return sessionS
 // CRM 보기·고치기는 DB 옆 서울 서버(Supabase)로 보낸다. 노션 가져오기·로그인은 미국 서버(Vercel) 그대로.
 // 서울 서버가 대답을 못 하면 알아서 미국 서버로 다시 보낸다 (고치는 요청은 서버에 닿지 않았을 때만)
 const FAST = window.CRM_API_BASE ? null : 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/crm';
+const SEOUL_ONLY = ['msgSend']; // 문자 업체(솔라피)는 국외 서버에서 보내는 문자를 막는다 → 꼭 서울 서버에서 보내게
 const VIA_US = ['notionSync', 'pushKey', 'pushSubscribe', 'pushTest', 'reportPush']; // 출석 알림은 입실 태블릿과 같은 미국 서버에서
 let REV = null, tdStale = false, detailSig = ''; // REV: 서버가 알려 준 '마지막으로 바뀐 시각' (다른 기기에서 바뀐 것을 알아채는 데 쓴다)
 async function call(path, body) {
   const t = token();
   if (path === 'crm' && REV && body.action !== 'rev' && READS.includes(body.action)) body = { ...body, rev: REV };
-  const opt = { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(body) };
+  const opt = { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(SEOUL_ONLY.includes(body.action) ? { 'x-region': 'ap-northeast-2' } : {}) }, body: JSON.stringify(body) };
   let res = null;
   if (path === 'crm' && FAST && !VIA_US.includes(body.action)) {
     const read = READS.includes(body.action);
@@ -1078,7 +1083,7 @@ async function call(path, body) {
   return data;
 }
 // 보기 요청 목록 (서울 서버가 안 될 때 미국 서버로 다시 보내도 되는 것)
-const READS = ['rev', 'pushKey', 'pushWho', 'memberAttendance', 'smsTemplates', 'doneLog', 'renewEngine', 'renewCheck', 'todayQueue', 'products', 'regInquiries', 'dashboard', 'members', 'member', 'revenue', 'salesDays', 'salesYear', 'reportV2', 'report', 'inquiryList', 'ptBoard', 'lockerBoard', 'msgRules', 'staffList', 'financeGet', 'attendanceDay', 'subSearch', 'staffAttendance'];
+const READS = ['rev', 'pushKey', 'pushWho', 'memberAttendance', 'smsTemplates', 'doneLog', 'renewEngine', 'renewCheck', 'todayQueue', 'products', 'regInquiries', 'dashboard', 'members', 'member', 'revenue', 'salesDays', 'salesYear', 'reportV2', 'report', 'inquiryList', 'ptBoard', 'lockerBoard', 'msgRules', 'msgList', 'staffList', 'financeGet', 'attendanceDay', 'subSearch', 'staffAttendance'];
 // 프리 트레이너 보기 전용: 사람 탭에서 보는 요청만 보낸다 (서버도 같은 목록으로 막는다)
 const VIEW_KEY = 'crm_view';
 const VIEW_OK = ['rev', 'viewMe', 'members', 'member', 'memberAttendance', 'lockerBoard', 'staffList', 'dashboard', 'pushKey', 'pushWho', 'pushSubscribe', 'pushTest'];
@@ -2452,6 +2457,7 @@ let autoLoaded = false, AUTO = null;
 async function loadAuto() {
   autoLoaded = true;
   loadSms();
+  loadMsg();
   try { AUTO = await crm('msgRules'); renderAuto(); } catch (e) { $('auto-rules').innerHTML = `<p class="p-5 text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; }
 }
 let SMS = null;
@@ -2468,7 +2474,7 @@ function renderAuto() {
   const tasks = ((D && D.tasks) || []).filter((t) => !t.engine);
   const pick = tasks.filter((t) => t.in_gym).slice(0, 3);
   $('auto-staff').innerHTML = (pick.length ? pick : tasks.filter((t) => t.group === '지금 바로').slice(0, 3)).map((t) => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">${esc(t.name)}님 ${t.in_gym ? '출석' : '오시면'} · ${esc(t.stage)} ${esc(t.tag)} → <strong>${esc(t.action)}</strong></div>`).join('') || '<p class="text-xs text-slate-500">지금은 챙길 분이 없어요.</p>';
-  const TY = { '자동 발송': 'bg-blue-600 text-white', '직원 할 일': 'bg-slate-900 text-white', '자동 + 할 일': 'bg-purple-900 text-white' };
+  const TY = { '자동 발송': 'bg-blue-600 text-white', '직원 할 일': 'bg-slate-900 text-white', '자동 + 할 일': 'bg-purple-900 text-white', '대표 확인 후 발송': 'bg-blue-600 text-white', '직원 할 일 + 대표 확인 후 문자': 'bg-purple-900 text-white' };
   $('auto-rules').innerHTML = A.rules.map((r) => `<div class="px-5 py-4 flex items-start gap-3">
       <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold ${TY[r.type] || 'bg-slate-100'}">${r.type}</span>
       <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(r.title)}</strong><span class="text-[11px] font-bold text-slate-500">${esc(r.stage)}</span></div><p class="text-[13px] text-slate-600 mt-0.5">${esc(r.body)}</p></div>
@@ -2476,6 +2482,49 @@ function renderAuto() {
       <label class="shrink-0 relative inline-flex items-center cursor-pointer mt-0.5"><input type="checkbox" data-k="${r.key}" class="art sr-only peer" ${r.enabled ? 'checked' : ''}><span class="w-10 h-6 rounded-full bg-slate-200 peer-checked:bg-blue-600 transition-colors"></span><span class="absolute left-1 top-1 w-4 h-4 rounded-full bg-white transition-transform peer-checked:translate-x-4"></span></label>
     </div>`).join('');
   document.querySelectorAll('.art').forEach((el) => el.onchange = () => saveAuto(el.dataset.k, null, el.checked));
+}
+// ── 문의 안내 문자·알림톡: 대표 확인 후 발송 ──
+let MSG = null;
+async function loadMsg() { try { MSG = await crm('msgList'); renderMsg(); } catch (e) { $('msg-box').innerHTML = `<p class="text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; } }
+function renderMsg() {
+  const M = MSG, ST = { '발송': 'text-blue-600', '실패': 'text-rose-600', '취소': 'text-slate-400', '지남': 'text-slate-400' };
+  $('msg-conn').className = `ml-auto text-[11px] font-bold px-2 py-0.5 rounded ${M.connected ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`;
+  $('msg-conn').textContent = M.connected ? (M.templateReady ? '솔라피 연결됨' : '솔라피 연결됨 · 알림톡 템플릿 심사 전') : '솔라피 연결 전';
+  const row = (m, pick) => `<label class="flex items-start gap-3 py-2.5 ${pick ? 'cursor-pointer' : ''}">${pick ? `<input type="checkbox" class="mg-k mt-1 w-4 h-4" value="${m.id}" checked>` : ''}
+      <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(m.name || '')}</strong><span class="text-xs text-slate-500 tabular-nums">${esc(m.phone || '')}</span><span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${m.channel === '알림톡' ? 'bg-yellow-100 text-yellow-800' : 'bg-slate-100 text-slate-600'}">${esc(m.channel)}</span>${pick ? '' : `<span class="text-[11px] font-bold ${ST[m.status] || ''}">${esc(m.status)}${m.error ? ` · ${esc(m.error)}` : ''}</span>`}</div>
+      <p class="text-[11px] text-slate-500 mt-0.5">${esc(m.title)}</p><p class="mt-1 text-[13px] text-slate-700 whitespace-pre-line">${esc(m.body)}</p></div></label>`;
+  const pend = M.pending || [], rec = (M.recent || []).slice(0, 20);
+  $('msg-box').innerHTML = `${pend.length ? `<div class="divide-y divide-slate-100">${pend.map((m) => row(m, true)).join('')}</div>
+      <div class="mt-3 flex items-center gap-2 flex-wrap"><button id="mg-send" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold" ${M.connected ? '' : 'disabled style="opacity:.4"'}>확인하고 보내기</button><button id="mg-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold">고른 분 빼기</button>
+      <span class="text-[11px] text-slate-500">${M.adHours ? '' : '(광고) 문자는 오전 10시~저녁 8시에만 나가요. 그 밖에는 명단에 남아 있어요. '}보내기 직전에 등록·결과를 다시 확인해서 뺄 분은 빼요.</span></div>`
+    : '<p class="text-sm text-slate-500">오늘 보낼 분이 없어요.</p>'}
+    ${rec.length ? `<details class="mt-4"><summary class="text-xs font-extrabold text-slate-600 cursor-pointer">최근 30일 기록 ${M.recent.length}건</summary><div class="divide-y divide-slate-100">${rec.map((m) => row(m, false)).join('')}</div></details>` : ''}`;
+  const picked = () => [...document.querySelectorAll('.mg-k')].filter((x) => x.checked).map((x) => +x.value);
+  if ($('mg-cancel')) $('mg-cancel').onclick = async () => { const ids = picked(); if (!ids.length) return toast('뺄 분을 골라 주세요'); try { MSG = await crm('msgCancel', { ids }); renderMsg(); toast(`${ids.length}분 뺐어요`); } catch (e) { toast(e.message); } };
+  if ($('mg-send')) $('mg-send').onclick = () => { const ids = picked(); if (!ids.length) return toast('보낼 분을 골라 주세요'); msgConfirm(ids); };
+}
+function msgConfirm(ids) {
+  const owners = ((D && D.staff) || STAFF || []).filter((x) => /대표/.test(x.role || ''));
+  const w = document.createElement('div');
+  w.className = 'fixed inset-0 z-[60] bg-slate-900/50 flex items-end sm:items-center justify-center p-4';
+  w.innerHTML = `<div class="w-full max-w-sm bg-white rounded-2xl p-5"><div class="text-base font-extrabold">${ids.length}분께 보낼까요?</div><p class="mt-1 text-xs text-slate-500">보내면 되돌릴 수 없어요. 대표님 PIN을 넣어 주세요.</p>
+    <select class="mc-n mt-3 w-full px-3 py-3 rounded-xl border border-slate-300 text-base font-bold bg-white">${owners.map((x) => `<option>${esc(x.name)}</option>`).join('')}</select>
+    <input class="mc-p mt-2 w-full px-4 py-3 rounded-xl border border-slate-300 text-lg font-extrabold tracking-[.4em] text-center outline-none focus:border-blue-600" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <p class="mc-e hidden mt-2 text-sm font-bold text-rose-600"></p>
+    <button class="mc-ok mt-3 w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-extrabold">보내기</button><button class="mc-x mt-1 w-full py-2.5 text-sm font-bold text-slate-500">취소</button></div>`;
+  document.body.appendChild(w);
+  const q = (c) => w.querySelector(c), err = (m) => { q('.mc-e').textContent = m; q('.mc-e').classList.toggle('hidden', !m); };
+  if (!owners.length) err('직원 명단에 대표가 없어요');
+  q('.mc-x').onclick = () => w.remove();
+  q('.mc-ok').onclick = async () => {
+    const b = q('.mc-ok'); b.disabled = true; b.textContent = '보내는 중…';
+    try {
+      const r = await crm('msgSend', { ids, name: q('.mc-n').value, pin: q('.mc-p').value });
+      w.remove(); MSG = r; renderMsg();
+      toast(`${r.sent}건 보냈어요${r.failed ? ` · ${r.failed}건 실패` : ''}${r.skipped ? ` · ${r.skipped}건 뺌` : ''}${r.held ? ` · ${r.held}건은 시간이 맞지 않아 남겨 뒀어요` : ''}`);
+      D = null; loadDash().catch(() => {});
+    } catch (e) { err(e.message); b.disabled = false; b.textContent = '보내기'; }
+  };
 }
 async function saveAuto(key, attend, on) {
   const rules = AUTO.rules.map((r) => ({ key: r.key, enabled: r.key === key ? on : r.enabled }));
