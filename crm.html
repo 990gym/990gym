@@ -3504,10 +3504,10 @@ function mpOpen(r) { MP.open = true; MP.id = r.member.id; MP.att = null; MP.mont
 function mpClose(back = true) { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; if (back) mpReturn(); else MP_BACK = null; if (AT_BACK) { if (back) atBack(); else { AT_BACK = null; document.body.classList.remove('at-under'); $('att-modal').classList.add('hidden'); } } }
 async function mpRefresh() { if (!MP.open) return; try { renderDetail(await crm('member', { id: MP.id })); mpLoadAtt(MP.month); } catch (e) { toast(e.message); } }
 function mpPrefetchAtt(id) { const month = addDaysISO(0).slice(0, 7); const p = crm('memberAttendance', { id, month }); p.catch(() => {}); MP.pre = { id, month, at: Date.now(), p }; }
-async function mpLoadAtt(month) {
+async function mpLoadAtt(month) { // 미리 부른 출석이 실패했으면 한 번 더 부른다
   const id = MP.id, pre = MP.pre; MP.pre = null;
   const usePre = pre && pre.id === id && (!month || month === pre.month) && Date.now() - pre.at < 15000;
-  try { const a = await (usePre ? pre.p : crm('memberAttendance', month ? { id, month } : { id, month: addDaysISO(0).slice(0, 7) })); if (!MP.open || MP.id !== id) return; MP.att = a; MP.month = a.month; mpDrawAtt(); mpDrawKpiAtt(); }
+  try { const fresh = () => crm('memberAttendance', month ? { id, month } : { id, month: addDaysISO(0).slice(0, 7) }); const a = await (usePre ? pre.p.catch(fresh) : fresh()); if (!MP.open || MP.id !== id) return; MP.att = a; MP.month = a.month; mpDrawAtt(); mpDrawKpiAtt(); }
   catch (e) { const el = $('mp-att'); if (el) el.innerHTML = `<p class="mp-empty">${esc(e.message)}</p>`; }
 }
 // 몇 번째 등록인지: 같은 종류(헬스·GX·PT·락커·운동복) 이용권 중 이것보다 먼저 등록한 게 몇 개인지
