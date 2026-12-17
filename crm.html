@@ -684,6 +684,7 @@
         <h2 class="text-2xl font-extrabold tracking-tight">문자 · 카톡 안내</h2>
         <div id="auto-state" class="mt-2 flex flex-wrap gap-1.5"></div>
       </div>
+      <div id="auto-balance" class="bg-white rounded-2xl border border-slate-200 shadow-card px-5 py-4 flex items-center gap-3 flex-wrap"><span class="text-sm text-slate-500">솔라피 잔액 불러오는 중…</span></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
         <div class="px-5 py-3 border-b border-slate-100"><strong class="text-base font-extrabold">카톡으로 자동으로 나가는 안내</strong><p class="text-xs text-slate-500 mt-0.5">직원이 할 일 없어요. 나가면 그분은 직원 할 일에서 빠져요.</p></div>
         <div id="auto-rules" class="divide-y divide-slate-100"></div>
@@ -2533,8 +2534,20 @@ function renderAuto() {
         <p class="text-[13px] text-slate-700 mt-0.5">${esc(r.when)}</p>${r.note ? `<p class="text-xs text-slate-500 mt-0.5">${esc(r.note)}</p>` : ''}</div>
       ${r.now != null ? `<span class="shrink-0 text-xs font-bold text-slate-500 mt-1">지금 ${r.now}명</span>` : ''}
     </div>`;
+  renderBalance(A.solapi);
   $('auto-rules').innerHTML = A.rules.filter((r) => r.group === 'auto').map(row).join('');
   $('auto-staff-rules').innerHTML = A.rules.filter((r) => r.group === 'staff').map(row).join('');
+}
+// 솔라피 잔액: 보기만 한다. 충전은 솔라피 공식 충전 화면에서 (990crm 안에서는 결제하지 않음)
+const SOLAPI_RECHARGE_URL = 'https://console.solapi.com/balance';
+function renderBalance(B) {
+  const btn = `<a href="${SOLAPI_RECHARGE_URL}" target="_blank" rel="noopener noreferrer" class="ml-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-extrabold">솔라피에서 충전하기</a>`;
+  if (!B || B.error) { $('auto-balance').innerHTML = `<div><strong class="text-base font-extrabold">솔라피 잔액</strong><p class="text-xs ${B ? 'text-rose-600' : 'text-slate-500'} mt-0.5">${B ? esc(B.error) : '솔라피 연결 전이에요'}</p></div>${btn}`; return; }
+  const low = B.balance < 3000, n = Math.floor(B.balance / 13);
+  $('auto-balance').innerHTML = `<div class="min-w-0"><strong class="text-base font-extrabold">솔라피 잔액</strong>
+      <p class="text-2xl font-extrabold tracking-tight ${low ? 'text-rose-600' : ''}">${B.balance.toLocaleString()}원</p>
+      <p class="text-xs text-slate-500 mt-0.5">카톡 안내 1건에 13원이라 약 ${n.toLocaleString()}건 보낼 수 있어요${low ? ' · 잔액이 적어요, 충전해 주세요' : ''}</p>
+      <p class="text-xs text-slate-500">${B.alertOn ? `잔액 알림 켜짐 (${B.alertAt.map((x) => x.toLocaleString() + '원').join(', ')} 아래로 내려가면 대표님께 알림)` : '잔액 알림 꺼짐 · 솔라피 충전 화면에서 켤 수 있어요'}</p></div>${btn}`;
 }
 // ── 문의 안내 문자·알림톡: 대표 확인 후 발송 ──
 let MSG = null;
