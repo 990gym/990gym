@@ -280,13 +280,14 @@
   .mp-rem { padding: 4px 10px; border-radius: 9px; font-size: 14px; font-weight: 700; white-space: nowrap; } .mp-tr.past { opacity: .62; }
   .mp-mini { font-size: 12px; font-weight: 600; color: #8B95A1; padding: 3px 6px; border-radius: 6px; opacity: .55; white-space: nowrap; } .mp-tr:hover .mp-mini { opacity: 1; } .mp-mini:hover { background: #E5E8EB; color: #333D4B; }
   .mp-tr .nm, .mp-tr .mp-btns { display: contents; }
+  .mp-tr .mp-hl { white-space: normal; max-width: 100%; } /* 홀딩 사유가 길어도 이용 기간 칸을 덮지 않게 */
   /* 폰: 회원권 줄을 3줄 x 3칸으로 (대표님 배치) — 1줄 재등록 | 시작 예정·홀딩 | 홀딩·수정 / 2줄 이름 | 시작일 | 남은 날 / 3줄 금액 | ~끝나는 날 */
   @media (max-width: 639px) {
     .mp-th, .mp-tr.r3 { grid-template-columns: minmax(0, 1fr) 88px 82px; column-gap: 8px; }
     .mp-tr.r3 { row-gap: 4px; align-items: center; } .mp-tr.r3 > div:first-child, .mp-tr.r3 .t, .mp-tr.r3 .p, .mp-tr.r3 .e { display: contents; }
     .mp-tr.r3 .mp-tag { grid-area: 1 / 1; justify-self: start; } .mp-tr.r3 :is(.mp-pb, .mp-hb) { grid-area: 1 / 2; justify-self: start; margin-left: 0 !important; }
     .mp-tr.r3 .nm { display: block; grid-area: 2 / 1; min-width: 0; font-size: 15.5px; font-weight: 700; word-break: keep-all; }
-    .mp-tr.r3 .s { grid-area: 3 / 1; margin-top: 0; min-width: 0; font-size: 12.5px; word-break: keep-all; } .mp-tr.r3 > div:first-child > :not(.t):not(.s) { grid-column: 1 / -1; grid-row: 4; }
+    .mp-tr.r3 .s { grid-area: 3 / 1; margin-top: 0; min-width: 0; font-size: 12.5px; word-break: keep-all; } .mp-tr.r3 > div:first-child > :not(.t):not(.s) { grid-column: 1 / -1; }
     .mp-tr.r3 :is(.pa, .pb) { font-size: 14px; white-space: nowrap; } .mp-tr.r3 .pa { grid-area: 2 / 2; } .mp-tr.r3 .pb { grid-area: 3 / 2; }
     .mp-tr.r3 .mp-btns { display: flex; gap: 4px; grid-area: 1 / 3; justify-self: end; } .mp-tr.r3 .mp-rem { grid-area: 2 / 3; justify-self: end; font-size: 14px; padding: 4px 8px; }
     .mp-tr.r3 .nm > span { white-space: nowrap; } .mp-tr.r3 .mp-hl { white-space: normal; justify-self: start; max-width: 100%; }
@@ -3522,7 +3523,7 @@ function mpRender(r) {
     const sub = [ln ? `${ln}번` : pendSet.has(p.id) ? '<span style="color:#B45309;font-weight:600">락커 번호 없음</span>' : '', isPT && p.trainer ? esc(p.trainer) : '', p.price_paid ? won(p.price_paid) : '', pay && pay.method ? esc(pay.method) : ''].filter(Boolean).join(' · ');
     const held = !past && HN && heldIds.has(p.id);
     const pend = !past && !held && p.status === '예정';
-    return `<div class="mp-tr r3${past ? ' past' : ''}${held ? ' held' : ''}"${pend ? ' style="background:#F5F9FF;outline:1.5px dashed #A9C4F2;outline-offset:-3px;border-radius:12px"' : ''}><div style="min-width:0"><div class="t"><span class="nm">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}</span>${held ? `<span class="mp-hb" style="background:#7C3AED;color:#fff;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${HN.started ? '홀딩 중' : '홀딩 예정'}</span>` : pend ? '<span class="mp-pb" style="background:#EAF1FD;color:#2B5FC7;border:1px solid #C9DAF8;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700">시작 예정</span>' : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div>${past ? '' : holdLine(p)}${pastHoldHtml(r, p.id, true)}</div>
+    return `<div class="mp-tr r3${past ? ' past' : ''}${held ? ' held' : ''}"${pend ? ' style="background:#F5F9FF;outline:1.5px dashed #A9C4F2;outline-offset:-3px;border-radius:12px"' : ''}><div style="min-width:0"><div class="t"><span class="nm">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}</span>${held ? `<span class="mp-hb" style="background:#7C3AED;color:#fff;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${HN.started ? '홀딩 중' : '홀딩 예정'}</span>` : pend ? '<span class="mp-pb" style="background:#EAF1FD;color:#2B5FC7;border:1px solid #C9DAF8;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700">시작 예정</span>' : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div>${past ? '' : holdLine(p)}${isPT ? '' : pastHoldHtml(r, p.id, true)}</div>
       <div class="p tabular-nums">${isPT ? `<span class="pa">${mpY(p.starts_on)}</span> <span class="pb">시작</span>` : `<span class="pa">${mpY(p.starts_on)}</span> <span class="pb">~ ${mpY(p.ends_on)}</span>`}</div>
       <div class="e">${past ? '' : `<span class="mp-btns">${pendSet.has(p.id) ? `<button class="mp-mini mp-plock" data-pid="${p.id}" style="opacity:1;color:#2B5FC7">락커 배정</button>` : `${!HN && canHold.has(p.id) ? '<button class="mp-mini mp-hold1">홀딩</button>' : ''}<button class="mp-mini mp-pedit" data-pid="${p.id}">수정</button>`}</span>`}${rem}</div></div>`; };
   // 홀딩: 같이 미뤄진 회원권 줄마다 기간·사유를 붙인다
