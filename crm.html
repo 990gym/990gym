@@ -1063,21 +1063,24 @@ if (window.Chart) { Chart.defaults.font.family = 'Pretendard, -apple-system, sys
 const KEEP = 'crm_keep_token';
 function keptToken() { try { const v = JSON.parse(localStorage.getItem(KEEP) || 'null'); return v && v.exp > Date.now() ? v.token : null; } catch (e) { return null; } }
 function token() { const k = keptToken(); if (k) return k; try { return sessionStorage.getItem('admin_token'); } catch (e) { return null; } }
-// CRM 보기·고치기는 DB 옆 서울 서버(Supabase)로 보낸다. 노션 가져오기·로그인은 미국 서버(Vercel) 그대로.
+// CRM 보기·고치기는 DB 옆 Supabase 서버(도쿄에서 실행)로 보낸다. 노션 가져오기·로그인은 미국 서버(Vercel) 그대로.
 // 서울 서버가 대답을 못 하면 알아서 미국 서버로 다시 보낸다 (고치는 요청은 서버에 닿지 않았을 때만)
 const FAST = window.CRM_API_BASE ? null : 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/crm';
 const SEOUL_ONLY = ['msgSend', 'msgAutoTest']; // 문자 업체(솔라피)는 국외 서버에서 보내는 문자를 막는다 → 꼭 서울 서버에서 보내게
+// 그 밖의 요청은 DB가 있는 도쿄(ap-northeast-1)에서 처리 → 서버가 DB를 부를 때마다 바다 건너 왕복하지 않게 (가까운 서울에서 돌면 DB 왕복이 매번 길어진다)
+const DB_REGION = 'ap-northeast-1';
 const VIA_US = ['notionSync', 'pushKey', 'pushSubscribe', 'pushTest', 'reportPush']; // 출석 알림은 입실 태블릿과 같은 미국 서버에서
 let REV = null, tdStale = false, detailSig = ''; // REV: 서버가 알려 준 '마지막으로 바뀐 시각' (다른 기기에서 바뀐 것을 알아채는 데 쓴다)
 async function call(path, body) {
   const t = token();
   if (path === 'crm' && REV && body.action !== 'rev' && READS.includes(body.action)) body = { ...body, rev: REV };
   const opt = { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(SEOUL_ONLY.includes(body.action) ? { 'x-region': 'ap-northeast-2' } : {}) }, body: JSON.stringify(body) };
+  const optFast = { ...opt, headers: { ...opt.headers, 'x-region': SEOUL_ONLY.includes(body.action) ? 'ap-northeast-2' : DB_REGION } }; // 미국 서버로 다시 보낼 땐 원래대로(opt)
   let res = null;
   if (path === 'crm' && FAST && !VIA_US.includes(body.action)) {
     const read = READS.includes(body.action);
     try {
-      res = await fetch(FAST, opt);
+      res = await fetch(FAST, optFast);
       if (res.status >= 500 && (read || [502, 503, 504, 546].includes(res.status))) res = null;
     } catch (e) { res = null; }
   }
@@ -1136,7 +1139,7 @@ async function login() {
     let tk = null;
     const keep = $('pw-keep').checked;
     let exp = null;
-    if (FAST) { try { const r = await fetch(FAST, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'login', password: $('pw').value, remember: keep }) }); if (r.ok) { const j = await r.json(); tk = j.token; exp = j.expiresAt; } } catch (e) {} }
+    if (FAST) { try { const r = await fetch(FAST, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-region': DB_REGION }, body: JSON.stringify({ action: 'login', password: $('pw').value, remember: keep }) }); if (r.ok) { const j = await r.json(); tk = j.token; exp = j.expiresAt; } } catch (e) {} }
     if (!tk) { const j = await call('crm', { action: 'login', password: $('pw').value, remember: keep }); tk = j.token; exp = j.expiresAt; }
     try { if (keep && exp) localStorage.setItem(KEEP, JSON.stringify({ token: tk, exp })); else localStorage.removeItem(KEEP); } catch (e) {}
     sessionStorage.setItem('admin_token', tk);
@@ -3027,6 +3030,7 @@ async function openMember(id, fromList, fromHistory, byClick) {
   box.innerHTML = '<p class="text-sm text-slate-500 text-center py-10">불러오는 중…</p>';
   sheetOpen();
   // 작은 PC 화면은 옆 패널이 숨어 있으니, 다른 메뉴에서 회원을 열어도 창으로 보여 준다
+  if (mpWide() && (byClick || (drawerMode() && !fromList && !fromHistory))) mpPrefetchAtt(id); // 넓은 화면은 회원 창에 출석 달력도 같이 뜬다 → 회원 정보와 동시에 부른다 (끝나고 부르면 그만큼 늦게 뜬다)
   try { const r = await crm('member', { id }); renderDetail(r); if (mpWide() && selected === id && (byClick || (drawerMode() && !fromList && !fromHistory))) mpOpen(r); } catch (e) { box.innerHTML = `<p class="text-sm text-rose-600 font-bold text-center py-10">${esc(e.message)}</p>`; }
 }
 function renderDetail(r) {
@@ -3499,9 +3503,11 @@ const MP_SIL = '<svg width="124" height="124" viewBox="0 0 120 120" fill="#BDC7D
 function mpOpen(r) { MP.open = true; MP.id = r.member.id; MP.att = null; MP.month = null; MP.day = null; MP.more = false; MP.past = false; MP.memoIn = false; $('mpage').classList.add('on'); mpRender(r); $('mpage').querySelector('.mp-main').scrollTop = 0; mpLoadAtt(); }
 function mpClose(back = true) { MP.open = false; $('mpage').classList.remove('on'); $('mpage').innerHTML = ''; if (back) mpReturn(); else MP_BACK = null; if (AT_BACK) { if (back) atBack(); else { AT_BACK = null; document.body.classList.remove('at-under'); $('att-modal').classList.add('hidden'); } } }
 async function mpRefresh() { if (!MP.open) return; try { renderDetail(await crm('member', { id: MP.id })); mpLoadAtt(MP.month); } catch (e) { toast(e.message); } }
+function mpPrefetchAtt(id) { const month = addDaysISO(0).slice(0, 7); const p = crm('memberAttendance', { id, month }); p.catch(() => {}); MP.pre = { id, month, at: Date.now(), p }; }
 async function mpLoadAtt(month) {
-  const id = MP.id;
-  try { const a = await crm('memberAttendance', month ? { id, month } : { id, month: addDaysISO(0).slice(0, 7) }); if (!MP.open || MP.id !== id) return; MP.att = a; MP.month = a.month; mpDrawAtt(); mpDrawKpiAtt(); }
+  const id = MP.id, pre = MP.pre; MP.pre = null;
+  const usePre = pre && pre.id === id && (!month || month === pre.month) && Date.now() - pre.at < 15000;
+  try { const a = await (usePre ? pre.p : crm('memberAttendance', month ? { id, month } : { id, month: addDaysISO(0).slice(0, 7) })); if (!MP.open || MP.id !== id) return; MP.att = a; MP.month = a.month; mpDrawAtt(); mpDrawKpiAtt(); }
   catch (e) { const el = $('mp-att'); if (el) el.innerHTML = `<p class="mp-empty">${esc(e.message)}</p>`; }
 }
 // 몇 번째 등록인지: 같은 종류(헬스·GX·PT·락커·운동복) 이용권 중 이것보다 먼저 등록한 게 몇 개인지
