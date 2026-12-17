@@ -686,45 +686,59 @@
       </div>
       <style>
         .ad-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-        .ad-k{background:#fff;border:1px solid #E5E8EB;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
-        .ad-k .l{font-size:15px;font-weight:700;color:#4E5968}
-        .ad-k .v{font-size:36px;font-weight:800;letter-spacing:-.8px;line-height:1.1;color:#191F28;white-space:nowrap}
-        .ad-k .v small{font-size:18px;font-weight:700;margin-left:3px;color:#4E5968}
-        .ad-k .s{font-size:14px;font-weight:600;color:#4E5968;line-height:1.4}
-        .ad-k.hero{background:#2B5FC7;border-color:#2B5FC7}
-        .ad-k.hero .l,.ad-k.hero .s,.ad-k.hero .v small{color:#DCE6FB}
-        .ad-k.hero .v{color:#fff}
-        .ad-k.hero.low{background:#D43439;border-color:#D43439}
+        .ad-k{position:relative;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;border:1px solid transparent}
+        .ad-k .top{display:flex;align-items:center;gap:10px}
+        .ad-k .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+        .ad-k .ic svg{width:20px;height:20px}
+        .ad-k .l{font-size:15px;font-weight:800}
+        .ad-k .v{font-size:38px;font-weight:800;letter-spacing:-.9px;line-height:1.1;white-space:nowrap}
+        .ad-k .v small{font-size:18px;font-weight:700;margin-left:3px;opacity:.75}
+        .ad-k .s{font-size:14px;font-weight:600;line-height:1.4;opacity:.85}
+        .ad-k.hero{background:linear-gradient(135deg,#2B5FC7 0%,#1C3F86 100%);color:#fff;box-shadow:0 10px 24px rgba(43,95,199,.28)}
+        .ad-k.hero .ic{background:rgba(255,255,255,.18);color:#fff}
+        .ad-k.hero.low{background:linear-gradient(135deg,#E5484D 0%,#B3262B 100%);box-shadow:0 10px 24px rgba(212,52,57,.28)}
+        .ad-k.c-sky{background:#EAF1FD;border-color:#C9DAF8;color:#17336B}.ad-k.c-sky .ic{background:#2B5FC7;color:#fff}.ad-k.c-sky .v{color:#2B5FC7}
+        .ad-k.c-kakao{background:#FFF8D6;border-color:#F5E08A;color:#5C4400}.ad-k.c-kakao .ic{background:#FEE500;color:#3C1E1E}.ad-k.c-kakao .v{color:#3C1E1E}
+        .ad-k.c-green{background:#E8F6EE;border-color:#BFE6CF;color:#14532D}.ad-k.c-green .ic{background:#16A34A;color:#fff}.ad-k.c-green .v{color:#15803D}
         .ad-btn{margin-top:6px;display:flex;justify-content:center;padding:11px 14px;border-radius:12px;background:#fff;color:#2B5FC7;font-size:15px;font-weight:800}
         .ad-k.low .ad-btn{color:#D43439}
         .ad-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
-        .ad-card{background:#fff;border:1px solid #E5E8EB;border-radius:18px;overflow:hidden}
-        .ad-h{padding:16px 20px;border-bottom:1px solid #E5E8EB;background:#F9FAFB}
-        .ad-h b{display:block;font-size:19px;font-weight:800;color:#191F28}
-        .ad-h span{display:block;margin-top:2px;font-size:14px;font-weight:600;color:#4E5968}
-        .ad-r{display:flex;align-items:center;gap:14px;padding:14px 20px;border-top:1px solid #F1F3F6}
+        .ad-card{background:#fff;border:1px solid #E5E8EB;border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+        .ad-h{padding:16px 20px;display:flex;align-items:center;gap:12px}
+        .ad-h .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+        .ad-h .ic svg{width:21px;height:21px}
+        .ad-h b{display:block;font-size:19px;font-weight:800}
+        .ad-h span{display:block;margin-top:2px;font-size:14px;font-weight:600;opacity:.85}
+        .ad-h.blue{background:#2B5FC7;color:#fff}.ad-h.blue .ic{background:rgba(255,255,255,.18)}
+        .ad-h.orange{background:#FFF1DC;color:#7A4A10;border-bottom:1px solid #F7D9AE}.ad-h.orange .ic{background:#F08C1A;color:#fff}
+        .ad-r{display:flex;align-items:center;gap:14px;padding:14px 20px 14px 16px;border-top:1px solid #F1F3F6;border-left:5px solid transparent}
         .ad-r:first-child{border-top:0}
+        .ad-r.s-ok{border-left-color:#2B5FC7}.ad-r.s-wait{border-left-color:#F08C1A}.ad-r.s-no{border-left-color:#E5484D}.ad-r.s-staff{border-left-color:#F08C1A}
+        .ad-r .ri{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+        .ad-r .ri svg{width:19px;height:19px}
+        .ad-r.s-ok .ri{background:#EAF1FD;color:#2B5FC7}.ad-r.s-wait .ri,.ad-r.s-staff .ri{background:#FFF1DC;color:#C26A0A}.ad-r.s-no .ri{background:#FDECEC;color:#C2362F}
         .ad-r .m{min-width:0;flex:1}
         .ad-r .t{font-size:17px;font-weight:800;color:#191F28;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
         .ad-r .w{margin-top:2px;font-size:15px;font-weight:600;color:#333D4B}
         .ad-r .x{margin-top:2px;font-size:14px;font-weight:500;color:#4E5968}
-        .ad-r .n{flex:none;text-align:right;font-size:28px;font-weight:800;color:#191F28;white-space:nowrap}
-        .ad-r .n small{font-size:15px;font-weight:700;color:#4E5968;margin-left:2px}
-        .ad-r .n.z{color:#B0B8C1}
-        .ad-b{font-size:13px;font-weight:800;padding:3px 9px;border-radius:8px;white-space:nowrap}
-        .ad-b.ok{background:#EAF1FD;color:#2B5FC7}.ad-b.wait{background:#FFF4E5;color:#9A5B13}.ad-b.no{background:#FDECEC;color:#C2362F}
+        .ad-r .n{flex:none;min-width:58px;text-align:center;padding:6px 10px;border-radius:14px;font-size:26px;font-weight:800;white-space:nowrap;line-height:1.1}
+        .ad-r .n small{font-size:14px;font-weight:700;margin-left:2px}
+        .ad-r.s-ok .n,.ad-r.s-wait .n{background:#EAF1FD;color:#2B5FC7}
+        .ad-r.s-staff .n{background:#FFF1DC;color:#C26A0A}
+        .ad-r .n.z{background:#F2F4F6!important;color:#B0B8C1!important}
+        .ad-b{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;color:#fff}
+        .ad-b.ok{background:#2B5FC7}.ad-b.wait{background:#F08C1A}.ad-b.no{background:#E5484D}
         @media(max-width:1100px){.ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-cols{grid-template-columns:minmax(0,1fr)}}
-        @media(max-width:640px){.ad-kpis{gap:10px}.ad-k{padding:15px 16px}.ad-k .v{font-size:28px}.ad-r{padding:13px 16px}.ad-r .t{font-size:16px}.ad-r .n{font-size:24px}}
-        @media(max-width:640px){.ad-kpis .hero,.ad-kpis .ad-k:last-child{grid-column:span 2}}
+        @media(max-width:640px){.ad-kpis{gap:10px}.ad-k{padding:15px 16px}.ad-k .v{font-size:30px}.ad-r{padding:13px 14px 13px 12px;gap:11px}.ad-r .t{font-size:16px}.ad-r .n{font-size:22px;min-width:50px}.ad-r .ri{display:none}.ad-kpis .hero,.ad-kpis .ad-k:last-child{grid-column:span 2}}
       </style>
       <div id="auto-kpis" class="ad-kpis"><div class="ad-k"><span class="l">불러오는 중…</span></div></div>
       <div class="ad-cols">
         <div class="ad-card">
-          <div class="ad-h"><b>카톡으로 자동으로 나가요</b><span>직원은 할 일 없어요. 카톡이 나간 분은 직원 할 일에서 빠져요.</span></div>
+          <div class="ad-h blue"><span class="ic"><i data-lucide="send"></i></span><div><b>카톡으로 자동으로 나가요</b><span>직원은 할 일 없어요. 카톡이 나간 분은 직원 할 일에서 빠져요.</span></div></div>
           <div id="auto-rules"></div>
         </div>
         <div class="ad-card">
-          <div class="ad-h"><b>직원이 직접 연락해요</b><span>'오늘' 할 일에 떠요. 숫자는 지금 할 일에 있는 분이에요.</span></div>
+          <div class="ad-h orange"><span class="ic"><i data-lucide="phone"></i></span><div><b>직원이 직접 연락해요</b><span>'오늘' 할 일에 떠요. 숫자는 지금 할 일에 있는 분이에요.</span></div></div>
           <div id="auto-staff-rules"></div>
         </div>
       </div>
@@ -2559,34 +2573,37 @@ function renderSms() {
     <div class="mt-3 flex items-center gap-2"><button id="sms-save" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-extrabold">문구 저장</button><span class="text-xs text-slate-400">칸을 비우고 저장하면 처음 문구로 돌아가요</span></div>`;
   $('sms-save').onclick = async () => { try { SMS = (await crm('smsTemplatesSave', { templates: [...document.querySelectorAll('.sms-t')].map((x) => ({ key: x.dataset.k, body: x.value })) })).templates; renderSms(); if (TD) loadToday(); toast('문구를 저장했어요'); } catch (e) { toast(e.message); } };
 }
+const AUTO_IC = { exp: 'calendar-days', exp0: 'calendar-check', pay: 'credit-card', holde: 'pause-circle', subr: 'pause', locke: 'key-round', lock0: 'key-round', welcome: 'sparkles', inq_price: 'message-circle-question', absent14: 'users', inq_return: 'phone', lapse: 'repeat', lockx: 'key-round' };
 function renderAuto() {
   const A = AUTO;
   const chip = (t, c) => `<span class="text-[13px] font-bold px-2.5 py-1 rounded-lg ${c}">${t}</span>`;
   $('auto-state').innerHTML = (A.connected ? chip('솔라피 연결됨', 'bg-emerald-50 text-emerald-700') : chip('솔라피 연결 전', 'bg-[#FFF4E5] text-[#9A5B13]'))
     + (A.autoOn ? chip('카톡 자동 안내 켜짐', 'bg-blue-600 text-white') : chip('카톡 자동 안내 꺼짐 · 대표님이 켜면 시작', 'bg-slate-100 text-slate-700'));
   const auto = A.rules.filter((r) => r.group === 'auto'), staff = A.rules.filter((r) => r.group === 'staff');
+  const kind = (r) => r.group === 'staff' ? 'staff' : r.kakao === '반려' ? 'no' : r.kakao === '승인' ? 'ok' : 'wait';
   const badge = (k) => !k ? '' : `<span class="ad-b ${k === '승인' ? 'ok' : k === '반려' ? 'no' : 'wait'}">카카오 ${esc(k)}</span>`;
   const skipNote = /^나가면 할 일에서 빠져요$/;
-  const row = (r) => `<div class="ad-r"><div class="m"><div class="t">${esc(r.title)}${badge(r.kakao)}</div>
+  const row = (r) => `<div class="ad-r s-${kind(r)}"><span class="ri"><i data-lucide="${AUTO_IC[r.key] || 'message-circle'}"></i></span><div class="m"><div class="t">${esc(r.title)}${badge(r.kakao)}</div>
       <div class="w">${esc(r.when)}</div>${r.note && !skipNote.test(r.note) ? `<div class="x">${esc(r.note)}</div>` : ''}</div>
       ${r.now != null ? `<div class="n${r.now ? '' : ' z'}">${r.now}<small>명</small></div>` : ''}</div>`;
   $('auto-rules').innerHTML = auto.map(row).join('');
   $('auto-staff-rules').innerHTML = staff.map(row).join('');
   renderAutoKpis(A, auto);
+  if (window.lucide) lucide.createIcons();
 }
 // 솔라피 잔액: 보기만 한다. 충전은 솔라피 공식 충전 화면에서 (990crm 안에서는 결제하지 않음)
 const SOLAPI_RECHARGE_URL = 'https://console.solapi.com/balance';
 function renderAutoKpis(A, auto) {
   const B = A.solapi, btn = `<a href="${SOLAPI_RECHARGE_URL}" target="_blank" rel="noopener noreferrer" class="ad-btn">솔라피에서 충전하기</a>`;
-  const card = (cls, l, v, s, extra) => `<div class="ad-k ${cls}"><span class="l">${l}</span><div class="v">${v}</div>${s ? `<span class="s">${s}</span>` : ''}${extra || ''}</div>`;
+  const card = (cls, ic, l, v, s, extra) => `<div class="ad-k ${cls}"><div class="top"><span class="ic"><i data-lucide="${ic}"></i></span><span class="l">${l}</span></div><div class="v">${v}</div>${s ? `<span class="s">${s}</span>` : ''}${extra || ''}</div>`;
   const ok = B && !B.error, low = ok && B.balance < 3000;
-  const bal = ok ? card(`hero${low ? ' low' : ''}`, '솔라피 잔액', `${B.balance.toLocaleString()}<small>원</small>`, low ? '잔액이 적어요. 충전해 주세요' : (B.alertOn ? `${B.alertAt.map((x) => x.toLocaleString() + '원').join(', ')} 아래로 내려가면 알림이 와요` : '잔액 알림 꺼짐'), btn)
-    : card('hero', '솔라피 잔액', '–', B ? esc(B.error) : '솔라피 연결 전이에요', btn);
-  const cnt = ok ? card('', '보낼 수 있는 카톡', `${Math.floor(B.balance / 13).toLocaleString()}<small>건</small>`, '1건에 13원이에요') : card('', '보낼 수 있는 카톡', '–', '잔액을 못 불러왔어요');
+  const bal = ok ? card(`hero${low ? ' low' : ''}`, 'wallet', '솔라피 잔액', `${B.balance.toLocaleString()}<small>원</small>`, low ? '잔액이 적어요. 충전해 주세요' : (B.alertOn ? `${B.alertAt.map((x) => x.toLocaleString() + '원').join(', ')} 아래로 내려가면 알림이 와요` : '잔액 알림 꺼짐'), btn)
+    : card('hero', 'wallet', '솔라피 잔액', '–', B ? esc(B.error) : '솔라피 연결 전이에요', btn);
+  const cnt = card('c-sky', 'send', '보낼 수 있는 카톡', ok ? `${Math.floor(B.balance / 13).toLocaleString()}<small>건</small>` : '–', ok ? '1건에 13원이에요' : '잔액을 못 불러왔어요');
   const now = auto.reduce((t, r) => t + (r.now || 0), 0);
-  const ppl = card('', '지금 카톡 받을 분', `${now.toLocaleString()}<small>명</small>`, A.autoOn ? '자동으로 카톡이 나가요' : '자동 안내를 켜면 이분들께 나가요');
+  const ppl = card('c-kakao', 'message-circle', '지금 카톡 받을 분', `${now.toLocaleString()}<small>명</small>`, A.autoOn ? '자동으로 카톡이 나가요' : '자동 안내를 켜면 이분들께 나가요');
   const n = (f) => auto.filter((r) => f(r.kakao || '')).length, ap = n((k) => k === '승인'), wt = n((k) => /심사/.test(k)), rj = n((k) => k === '반려');
-  const kk = card('', '카카오 승인', `${ap}<small>/ ${auto.length}개</small>`, [wt ? `심사 중 ${wt}개` : '', rj ? `반려 ${rj}개` : ''].filter(Boolean).join(' · ') || '모두 승인됐어요');
+  const kk = card('c-green', 'circle-check-big', '카카오 승인', `${ap}<small>/ ${auto.length}개</small>`, [wt ? `심사 중 ${wt}개` : '', rj ? `반려 ${rj}개` : ''].filter(Boolean).join(' · ') || '모두 승인됐어요');
   $('auto-kpis').innerHTML = bal + cnt + ppl + kk;
 }
 // ── 문의 안내 문자·알림톡: 대표 확인 후 발송 ──
