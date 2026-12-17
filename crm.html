@@ -1585,7 +1585,7 @@ function tdVerb(x) {
   return `<a href="tel:${esc(x.phone)}" data-k="${esc(x.key)}" data-m="전화" class="${cls}"><i data-lucide="phone" class="w-4 h-4"></i>전화</a><a href="sms:${esc(x.phone)}${isIOS ? '&' : '?'}body=${encodeURIComponent(smsText(x))}" data-k="${esc(x.key)}" data-m="문자" class="${cls}" title="${esc(smsText(x))}"><i data-lucide="message-circle" class="w-4 h-4"></i>문자</a>`;
 }
 // 지난 연락 기록: 날짜를 넘겨 가며 그날 누가 · 언제 · 어떻게 처리했는지 (새 메뉴 없이 '오늘' 아래에서)
-const LOG = { open: false, date: null, data: null, who: null };
+const LOG = { open: false, date: null, data: null, who: null, edit: null };
 // 오늘 '했어요' 기록 (이 기기 주인 것): 위쪽 버튼 → 아래 기록 창을 오늘·내 것으로 연다
 let TDLOG = null;
 function drawMine() {
@@ -1597,7 +1597,7 @@ function drawMine() {
   $('td-mine-b').onclick = () => { LOG.open = true; LOG.data = L; LOG.date = L.date; LOG.who = me && L.by.some((b) => b.name === me) ? me : null; logDraw(); const b = $('td-log'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   lucide.createIcons();
 }
-async function logLoad(date) { try { LOG.data = await crm('doneLog', { date }); LOG.date = LOG.data.date; if (LOG.data.date === LOG.data.today) TDLOG = LOG.data; } catch (e) { toast(e.message); } logDraw(); }
+async function logLoad(date, keep) { if (!keep) LOG.edit = null; try { LOG.data = await crm('doneLog', { date }); LOG.date = LOG.data.date; if (LOG.data.date === LOG.data.today) TDLOG = LOG.data; } catch (e) { toast(e.message); } logDraw(); }
 function logDraw() {
   const box = $('td-log'); if (!box) return;
   if (!LOG.open) { box.innerHTML = `<button id="lg-open" class="w-full py-3 rounded-xl t-14 t-g hover:bg-slate-100 flex items-center justify-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i>지난 연락 기록 보기 · 누가 어떻게 처리했는지</button>`; $('lg-open').onclick = () => { LOG.open = true; logLoad(LOG.date || addDaysISO(-1)); }; lucide.createIcons(); return; }
@@ -1611,13 +1611,51 @@ function logDraw() {
       <div class="text-center"><div class="text-sm font-extrabold">${+L.date.slice(5, 7)}월 ${+L.date.slice(8)}일 (${dow})${isToday ? ' · 오늘' : ''}</div><div class="text-[11px] text-slate-500 tabular-nums">${LOG.who ? esc(LOG.who) + ' · ' : ''}연락 ${rows.length}건${res ? ` · ${res}` : ''}</div></div>
       <button id="lg-next" class="w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center ${isToday ? 'opacity-30' : ''}" ${isToday ? 'disabled' : ''}><i data-lucide="chevron-right" class="w-4 h-4"></i></button></div>
     ${L.by.length || LOG.who ? `<div class="mt-3 flex flex-wrap gap-1.5"><button data-w="" class="lg-w px-3 py-1.5 rounded-full text-xs font-bold border ${!LOG.who ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700'}">전체 ${L.items.length}</button>${L.by.map((b) => `<button data-w="${esc(b.name)}" class="lg-w px-3 py-1.5 rounded-full text-xs font-bold border ${LOG.who === b.name ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700'}">${esc(b.name)} ${b.n}</button>`).join('')}</div>` : ''}
-    <div class="mt-2">${rows.length ? rows.map((x) => `<button data-m="${x.member_id || ''}" class="lg-r w-full text-left py-2.5 border-t border-slate-100 flex items-start gap-2.5"><span class="shrink-0 w-11 text-[11px] font-bold text-slate-400 tabular-nums pt-0.5">${new Date(x.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}</span><span class="flex-1 min-w-0"><span class="block text-[13px]"><b>${esc(x.name)}</b> <span class="text-slate-500">· ${x.method ? esc(x.method) + ' · ' : ''}${esc(x.action)}</span></span>${x.result || x.next_on ? `<span class="block text-[12px] text-slate-600">${esc(x.result || '')}${x.next_on ? ` <span class="text-blue-600 font-bold">${x.result ? '· ' : ''}다음 연락 ${md(x.next_on)}</span>` : ''}</span>` : '<span class="block text-[12px] text-slate-300">결과 안 적음</span>'}</span><span class="shrink-0 text-[11px] font-extrabold text-slate-600">${esc(x.by)}</span></button>`).join('') : `<p class="py-6 text-center text-[13px] text-slate-400">이날은 처리한 연락이 없어요</p>`}</div>
+    <div class="mt-2">${rows.length ? rows.map(lgRow).join('') : `<p class="py-6 text-center text-[13px] text-slate-400">이날은 처리한 연락이 없어요</p>`}</div>
     <button id="lg-close" class="mt-1 w-full py-2 text-xs font-bold text-slate-400">접기</button></div>`;
   $('lg-prev').onclick = () => logLoad(shiftYMD(L.date, -1)); $('lg-next').onclick = () => { if (!isToday) logLoad(shiftYMD(L.date, 1)); };
   $('lg-close').onclick = () => { LOG.open = false; logDraw(); };
   box.querySelectorAll('.lg-w').forEach((b) => b.onclick = () => { LOG.who = b.dataset.w || null; logDraw(); });
   box.querySelectorAll('.lg-r').forEach((b) => b.onclick = () => { if (b.dataset.m) openMember(b.dataset.m); });
+  box.querySelectorAll('.lg-ed').forEach((b) => b.onclick = () => { LOG.edit = LOG.edit === b.dataset.k ? null : b.dataset.k; logDraw(); });
+  lgEditWire(box, L);
   lucide.createIcons();
+}
+// 연락 기록 한 줄: 이름을 누르면 회원 창, '수정'을 누르면 그 줄 아래에서 고친다
+const LG_RES = ['통화함', '안 받음', '재등록 의사', '거절'];
+const lgSplit = (r) => { const p = String(r || '').split(' · '), k = LG_RES.includes(p[0]) ? p[0] : null; return { res: k, note: k ? p.slice(1).join(' · ') : p.join(' · ') }; };
+function lgRow(x) {
+  const on = LOG.edit === x.key;
+  const tm = new Date(x.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return `<div class="border-t border-slate-100 ${on ? 'bg-slate-50 -mx-4 px-4' : ''}"><div class="py-2.5 flex items-start gap-2.5"><span class="shrink-0 w-11 text-[11px] font-bold text-slate-400 tabular-nums pt-0.5">${tm}</span>
+    <button data-m="${x.member_id || ''}" class="lg-r flex-1 min-w-0 text-left"><span class="block text-[13px]"><b>${esc(x.name)}</b> <span class="text-slate-500">· ${x.method ? esc(x.method) + ' · ' : ''}${esc(x.action)}</span></span>${x.result || x.next_on ? `<span class="block text-[12px] text-slate-600">${esc(x.result || '')}${x.next_on ? ` <span class="text-blue-600 font-bold">${x.result ? '· ' : ''}다음 연락 ${md(x.next_on)}</span>` : ''}</span>` : '<span class="block text-[12px] text-slate-300">결과 안 적음</span>'}</button>
+    <span class="shrink-0 flex flex-col items-end gap-1"><span class="text-[11px] font-extrabold text-slate-600">${esc(x.by)}</span><button data-k="${esc(x.key)}" class="lg-ed px-2 py-0.5 rounded-md text-[11px] font-bold ${on ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${on ? '닫기' : '수정'}</button></span></div>
+    ${on ? lgEditBox(x) : ''}</div>`;
+}
+function lgEditBox(x) {
+  const L = LOG.data, isToday = L.date === L.today, { res, note } = lgSplit(x.result);
+  const chip = (on) => `px-3 py-1.5 rounded-xl text-[12px] font-bold border ${on ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'}`;
+  const plus = (n) => shiftYMD(L.today, n);
+  const staff = ((TD && TD.staff) || []).map((s) => s.name).filter(Boolean); if (x.by && !staff.includes(x.by)) staff.unshift(x.by);
+  return `<div class="pb-3 pl-[54px] space-y-2.5">
+    <div><div class="text-[11px] font-bold text-slate-500">누가 했나요</div><div class="mt-1 flex flex-wrap gap-1.5">${staff.map((n) => `<button data-s="${esc(n)}" class="lg-es ${chip(x.by === n)}">${esc(n)}</button>`).join('')}</div></div>
+    <div><div class="text-[11px] font-bold text-slate-500">결과 <span class="font-semibold text-slate-400">· 다시 누르면 지워요</span></div><div class="mt-1 flex flex-wrap gap-1.5">${LG_RES.map((r) => `<button data-r="${r}" class="lg-er ${chip(res === r)}">${r}</button>`).join('')}</div></div>
+    <div class="flex gap-1.5"><input id="lg-note" maxlength="200" value="${esc(note)}" placeholder="세부 내용" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-[13px]"><button id="lg-note-save" class="shrink-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-[13px] font-bold text-slate-700">저장</button></div>
+    <div><div class="text-[11px] font-bold text-slate-500">다음 연락</div><div class="mt-1 flex flex-wrap items-center gap-1.5">${[['내일', 1], ['3일 뒤', 3], ['1주 뒤', 7], ['2주 뒤', 14]].map(([l, n]) => `<button data-d="${plus(n)}" class="lg-ed2 ${chip(x.next_on === plus(n))}">${l}</button>`).join('')}<button data-d="" class="lg-ed2 ${chip(false)}">없음</button><input id="lg-date" type="date" min="${plus(1)}" max="${plus(90)}" value="${x.next_on && x.next_on > L.today ? x.next_on : ''}" class="px-2 py-[5px] rounded-xl border border-slate-200 bg-white text-[12px]"></div></div>
+    ${isToday ? `<div class="pt-1"><button id="lg-undo" class="text-[12px] font-bold text-rose-600 hover:underline">'했어요' 취소하기 · 오늘 할 일로 다시 돌아가요</button></div>` : ''}
+  </div>`;
+}
+function lgEditWire(box, L) {
+  const x = LOG.edit && L.items.find((y) => y.key === LOG.edit); if (!x) { LOG.edit = null; return; }
+  const after = async (msg) => { if (msg) toast(msg); await logLoad(L.date, true); if (L.date === L.today) loadToday(); };
+  const upd = async (patch, msg) => { try { await crm('contactUpdate', { key: x.key, ...patch }); await after(msg || '고쳤어요'); } catch (e) { toast(e.message); } };
+  box.querySelectorAll('.lg-es').forEach((b) => b.onclick = () => { if (b.dataset.s !== x.by) upd({ staff: b.dataset.s }); });
+  box.querySelectorAll('.lg-er').forEach((b) => b.onclick = () => upd({ result: lgSplit(x.result).res === b.dataset.r ? '' : b.dataset.r }));
+  const nt = $('lg-note'), sv = () => { if (nt.value.trim() !== lgSplit(x.result).note) upd({ note: nt.value.trim() }, '적어 뒀어요'); };
+  $('lg-note-save').onclick = sv; nt.onkeydown = (e) => { if (e.key === 'Enter') sv(); };
+  box.querySelectorAll('.lg-ed2').forEach((b) => b.onclick = () => { if ((b.dataset.d || null) !== (x.next_on || null)) upd({ next_on: b.dataset.d }); });
+  $('lg-date').onchange = (e) => { if (e.target.value) upd({ next_on: e.target.value }); };
+  const un = $('lg-undo'); if (un) un.onclick = async () => { if (!confirm(`${x.name}님 '했어요'를 취소할까요? 오늘 할 일로 다시 돌아가요.`)) return; try { await crm('taskUndo', { key: x.key }); LOG.edit = null; if (tdJust === x.key) { tdJust = null; tdJustAt = null; } D = null; await after('취소했어요'); } catch (e) { toast(e.message); } };
 }
 const shiftYMD = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 // 할 일 줄 앞 얼굴: 회원은 사진(없으면 성 한 글자), 문의는 보라 말풍선 — 누르면 회원 창 / 문의 기록
