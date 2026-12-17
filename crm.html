@@ -679,34 +679,27 @@
     </section>
 
     <!-- 자동 문자 -->
-    <section id="tab-auto" class="tab hidden max-w-[1380px] mx-auto px-4 lg:px-8 pt-5 space-y-6 tabular-nums">
+    <section id="tab-auto" class="tab hidden max-w-[1100px] mx-auto px-4 lg:px-8 pt-5 space-y-5 tabular-nums">
       <div>
-        <h2 class="text-2xl font-extrabold tracking-tight">자동 문자 · 알림 규칙</h2>
-        <p class="text-xs text-slate-500 mt-1">정해진 순간에 문자가 자동으로 나가거나, 직원의 '오늘 할 일'에 카드가 올라가요. 사람이 해야 더 좋은 건 직원 할 일로 넘겨요.</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-card p-5"><div class="flex items-baseline justify-between gap-2 flex-wrap"><strong class="text-sm font-extrabold">상황별 문자 문구</strong><span class="text-xs text-slate-500">'오늘'에서 문자 버튼을 누르면 이 문구가 채워진 채로 문자 앱이 열려요 · {이름} {끝나는날}은 자동으로 바뀌어요</span></div><div id="sms-box" class="mt-3"></div></div>
-      <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-slate-700 leading-relaxed"><b class="text-amber-800">아직 문자 발송 업체가 연결 전이에요.</b> 켜 둔 규칙은 지금은 <b>직원 할 일</b>로만 올라가고, 업체(카카오 알림톡)를 연결하면 그때부터 문자가 자동으로 나가요. 숫자는 지금 기준 대상 인원이에요.</div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
-          <div class="flex items-center justify-between"><strong class="text-sm font-extrabold">회원 출석 알림 (카카오 알림톡)</strong><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">연결 전</span></div>
-          <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[13px] text-slate-700">“○○님 출석 완료! 이번 달 3번째 · 남은 기간 72일”</div>
-          <div id="auto-attend" class="mt-3 grid grid-cols-3 gap-2"></div>
-          <p class="mt-2 text-[11px] text-slate-500">의미 있을 때 = 첫 출석 · 10회 달성 · 남은 기간 7일 · 2주 만의 출석</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
-          <div class="flex items-center justify-between"><strong class="text-sm font-extrabold">직원 알림 · 챙길 사람이 왔을 때</strong><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">대시보드에 표시 중</span></div>
-          <p class="mt-1 text-xs text-slate-500">입실 체크 태블릿으로 들어오면 대시보드 맨 위 '지금 센터에 챙길 분'에 바로 떠요. 폰 알림(텔레그램 등)은 연결하면 추가돼요.</p>
-          <div id="auto-staff" class="mt-3 space-y-2 text-[13px]"></div>
-        </div>
+        <h2 class="text-2xl font-extrabold tracking-tight">문자 · 카톡 안내</h2>
+        <div id="auto-state" class="mt-2 flex flex-wrap gap-1.5"></div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-        <div class="px-5 py-3 border-b border-slate-100 flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">오늘 보낼 문의 안내</strong><span class="text-[11px] font-bold text-slate-500">대표님이 확인하고 보내기를 눌러야 나가요</span><span id="msg-conn" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded"></span></div>
-        <div id="msg-box" class="p-5 text-sm text-slate-500">불러오는 중…</div>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-        <div class="px-5 py-3 border-b border-slate-100 text-sm font-extrabold">단계별 규칙 · 1 유입 · 2 체험 · 3 신규 · 4 미출석 · 5 만료 예정 · 6 만료·이탈</div>
+        <div class="px-5 py-3 border-b border-slate-100"><strong class="text-base font-extrabold">카톡으로 자동으로 나가는 안내</strong><p class="text-xs text-slate-500 mt-0.5">직원이 할 일 없어요. 나가면 그분은 직원 할 일에서 빠져요.</p></div>
         <div id="auto-rules" class="divide-y divide-slate-100"></div>
       </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100"><strong class="text-base font-extrabold">직원이 직접 연락</strong><p class="text-xs text-slate-500 mt-0.5">'오늘' 할 일에 떠요. 숫자는 지금 할 일에 있는 분이에요.</p></div>
+        <div id="auto-staff-rules" class="divide-y divide-slate-100"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 flex items-center gap-2 flex-wrap"><strong class="text-base font-extrabold">오늘 보낼 문의 안내</strong><span class="text-[11px] font-bold text-slate-500">대표님이 확인하고 보내기를 눌러야 나가요</span><span id="msg-conn" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded"></span></div>
+        <div id="msg-box" class="p-5 text-sm text-slate-500">불러오는 중…</div>
+      </div>
+      <details class="bg-white rounded-2xl border border-slate-200 shadow-card">
+        <summary class="px-5 py-3 cursor-pointer"><strong class="text-base font-extrabold">직원 문자 문구 고치기</strong><span class="block text-xs text-slate-500 mt-0.5">'오늘'에서 문자 버튼을 누르면 이 문구가 채워져요 · {이름} {끝나는날}은 자동으로 바뀌어요</span></summary>
+        <div id="sms-box" class="px-5 pb-5"></div>
+      </details>
     </section>
 
     <!-- 락커 -->
@@ -2531,20 +2524,17 @@ function renderSms() {
   $('sms-save').onclick = async () => { try { SMS = (await crm('smsTemplatesSave', { templates: [...document.querySelectorAll('.sms-t')].map((x) => ({ key: x.dataset.k, body: x.value })) })).templates; renderSms(); if (TD) loadToday(); toast('문구를 저장했어요'); } catch (e) { toast(e.message); } };
 }
 function renderAuto() {
-  const A = AUTO;
-  $('auto-attend').innerHTML = [['every', '출석할 때마다', '월 약 6만 원'], ['meaningful', '의미 있을 때만', '월 약 1만 원'], ['off', '안 보냄', '0원']].map(([k, l, c]) => `<button data-k="${k}" class="aat p-2.5 rounded-xl border text-left ${A.attendNotice === k ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}"><div class="text-xs font-extrabold">${l}</div><div class="text-[11px] text-slate-500">${c}</div></button>`).join('');
-  document.querySelectorAll('.aat').forEach((b) => b.onclick = () => saveAuto(null, b.dataset.k));
-  const tasks = ((D && D.tasks) || []).filter((t) => !t.engine);
-  const pick = tasks.filter((t) => t.in_gym).slice(0, 3);
-  $('auto-staff').innerHTML = (pick.length ? pick : tasks.filter((t) => t.group === '지금 바로').slice(0, 3)).map((t) => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">${esc(t.name)}님 ${t.in_gym ? '출석' : '오시면'} · ${esc(t.stage)} ${esc(t.tag)} → <strong>${esc(t.action)}</strong></div>`).join('') || '<p class="text-xs text-slate-500">지금은 챙길 분이 없어요.</p>';
-  const TY = { '자동 발송': 'bg-blue-600 text-white', '직원 할 일': 'bg-slate-900 text-white', '자동 + 할 일': 'bg-purple-900 text-white', '대표 확인 후 발송': 'bg-blue-600 text-white', '직원 할 일 + 대표 확인 후 문자': 'bg-purple-900 text-white' };
-  $('auto-rules').innerHTML = A.rules.map((r) => `<div class="px-5 py-4 flex items-start gap-3">
-      <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold ${TY[r.type] || 'bg-slate-100'}">${r.type}</span>
-      <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(r.title)}</strong><span class="text-[11px] font-bold text-slate-500">${esc(r.stage)}</span></div><p class="text-[13px] text-slate-600 mt-0.5">${esc(r.body)}</p></div>
-      <span class="shrink-0 text-xs font-bold text-slate-500 tabular-nums mt-0.5">지금 ${r.now}명</span>
-      <label class="shrink-0 relative inline-flex items-center cursor-pointer mt-0.5"><input type="checkbox" data-k="${r.key}" class="art sr-only peer" ${r.enabled ? 'checked' : ''}><span class="w-10 h-6 rounded-full bg-slate-200 peer-checked:bg-blue-600 transition-colors"></span><span class="absolute left-1 top-1 w-4 h-4 rounded-full bg-white transition-transform peer-checked:translate-x-4"></span></label>
-    </div>`).join('');
-  document.querySelectorAll('.art').forEach((el) => el.onchange = () => saveAuto(el.dataset.k, null, el.checked));
+  const A = AUTO, KB = { '승인': 'bg-emerald-50 text-emerald-700', '심사 중': 'bg-amber-50 text-amber-700', '반려': 'bg-rose-50 text-rose-700' };
+  const chip = (t, c) => `<span class="text-[12px] font-bold px-2.5 py-1 rounded-lg ${c}">${t}</span>`;
+  $('auto-state').innerHTML = (A.connected ? chip('솔라피 연결됨', 'bg-emerald-50 text-emerald-700') : chip('솔라피 연결 전', 'bg-amber-50 text-amber-700'))
+    + (A.autoOn ? chip('카톡 자동 안내 켜짐', 'bg-blue-600 text-white') : chip('카톡 자동 안내 꺼짐 · 대표님이 켜면 시작', 'bg-slate-100 text-slate-600'));
+  const row = (r) => `<div class="px-5 py-3.5 flex items-start gap-3">
+      <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-[15px] font-extrabold">${esc(r.title)}</strong>${r.kakao ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${KB[r.kakao] || 'bg-slate-100'}">카카오 ${esc(r.kakao)}</span>` : ''}</div>
+        <p class="text-[13px] text-slate-700 mt-0.5">${esc(r.when)}</p>${r.note ? `<p class="text-xs text-slate-500 mt-0.5">${esc(r.note)}</p>` : ''}</div>
+      ${r.now != null ? `<span class="shrink-0 text-xs font-bold text-slate-500 mt-1">지금 ${r.now}명</span>` : ''}
+    </div>`;
+  $('auto-rules').innerHTML = A.rules.filter((r) => r.group === 'auto').map(row).join('');
+  $('auto-staff-rules').innerHTML = A.rules.filter((r) => r.group === 'staff').map(row).join('');
 }
 // ── 문의 안내 문자·알림톡: 대표 확인 후 발송 ──
 let MSG = null;
