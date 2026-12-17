@@ -280,7 +280,7 @@
   .mp-rem { padding: 4px 10px; border-radius: 9px; font-size: 14px; font-weight: 700; white-space: nowrap; } .mp-tr.past { opacity: .62; }
   .mp-mini { font-size: 12px; font-weight: 600; color: #8B95A1; padding: 3px 6px; border-radius: 6px; opacity: .55; white-space: nowrap; } .mp-tr:hover .mp-mini { opacity: 1; } .mp-mini:hover { background: #E5E8EB; color: #333D4B; }
   .mp-tr .nm, .mp-tr .mp-btns { display: contents; }
-  /* 폰: 회원권 줄을 3줄 x 3칸으로 (대표님 배치) — 1줄 재등록 | 시작 예정·홀딩 / 2줄 이름 | 시작일 | 홀딩·수정 / 3줄 금액 | ~끝나는 날 | 남은 날 */
+  /* 폰: 회원권 줄을 3줄 x 3칸으로 (대표님 배치) — 1줄 재등록 | 시작 예정·홀딩 | 홀딩·수정 / 2줄 이름 | 시작일 | 남은 날 / 3줄 금액 | ~끝나는 날 */
   @media (max-width: 639px) {
     .mp-th, .mp-tr.r3 { grid-template-columns: minmax(0, 1fr) 88px 82px; column-gap: 8px; }
     .mp-tr.r3 { row-gap: 4px; align-items: center; } .mp-tr.r3 > div:first-child, .mp-tr.r3 .t, .mp-tr.r3 .p, .mp-tr.r3 .e { display: contents; }
@@ -288,7 +288,7 @@
     .mp-tr.r3 .nm { display: block; grid-area: 2 / 1; min-width: 0; font-size: 15.5px; font-weight: 700; word-break: keep-all; }
     .mp-tr.r3 .s { grid-area: 3 / 1; margin-top: 0; min-width: 0; font-size: 12.5px; word-break: keep-all; } .mp-tr.r3 > div:first-child > :not(.t):not(.s) { grid-column: 1 / -1; grid-row: 4; }
     .mp-tr.r3 :is(.pa, .pb) { font-size: 14px; white-space: nowrap; } .mp-tr.r3 .pa { grid-area: 2 / 2; } .mp-tr.r3 .pb { grid-area: 3 / 2; }
-    .mp-tr.r3 .mp-btns { display: flex; gap: 4px; grid-area: 2 / 3; justify-self: end; } .mp-tr.r3 .mp-rem { grid-area: 3 / 3; justify-self: end; font-size: 14px; padding: 4px 8px; }
+    .mp-tr.r3 .mp-btns { display: flex; gap: 4px; grid-area: 1 / 3; justify-self: end; } .mp-tr.r3 .mp-rem { grid-area: 2 / 3; justify-self: end; font-size: 14px; padding: 4px 8px; }
     .mp-tr.r3 .nm > span { white-space: nowrap; } .mp-tr.r3 .mp-hl { white-space: normal; justify-self: start; max-width: 100%; }
   }
   .mp-low { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; flex: 1; }
