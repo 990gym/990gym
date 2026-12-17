@@ -280,7 +280,7 @@
   .mp-rem { padding: 4px 10px; border-radius: 9px; font-size: 14px; font-weight: 700; white-space: nowrap; } .mp-tr.past { opacity: .62; }
   .mp-mini { font-size: 12px; font-weight: 600; color: #8B95A1; padding: 3px 6px; border-radius: 6px; opacity: .55; white-space: nowrap; } .mp-tr:hover .mp-mini { opacity: 1; } .mp-mini:hover { background: #E5E8EB; color: #333D4B; }
   .mp-tr .nm, .mp-tr .mp-btns { display: contents; }
-  .mp-tr .mp-hl { white-space: normal; max-width: 100%; } /* 홀딩 사유가 길어도 이용 기간 칸을 덮지 않게 */
+  .mp-tr .mp-hl { white-space: normal; max-width: 100%; } .mp-hl .mp-hr { display: block; margin-top: 1px; font-weight: 500; } /* 홀딩 사유가 길어도 이용 기간 칸을 덮지 않게 */
   /* 폰: 회원권 줄을 3줄 x 3칸으로 (대표님 배치) — 1줄 재등록 | 시작 예정·홀딩 | 홀딩·수정 / 2줄 이름 | 시작일 | 남은 날 / 3줄 금액 | ~끝나는 날 */
   @media (max-width: 639px) {
     .mp-th, .mp-tr.r3 { grid-template-columns: minmax(0, 1fr) 88px 82px; column-gap: 8px; }
@@ -2938,7 +2938,7 @@ function pastHolds(r, pid) { const t = new Date(Date.now() + 9 * 3600e3).toISOSt
   return (r.hold_log || []).filter((h) => h.pass_id === pid && h.ends_on && h.ends_on < t); }
 function pastHoldHtml(r, pid, pc) { const L = pastHolds(r, pid); if (!L.length) return '';
   const tot = L.reduce((a, h) => a + spanDays(h.starts_on, h.ends_on), 0);
-  const line = (h) => `<br>${mdy(h.starts_on)} ~ ${mdy(h.ends_on)} (${spanDays(h.starts_on, h.ends_on)}일)${h.reason ? ` · ${esc(h.reason)}` : ''}`;
+  const line = (h) => `<br>${mdy(h.starts_on)} ~ ${mdy(h.ends_on)} (${spanDays(h.starts_on, h.ends_on)}일)${h.reason ? `<br><span style="opacity:.85">${esc(h.reason)}</span>` : ''}`;
   const R = L.slice().reverse(), top = R.slice(0, 2), rest = R.slice(2); // 최근 것 먼저 2줄, 나머지는 더보기
   return `<div class="${pc ? 'mt-1.5' : 'mt-1'} text-[12px] leading-[1.55] tabular-nums" style="color:#7C6AA8"><span class="font-semibold">지난 홀딩 ${L.length}번 · ${tot}일</span>${top.map(line).join('')}${rest.length ? `<details onclick="event.stopPropagation()"><summary style="list-style:none;cursor:pointer;font-weight:600;color:#6D28D9">더보기 ${rest.length}건 ›</summary><div>${rest.map(line).join('').replace(/^<br>/, '')}</div></details>` : ''}</div>`; }
 // PT 3회 9.9만 = 체험 PT (이름에 '체험'이 있어도)
@@ -3530,7 +3530,7 @@ function mpRender(r) {
   const canHold = new Set(r.hold && r.hold.can ? (r.hold.passes || []).map((x) => x.id) : []); // 홀딩할 수 있는 기간 이용권
   const HN = r.hold && r.hold.now && r.hold.now.ends_on ? r.hold.now : null, heldIds = new Set(HN ? (r.hold.held || (r.hold.passes || []).map((x) => x.id)) : []);
   const holdLine = (p) => { if (!HN || !heldIds.has(p.id)) return ''; const nd = Math.round((Date.parse(HN.ends_on) - Date.parse(HN.starts_on)) / 864e5) + 1;
-    return `<div class="mp-hl tabular-nums"><b>${HN.started ? '홀딩' : '홀딩 예정'} ${mdy(HN.starts_on)} ~ ${mdy(HN.ends_on)}</b> (${nd}일)${HN.reason ? ` · ${esc(HN.reason)}` : ''}<button class="mp-hold2">수정 ›</button></div>`; };
+    return `<div class="mp-hl tabular-nums"><b>${HN.started ? '홀딩' : '홀딩 예정'} ${mdy(HN.starts_on)} ~ ${mdy(HN.ends_on)}</b> (${nd}일)<button class="mp-hold2">수정 ›</button>${HN.reason ? `<span class="mp-hr">${esc(HN.reason)}</span>` : ''}</div>`; };
   // 같은 종류(기간권·PT·락커)끼리 묶고, 지금 쓰는 이용권 바로 밑에 이전 결제·기간을 붙인다
   const gk = (p) => /락커/.test(p.product_name || '') && kindOf(p) !== '월구독' ? 'L' : /PT/.test(kindOf(p)) ? 'P' : kindOf(p) === '월구독' ? 'S' : 'M';
   const liveG = new Set(lives.map(gk));
