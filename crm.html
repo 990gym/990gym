@@ -679,7 +679,7 @@
     </section>
 
     <!-- 자동 문자 -->
-    <section id="tab-auto" class="tab hidden max-w-[1100px] mx-auto px-4 lg:px-8 pt-5 space-y-5 tabular-nums">
+    <section id="tab-auto" class="tab hidden max-w-[1380px] mx-auto px-4 lg:px-8 pt-5 space-y-5 tabular-nums">
       <div>
         <h2 class="text-2xl font-extrabold tracking-tight">문자 · 카톡 안내</h2>
         <div id="auto-state" class="mt-2 flex flex-wrap gap-1.5"></div>
@@ -698,7 +698,7 @@
       </div>
       <details class="bg-white rounded-2xl border border-slate-200 shadow-card">
         <summary class="px-5 py-3 cursor-pointer"><strong class="text-base font-extrabold">직원 문자 문구 고치기</strong><span class="block text-xs text-slate-500 mt-0.5">'오늘'에서 문자 버튼을 누르면 이 문구가 채워져요 · {이름} {끝나는날}은 자동으로 바뀌어요</span></summary>
-        <div id="sms-box" class="px-5 pb-5"></div>
+        <div id="sms-box" class="px-5 pb-4"></div>
       </details>
     </section>
 
@@ -2524,7 +2524,7 @@ function renderSms() {
   $('sms-save').onclick = async () => { try { SMS = (await crm('smsTemplatesSave', { templates: [...document.querySelectorAll('.sms-t')].map((x) => ({ key: x.dataset.k, body: x.value })) })).templates; renderSms(); if (TD) loadToday(); toast('문구를 저장했어요'); } catch (e) { toast(e.message); } };
 }
 function renderAuto() {
-  const A = AUTO, KB = { '승인': 'bg-emerald-50 text-emerald-700', '심사 중': 'bg-amber-50 text-amber-700', '반려': 'bg-rose-50 text-rose-700' };
+  const A = AUTO, KB = { '승인': 'bg-blue-50 text-blue-700', '심사 중': 'bg-slate-100 text-slate-600', '반려': 'bg-rose-50 text-rose-700' };
   const chip = (t, c) => `<span class="text-[12px] font-bold px-2.5 py-1 rounded-lg ${c}">${t}</span>`;
   $('auto-state').innerHTML = (A.connected ? chip('솔라피 연결됨', 'bg-emerald-50 text-emerald-700') : chip('솔라피 연결 전', 'bg-amber-50 text-amber-700'))
     + (A.autoOn ? chip('카톡 자동 안내 켜짐', 'bg-blue-600 text-white') : chip('카톡 자동 안내 꺼짐 · 대표님이 켜면 시작', 'bg-slate-100 text-slate-600'));
