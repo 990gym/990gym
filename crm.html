@@ -2687,7 +2687,7 @@ function renderMsg() {
   $('msg-n').textContent = `${pend.length}명`; $('msg-n').classList.toggle('z', !pend.length);
   // 1) 직원이 확인하고 보내는 문자: 체크한 분만 나감
   const staffBox = staffP.length ? `<div class="mx-sec"><div class="mx-sh"><b>직원이 확인하고 보내는 문자</b><span class="c">${staffP.length}명</span></div>
-      <p class="mx-sd">체크한 분께만 나가요. ${M.adHours ? '' : '(광고) 문자는 오전 10시~저녁 8시에만 나가요. '}보내기 직전에 재등록 여부를 다시 확인해요.</p>
+      <p class="mx-sd">체크한 분께만 나가요. 보내기 직전에 재등록 여부를 다시 확인해요.</p>
       ${groups(staffP).map(([k, list]) => `<div class="mx-g"><div class="mx-gh">${esc(k)}<span>${list.length}명</span></div>
         ${list.map((m) => `<label class="mx-pr"><input type="checkbox" class="mg-k" value="${m.id}" checked><b>${esc(m.name || '')}</b><span class="tabular-nums">${esc(m.phone || '')}</span></label>`).join('')}
         <details class="mx-body"><summary>보낼 문구 보기</summary><p>${esc(list[0].body)}</p></details></div>`).join('')}
