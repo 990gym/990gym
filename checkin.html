@@ -51,6 +51,20 @@
     #done-card img, #done-card > div:first-child { width: min(10rem, 26vh); height: min(10rem, 26vh); }
     footer { padding-bottom: 1vh; }
   }
+  /* QR 입장 카메라 (번호 입력 옆) */
+  #qr-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 1rem; }
+  #qr-wrap.hidden { display: none; }
+  .qrcam { position: relative; width: min(15rem, 30vh); height: min(15rem, 30vh); border-radius: 1.6rem; overflow: hidden; background: #0b1530; box-shadow: 0 0 0 3px rgba(255,255,255,.14); }
+  .qrcam video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .qrcam .fr { position: absolute; inset: 16%; border-radius: 1rem; box-shadow: 0 0 0 999px rgba(5,12,35,.35); }
+  .qrcam .fr { border: 3px solid rgba(255,255,255,.9); }
+  .qrcam .fr.hit { border-color: #4ade80; }
+  .qrcam .ln { position: absolute; left: 18%; right: 18%; height: 2px; background: #60a5fa; box-shadow: 0 0 12px #60a5fa; animation: qrln 2.2s ease-in-out infinite; }
+  @keyframes qrln { 0%,100% { top: 20%; } 50% { top: 78%; } }
+  #s-pad.qr-on #pad-title { font-size: 1.75rem; line-height: 2.2rem; }
+  #s-pad.qr-on #pad-sub { margin-top: .25rem; font-size: 1rem; }
+  #s-pad.qr-on #dots { margin-top: 1rem; }
+  @media (orientation: landscape) and (max-height: 900px) { .qrcam { width: min(13rem, 30vh); height: min(13rem, 30vh); } }
 </style>
 </head>
 <body class="font-sans text-slate-900 antialiased">
@@ -79,9 +93,14 @@
   <!-- 번호 입력 -->
   <section id="s-pad" class="hidden flex-1 flex flex-col items-center justify-center px-6 pb-8">
     <div class="padleft flex flex-col items-center">
+    <div id="qr-wrap" class="hidden">
+      <div id="qr-box" class="qrcam"><video id="qr-video" playsinline muted autoplay></video><div class="fr" id="qr-fr"></div><div class="ln"></div></div>
+      <div style="margin-top:.75rem;color:#fff;font-size:1.125rem;font-weight:800">회원 앱 QR을 카메라에 보여 주세요</div>
+      <div style="margin-top:.6rem;color:rgba(255,255,255,.5);font-size:.875rem;font-weight:700">또는</div>
+    </div>
     <div class="text-center text-white">
-      <div class="text-3xl sm:text-4xl font-extrabold">휴대폰 번호 뒷자리 4개</div>
-      <div class="mt-2 text-blue-200 text-lg">를 눌러주세요</div>
+      <div id="pad-title" class="text-3xl sm:text-4xl font-extrabold">휴대폰 번호 뒷자리 4개</div>
+      <div id="pad-sub" class="mt-2 text-blue-200 text-lg">를 눌러주세요</div>
       <div class="mt-1 text-sm text-slate-400">직원 출퇴근은 휴대폰 번호 11자리 전체</div>
     </div>
     <div id="dots" class="mt-8 flex gap-3"></div>
@@ -148,7 +167,7 @@
     </div>
   </section>
 
-  <footer class="px-6 pb-4 text-center text-xs text-slate-500">문제가 있으면 인포에 말씀해 주세요 · <button id="reset-device" class="underline">기기 등록 해제</button></footer>
+  <footer class="px-6 pb-4 text-center text-xs text-slate-500"><span id="qr-why" class="hidden"></span>문제가 있으면 인포에 말씀해 주세요 · <button id="reset-device" class="underline">기기 등록 해제</button></footer>
 </div>
 
 <script>
@@ -450,6 +469,83 @@ $('call-btn').addEventListener('click', async () => {
   finally { busy = false; home(7000); }
 });
 $('voice-btn').addEventListener('click', () => { const on = !voiceOn.get(); voiceOn.set(on); renderVoiceBtn(); if (on) say('음성 인사를 켰어요'); else window.speechSynthesis && speechSynthesis.cancel(); });
+
+// ── QR 입장: 번호 화면에 있는 동안 카메라로 회원 앱 QR을 읽는다 ──
+// 읽으면 회원 서버(member)에 이 QR이 누구 것인지만 묻고(등록된 태블릿만 됨), 입실은 지금처럼 enter() → 990crm checkin.
+// 카메라가 안 되거나 예전 열쇠(k.)면 QR 칸을 숨기고 번호 입력만 쓴다.
+const MEMBER_API = 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/member';
+let qrStream = null, qrOn = false, qrLoop = null, qrDet = null, qrLast = { t: '', at: 0 }, qrOff = '';
+function qrWhy(t) { const w = $('qr-why'); w.textContent = t ? `QR 카메라 꺼짐(직원 확인용: ${t}) · ` : ''; w.classList.toggle('hidden', !t); }
+function qrLib() {
+  if (window.jsQR) return Promise.resolve();
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/checkin-qr.js'; sc.onload = ok; sc.onerror = () => no(new Error('QR 읽기 파일을 못 불러왔어요')); document.head.appendChild(sc); });
+}
+async function qrStart() {
+  if (qrOn || qrOff || document.hidden) return;
+  const t = store.get(); if (!String(t || '').startsWith('k2.')) return; // 예전 열쇠는 회원 서버가 못 알아본다 → 번호만
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { qrOff = '이 브라우저는 카메라를 못 써요'; return qrWhy(qrOff); }
+  qrOn = true;
+  try {
+    if ('BarcodeDetector' in window) { try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) qrDet = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+    if (!qrDet) await qrLib();
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false });
+    if (!qrOn) { s.getTracks().forEach((x) => x.stop()); return; } // 그사이 다른 화면으로 넘어감
+    qrStream = s; const v = $('qr-video'); v.srcObject = s; await v.play().catch(() => {});
+    $('qr-wrap').classList.remove('hidden'); $('s-pad').classList.add('qr-on'); qrWhy('');
+    qrScan();
+  } catch (e) {
+    qrStop();
+    const why = { NotAllowedError: '카메라 권한이 꺼져 있어요', SecurityError: '카메라 권한이 꺼져 있어요', NotFoundError: '카메라를 찾지 못했어요', NotReadableError: '다른 앱이 카메라를 쓰고 있어요' }[e && e.name] || (e && e.message) || '카메라를 켜지 못했어요';
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError' || e.name === 'NotFoundError')) qrOff = why; // 다시 해도 안 되는 것만 멈춘다
+    qrWhy(why);
+  }
+}
+function qrStop() {
+  qrOn = false; clearTimeout(qrLoop); qrLoop = null;
+  if (qrStream) { qrStream.getTracks().forEach((x) => x.stop()); qrStream = null; }
+  const v = $('qr-video'); if (v) v.srcObject = null;
+  $('qr-wrap').classList.add('hidden'); $('s-pad').classList.remove('qr-on');
+}
+const qrCanvas = document.createElement('canvas'), qrCtx = qrCanvas.getContext('2d', { willReadFrequently: true });
+async function qrScan() {
+  if (!qrOn) return;
+  const v = $('qr-video');
+  try {
+    if (!busy && v.readyState >= 2 && v.videoWidth) {
+      let text = '';
+      if (qrDet) { const r = await qrDet.detect(v); if (r && r[0]) text = r[0].rawValue || ''; }
+      else {
+        const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+        qrCanvas.width = w; qrCanvas.height = h; qrCtx.drawImage(v, 0, 0, w, h);
+        const r = jsQR(qrCtx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+        if (r) text = r.data || '';
+      }
+      if (text) await qrHit(text);
+    }
+  } catch (e) {}
+  if (qrOn) qrLoop = setTimeout(qrScan, 220);
+}
+async function qrHit(text) {
+  text = text.trim();
+  if (text === qrLast.t && Date.now() - qrLast.at < 6000) return; // 같은 QR을 계속 비추고 있을 때
+  qrLast = { t: text, at: Date.now() };
+  if (!text.startsWith('Q1.')) { $('pad-msg').textContent = '990 회원 앱의 입장 QR을 보여 주세요'; return; }
+  busy = true; $('qr-fr').classList.add('hit'); $('pad-msg').textContent = '확인 중…';
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(MEMBER_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'qrFind', q: text, _k: store.get() }), signal: ctl.signal });
+    clearTimeout(tm);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.id) throw new Error(d.error || '다시 비춰 주세요. 안 되면 번호를 눌러 주세요');
+    $('pad-msg').textContent = '';
+    await enter(d.id);
+  } catch (e) { $('pad-msg').textContent = e.name === 'AbortError' ? '연결이 느려요. 번호를 눌러 주세요' : e.message; }
+  finally { busy = false; setTimeout(() => { const f = $('qr-fr'); if (f) f.classList.remove('hit'); }, 600); }
+}
+// 번호 화면일 때만 카메라를 켠다 (사진 찍기 카메라와 겹치지 않게)
+const _show = show;
+show = function (name) { if (name !== 'pad') qrStop(); _show(name); if (name === 'pad') setTimeout(qrStart, 50); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) qrStop(); else if (!$('s-pad').classList.contains('hidden')) qrStart(); });
 if (store.get()) { show('pad'); kioskUpgrade(); } else show('setup');
 </script>
 </body>

@@ -394,6 +394,7 @@
     <section id="tab-today" class="tab hidden max-w-4xl mx-auto px-4 lg:px-8 pt-6 pb-6 tabular-nums">
       <div id="td-head"></div>
       <div id="td-pri" class="mt-8 grid grid-cols-3 gap-2 sm:gap-3"></div>
+      <div id="td-hold" class="hidden mt-6"></div>
       <div id="td-list" class="mt-2"></div>
       <div id="td-foot" class="mt-6"></div>
     </section>
@@ -1615,6 +1616,53 @@ function renderCheck() {
 let TD = null, tdWeek = false, tdDone = false;
 const man1 = (v) => `${(Math.round((v || 0) / 1000) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`;
 async function loadToday() { try { TD = await crm('todayQueue'); renderToday(); crm('doneLog', { date: TD.today }).then((d) => { TDLOG = d; if (LOG.open && LOG.date === d.date) { LOG.data = d; logDraw(); } drawMine(); }).catch(() => {}); } catch (e) { $('td-list').innerHTML = `<p class="text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; } }
+
+// ── 회원 앱 쉬어가기 신청 ('오늘' 탭) ──
+let HQ = [];
+const hqMd = (d) => d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '';
+const hqEnd = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + (n - 1) * 864e5).toISOString().slice(0, 10);
+async function holdQueue() {
+  const box = $('td-hold'); if (!box) return;
+  try { HQ = (await my990('staffHolds')).list || []; } catch (e) { HQ = []; }
+  if (!HQ.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+    <div class="flex items-center justify-between"><div class="font-extrabold text-amber-800">회원 앱 쉬어가기 신청 ${HQ.length}건</div><div class="text-xs font-bold text-slate-500">처리하면 회원 앱에 '확인됨'으로 보여요</div></div>
+    <div class="mt-2 divide-y divide-amber-200">${HQ.map((r) => `<div class="py-3 flex flex-wrap items-center gap-2">
+      <div class="flex-1 min-w-[14rem]"><button class="font-extrabold hover:underline" data-hq-open="${esc(r.member_id)}">${esc(r.name)}</button>
+        <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded-full ${r.kind === '월구독' ? 'bg-blue-100 text-blue-700' : 'bg-white text-slate-600 border border-slate-200'}">${esc(r.kind)}</span>
+        <div class="text-sm text-slate-600 mt-0.5">${hqMd(r.starts_on)} ~ ${hqMd(hqEnd(r.starts_on, r.days))} · ${r.days}일${r.reason ? ' · ' + esc(r.reason) : ''} <span class="text-xs text-slate-400">(${hqMd(String(r.created_at).slice(0, 10))} 신청)</span></div></div>
+      ${VIEW ? '' : `<button class="px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold" data-hq-ok="${esc(r.id)}">${r.kind === '월구독' ? '처리했어요' : '홀딩 잡기'}</button>
+      <button class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold" data-hq-no="${esc(r.id)}">거절</button>`}
+    </div>`).join('')}</div></div>`;
+  box.querySelectorAll('[data-hq-open]').forEach((b) => b.onclick = () => openMember(b.dataset.hqOpen));
+  box.querySelectorAll('[data-hq-ok]').forEach((b) => b.onclick = () => holdQueueOk(HQ.find((x) => x.id === b.dataset.hqOk), b));
+  box.querySelectorAll('[data-hq-no]').forEach((b) => b.onclick = () => holdQueueNo(HQ.find((x) => x.id === b.dataset.hqNo), b));
+}
+async function holdQueueOk(r, b) {
+  if (!r || b.disabled) return;
+  const when = `${hqMd(r.starts_on)} ~ ${hqMd(hqEnd(r.starts_on, r.days))} (${r.days}일)`;
+  if (r.kind === '월구독') {
+    if (!confirm(`${r.name}님 월구독 쉬어가기 ${when}\n\n홈페이지 월구독 쉬어가기를 먼저 처리하셨나요?\n확인을 누르면 회원 앱에 '확인됨'으로 보여요.`)) return;
+  } else if (!confirm(`${r.name}님 ${when} 홀딩을 잡을까요?\n락커가 있으면 락커도 같이 미뤄요.`)) return;
+  b.disabled = true;
+  try {
+    if (r.kind !== '월구독') await crm('holdStart', { member_id: r.member_id, starts_on: r.starts_on, days: r.days, reason: `회원 앱 신청${r.reason ? ' · ' + r.reason : ''}`, locker: true, staff: lastStaff.get() || null });
+    await my990('staffHoldDecide', { id: r.id, ok: true });
+    toast(r.kind === '월구독' ? `${r.name}님 쉬어가기 신청을 확인했어요` : `${r.name}님 ${r.days}일 홀딩했어요`);
+    D = null; listLoaded = false; lockersLoaded = false; loadToday();
+  } catch (e) { b.disabled = false; toast(e.message); }
+}
+async function holdQueueNo(r, b) {
+  if (!r || b.disabled) return;
+  const note = prompt(`${r.name}님 쉬어가기 신청을 거절할까요?\n회원 앱에 보일 이유를 짧게 적어 주세요 (비워도 돼요)`, '');
+  if (note === null) return;
+  b.disabled = true;
+  try { await my990('staffHoldDecide', { id: r.id, ok: false, note }); toast('거절했어요'); holdQueue(); }
+  catch (e) { b.disabled = false; toast(e.message); }
+}
+const _loadTodayHQ = loadToday;
+loadToday = async function () { await _loadTodayHQ(); holdQueue(); };
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const VERB = { call: ['phone', '전화'], text: ['message-circle', '문자'], meet: ['hand', '인사'] };
 // 전화·문자 둘 다 누를 수 있다. 문자는 그 상황에 맞는 문구가 채워진 채로 열린다. 마지막에 누른 쪽이 '방법'으로 남는다

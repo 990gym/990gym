@@ -67,6 +67,59 @@ h1{font-size:26px;line-height:1.35;font-weight:800;letter-spacing:-0.8px;margin:
 .acc{display:flex;align-items:center;justify-content:space-between;width:100%;height:64px;border:0;border-radius:18px;background:#fff;padding:0 20px;margin-bottom:10px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06)}
 .note{background:#EEF3FD;color:#2F4F8F;border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.6;margin-top:16px}
 .hide{display:none!important}
+/* ── 2단계: 아래 메뉴 · 입장 QR · 기록 · 쉬어가기 ── */
+body.tabs .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
+.tb{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:66px;border-radius:24px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(16,24,40,.12),0 0 0 1px rgba(16,24,40,.04);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:5}
+.tb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;font-size:11px;font-weight:600;color:#A4A9B3;background:none;border:0;cursor:pointer;padding:0}
+.tb button.on{color:#0E1116}
+.tb .q{width:52px;height:52px;border-radius:18px;background:#2B5FC7;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(43,95,199,.35)}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin-top:18px;border:0;border-radius:16px;background:#fff;color:#1E4AA8;font-size:16px;font-weight:800;cursor:pointer;position:relative}
+.ttl{font-size:26px;font-weight:800;letter-spacing:-0.8px;margin:4px 4px 18px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat div{background:#fff;border-radius:20px;padding:14px 12px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.stat b{display:block;font-size:20px;font-weight:800;margin-top:4px;letter-spacing:-0.5px}
+.stat span{font-size:12px;color:#7A808C;font-weight:500}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mnav b{font-size:17px;font-weight:800}
+.mnav button{width:38px;height:38px;border:0;border-radius:12px;background:#F3F4F7;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mnav button:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 2px;text-align:center}
+.cal .h{font-size:12px;color:#8A909B;font-weight:600;padding-bottom:2px}
+.cal i{font-style:normal;display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 auto;border-radius:50%;font-size:14px;font-weight:500;color:#4A505B}
+.cal i.on{background:#2B5FC7;color:#fff;font-weight:700}
+.cal i.fut{color:#C9CDD4}
+.cal i.today{box-shadow:0 0 0 2px #fff,0 0 0 4px #FF6A3D}
+.step{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.step:last-child{padding-bottom:2px}
+.step:not(:last-child):before{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:#E6E9EE}
+.step.done:not(:last-child):before{background:#2B5FC7}
+.step .o{width:34px;height:34px;flex:none;border-radius:50%;background:#EEF0F3;color:#A4A9B3;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.step.done .o{background:#2B5FC7;color:#fff}
+.step.next .o{background:#fff;color:#2B5FC7;box-shadow:inset 0 0 0 2.5px #2B5FC7}
+.step b{font-size:16px;font-weight:800}
+.step.later b{color:#8A909B}
+.step small{display:block;font-size:13px;color:#7A808C;margin-top:3px;line-height:1.5}
+.step em{font-style:normal;font-size:12px;font-weight:700;color:#FF6A3D;margin-left:6px}
+.step.done em{color:#2B5FC7}
+.mini{display:flex;align-items:center;gap:14px;cursor:pointer}
+.mini .o{width:46px;height:46px;flex:none;border-radius:16px;background:#EEF3FD;color:#2B5FC7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+#entry{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#2B5FC7 0%,#1E46A0 100%);color:#fff;overflow-y:auto}
+#entry .in{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+#entry .x{width:42px;height:42px;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qrbox{background:#fff;color:#0E1116;border-radius:30px;padding:22px 22px 20px;display:flex;flex-direction:column;align-items:center;box-shadow:0 24px 48px rgba(8,20,60,.32)}
+.qrimg{margin-top:16px;padding:12px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1.5px #EEF0F3;width:236px;height:236px;display:flex;align-items:center;justify-content:center;text-align:center}
+.qrimg svg{width:212px;height:212px;display:block}
+.bar{height:4px;border-radius:9px;background:#EEF3FD;overflow:hidden;width:100%}
+.bar div{height:100%;background:#2B5FC7;border-radius:9px;transition:width .9s linear}
+.tip{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.12);border-radius:20px;padding:14px 16px;margin-top:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{height:42px;min-width:58px;padding:0 14px;border:0;border-radius:12px;background:#F3F4F7;font-size:15px;font-weight:700;cursor:pointer}
+.seg button.on{background:#2B5FC7;color:#fff}
+.fld{display:block;font-size:13px;color:#7A808C;font-weight:600;margin:18px 2px 8px}
+.inp2{width:100%;height:50px;border:1.5px solid #E3E6EC;border-radius:14px;background:#fff;padding:0 14px;font-size:16px;font-weight:600;outline:none;-webkit-appearance:none}
+.inp2:focus{border-color:#2B5FC7}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;background:#F3F4F7;color:#4A505B;white-space:nowrap}
+.st.wait{background:#FFF1EB;color:#D9531E}.st.ok{background:#EEF3FD;color:#2B5FC7}
 .load{text-align:center;color:#8A909B;padding:80px 0;font-size:15px}
 </style>
 </head>
@@ -110,6 +163,41 @@ h1{font-size:26px;line-height:1.35;font-weight:800;letter-spacing:-0.8px;margin:
   <div id="s-load" class="load">불러오는 중…</div>
 </div>
 
+<!-- 아래 메뉴 (내 990 화면에서만 보임) -->
+<nav class="tb hide" id="tb" aria-label="아래 메뉴">
+  <button data-tab="home" class="on"><svg class="ico" width="24" height="24" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>홈</button>
+  <button data-tab="rec"><svg class="ico" width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>기록</button>
+  <button id="tb-entry" aria-label="입장 QR"><span class="q"><svg class="ico" width="26" height="26" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></span></button>
+  <button data-tab="pass"><svg class="ico" width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h4"/></svg>이용권</button>
+  <button data-tab="my"><svg class="ico" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>MY</button>
+</nav>
+
+<!-- 입장 QR -->
+<div id="entry" class="hide" role="dialog" aria-label="입장 QR">
+  <div class="in">
+    <div style="display:flex;align-items:center;justify-content:space-between;height:56px">
+      <div style="font-size:22px;font-weight:800;letter-spacing:-0.6px">입장</div>
+      <button class="x" id="entry-x" aria-label="닫기"><svg class="ico" width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="qrbox" style="margin-top:6px">
+      <div style="font-size:20px;font-weight:800;letter-spacing:-0.5px" id="en-name"></div>
+      <div class="lab" id="en-line" style="margin-top:4px;text-align:center"></div>
+      <div class="qrimg" id="en-qr"><span class="lab">QR 만드는 중…</span></div>
+      <div style="width:100%;margin-top:16px"><div class="bar"><div id="en-bar" style="width:100%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:#7A808C"><span>코드가 30초마다 바뀌어요</span><span id="en-sec" style="font-weight:700;color:#0E1116"></span></div></div>
+    </div>
+    <div class="tip"><svg width="38" height="38" viewBox="0 0 44 44" style="flex:none"><rect x="4" y="8" width="36" height="26" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="22" cy="12" r="1.6" fill="#fff"/><rect x="17" y="34" width="10" height="5" rx="1.5" fill="#fff" opacity=".6"/></svg>
+      <div><div style="font-size:15px;font-weight:700">입구 태블릿 카메라에 화면을 보여 주세요</div><div style="font-size:13px;opacity:.78;margin-top:3px">읽히면 태블릿에 이름이 떠요</div></div></div>
+    <div class="tip" id="en-alt"></div>
+    <p style="font-size:13px;opacity:.72;line-height:1.6;margin:16px 6px 0;text-align:center">캡처한 화면은 30초 뒤에 쓸 수 없어요.</p>
+  </div>
+</div>
+
+<!-- 쉬어가기 신청 -->
+<div id="hold" class="hide" style="position:fixed;inset:0;background:rgba(14,17,22,.35);display:flex;align-items:flex-end;justify-content:center;z-index:15">
+  <div id="hold-box" style="width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)"></div>
+</div>
+
 <!-- 메뉴: 가족 바꿔 보기 · 로그아웃 -->
 <div id="sheet" class="hide" style="position:fixed;inset:0;background:rgba(14,17,22,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9">
   <div style="width:100%;max-width:480px;background:#F3F4F7;border-radius:26px 26px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)">
@@ -146,6 +234,7 @@ async function call(action, body = {}, token) {
 function show(id) {
   ['s-phone', 's-code', 's-pick', 's-home', 's-load'].forEach((x) => $(x).classList.toggle('hide', x !== id));
   $('menu-btn').classList.toggle('hide', id !== 's-home');
+  $('tb').classList.toggle('hide', id !== 's-home'); document.body.classList.toggle('tabs', id === 's-home');
   if (id === 's-home') fillSheet();
 }
 function cur() { return S.accounts.find((a) => a.id === S.cur) || S.accounts[0] || null; }
@@ -194,23 +283,23 @@ $('back-btn').onclick = () => show('s-phone');
 async function openHome() {
   const a = cur(); if (!a) return show('s-phone');
   show('s-load');
-  try { render(await call('me', {}, a.token), a); show('s-home'); }
+  try { render(await call('me', {}, a.token), a); show('s-home'); tab(TAB); }
   catch (e) {
     if (e.status === 401) { S.accounts = S.accounts.filter((x) => x.id !== a.id); S.cur = null; save(S); return S.accounts.length ? openHome() : show('s-phone'); }
     $('s-load').textContent = e.message;
   }
 }
 
-function render(v, a) {
-  $('who').textContent = `${v.name}님`;
-  const today = v.today;
-  const sub = v.subscription;
-  const main = v.passes.find((p) => !/PT/i.test(p.name) && p.status === '사용 중') || v.passes.find((p) => !/PT/i.test(p.name)) || null;
-  const pts = v.passes.filter((p) => /PT/i.test(p.name));
-  const locker = v.lockers[0] || null;
-  const dLeft = (d) => d ? Math.round((Date.parse(d) - Date.parse(today)) / 864e5) : null;
+// ── 화면: 홈 · 기록 · 이용권 · MY (아래 메뉴), 가운데 입장 QR ──
+let V = null, A = null, TAB = 'home', H = null, HI = null, HM = null;
+const CHECK = '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const QRICO = '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" style="stroke-width:2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>';
+const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-  // 회원권 카드
+function passTitle(v) {
+  const today = v.today, sub = v.subscription;
+  const main = v.passes.find((p) => !/PT/i.test(p.name) && p.status === '사용 중') || v.passes.find((p) => !/PT/i.test(p.name)) || null;
+  const dLeft = (d) => d ? Math.round((Date.parse(d) - Date.parse(today)) / 864e5) : null;
   let title = '이용 중인 회원권이 없어요', line = '센터에 말씀해 주시면 바로 도와드릴게요';
   if (sub && (sub.status !== '해지 신청' || !main)) {
     title = `${sub.plan || ''} 월구독`.trim();
@@ -225,66 +314,240 @@ function render(v, a) {
       : main.status === '홀딩' ? '홀딩 중이에요'
       : main.ends_on ? `${md(main.ends_on)}까지${left != null && left <= 14 ? ` · ${left}일 남았어요` : ''}` : '';
   }
+  return { title, line };
+}
+
+function render(v, a) {
+  if (!A || A.id !== a.id) { H = null; HI = null; HM = null; TAB = 'home'; }
+  V = v; A = a;
+  $('who').textContent = `${v.name}님`;
+  const today = v.today;
+  const pts = v.passes.filter((p) => /PT/i.test(p.name));
+  const locker = v.lockers[0] || null;
+  const { title, line } = passTitle(v);
   const ptLeft = pts.reduce((s, p) => s + (p.left || 0), 0);
-  let html = `<div class="pass"><div class="wm">990</div>
-    <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div>
+
+  // ── 홈 ──
+  let h = `<div class="pass"><div class="wm">990</div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div>
     <div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div>
     <div class="grid">
       <div><span>함께한 날</span><b>${v.together_days != null ? v.together_days.toLocaleString('ko-KR') + '일' : '-'}</b></div>
       <div><span>락커</span><b>${locker ? locker.no + '번' : '-'}</b></div>
       <div><span>${pts.length ? 'PT 남은 횟수' : '총 출석'}</span><b>${pts.length ? ptLeft + '회' : (v.total_visits || 0).toLocaleString('ko-KR') + '번'}</b></div>
-    </div></div>`;
-
-  // 이번 주 출석
+    </div>
+    <button class="go" data-entry>${QRICO}입장하기</button></div>`;
   const ws = v.attendance.weeks[7].from, names = ['월', '화', '수', '목', '금', '토', '일'];
   const set = new Set(v.attendance.week_days || []);
   const daysHtml = names.map((n, i) => {
-    const d = new Date(Date.parse(ws + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
-    const on = set.has(d);
-    return `<div class="d${on ? ' on' : ''}${d === today ? ' today' : ''}"><i>${on ? '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i>${n}</div>`;
+    const d = addD(ws, i), on = set.has(d);
+    return `<div class="d${on ? ' on' : ''}${d === today ? ' today' : ''}"><i>${on ? CHECK : ''}</i>${n}</div>`;
   }).join('');
-  const max = Math.max(1, ...v.attendance.weeks.map((w) => w.n));
-  html += `<div class="card"><div class="lab">이번 주</div><div class="big">${v.attendance.this_week}번 왔어요</div>
+  h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="lab">이번 주</div><div class="big">${v.attendance.this_week}번 왔어요</div></div><span class="lab">이번 달 ${v.attendance.month.length}번</span></div>
     <div class="days">${daysHtml}</div></div>`;
-  html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="lab">이번 달</div><div class="big">${v.attendance.month.length}번</div></div><span class="lab">최근 8주</span></div>
-    <div class="bars">${v.attendance.weeks.map((w, i) => `<div class="${i === 7 ? 'now' : ''}" style="height:${Math.round(w.n / max * 100)}%" title="${dot(w.from)}주 ${w.n}번"></div>`).join('')}</div></div>`;
+  h += `<div class="card mini" data-go="rec" id="mini"><div class="o">…</div><div style="flex:1"><div class="lab">꾸준함 단계</div><div style="font-size:16px;font-weight:700;margin-top:3px">불러오는 중…</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>`;
+  h += `<div class="note" id="a2hs">${/iPhone|iPad/.test(navigator.userAgent) ? 'Safari 아래 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.' : '브라우저 메뉴 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.'}</div>`;
 
-  // 내 이용권
-  html += `<div class="sec"><h2>내 이용권</h2></div><div class="card" style="padding:4px 20px">`;
-  if (sub) html += `<div class="li"><div><b>${esc((sub.plan || '') + ' 월구독')}</b><small>${esc(sub.status)}${sub.addons && sub.addons.length ? ' · ' + sub.addons.map((x) => x === 'locker' ? '개인락커' : x === 'wear' ? '운동복·수건' : x).join(', ') : ''}</small></div><span class="lab">${sub.next ? (sub.status === '해지 신청' ? md(sub.next) + '까지' : '다음 ' + dot(sub.next)) : ''}</span></div>`;
-  v.passes.forEach((p) => {
-    const right = /PT/i.test(p.name) ? `${p.left ?? 0} / ${p.total ?? '-'}회` : p.ends_on ? `~${dot(p.ends_on)}` : '';
-    html += `<div class="li"><div><b>${esc(p.name)}</b><small>${esc(p.status)}${p.trainer ? ' · ' + esc(p.trainer) + ' 코치' : ''}${p.status === '예정' ? ' · ' + dot(p.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
+  // ── 이용권 ──
+  const sub = v.subscription;
+  let p = `<div class="ttl">이용권</div><div class="card" style="padding:4px 20px">`;
+  if (sub) p += `<div class="li"><div><b>${esc((sub.plan || '') + ' 월구독')}</b><small>${esc(sub.status)}${sub.addons && sub.addons.length ? ' · ' + sub.addons.map((x) => x === 'locker' ? '개인락커' : x === 'wear' ? '운동복·수건' : x).join(', ') : ''}</small></div><span class="lab">${sub.next ? (sub.status === '해지 신청' ? md(sub.next) + '까지' : '다음 ' + dot(sub.next)) : ''}</span></div>`;
+  v.passes.forEach((x) => {
+    const right = /PT/i.test(x.name) ? `${x.left ?? 0} / ${x.total ?? '-'}회` : x.ends_on ? `~${dot(x.ends_on)}` : '';
+    p += `<div class="li"><div><b>${esc(x.name)}</b><small>${esc(x.status)}${x.trainer ? ' · ' + esc(x.trainer) + ' 코치' : ''}${x.status === '예정' ? ' · ' + dot(x.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
   });
-  if (!sub && !v.passes.length) html += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
-  html += `</div>`;
-
-  // 락커
+  if (!sub && !v.passes.length) p += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
+  p += `</div>`;
   if (v.lockers.length) {
-    html += `<div class="sec"><h2>락커</h2></div><div class="card" style="padding:4px 20px">`;
-    v.lockers.forEach((l) => {
-      html += `<div class="li"><div><b>${l.no}번</b><small>${l.with_sub ? '월구독과 함께' : l.ends_on ? '~' + dot(l.ends_on) : ''}</small></div><span id="pin-${l.no}"><button class="btn2" data-locker="${l.no}">비밀번호 보기</button></span></div>`;
-    });
-    html += `</div>`;
+    p += `<div class="sec"><h2>락커</h2></div><div class="card" style="padding:4px 20px">`;
+    v.lockers.forEach((l) => { p += `<div class="li"><div><b>${l.no}번</b><small>${l.with_sub ? '월구독과 함께' : l.ends_on ? '~' + dot(l.ends_on) : ''}</small></div><span id="pin-${l.no}"><button class="btn2" data-locker="${l.no}">비밀번호 보기</button></span></div>`; });
+    p += `</div>`;
   }
-
-  // 결제 내역
   if (v.payments.length) {
-    html += `<div class="sec"><h2>결제 내역</h2><span>최근 ${v.payments.length}건</span></div><div class="card" style="padding:4px 20px">`;
-    v.payments.forEach((p) => { html += `<div class="li"><div><b>${esc(p.item || '결제')}</b><small>${dot(p.day)}${p.method ? ' · ' + esc(p.method) : ''}</small></div><b>${won(p.amount)}</b></div>`; });
-    html += `</div>`;
+    p += `<div class="sec"><h2>결제 내역</h2><span>최근 ${v.payments.length}건</span></div><div class="card" style="padding:4px 20px">`;
+    v.payments.forEach((x) => { p += `<div class="li"><div><b>${esc(x.item || '결제')}</b><small>${dot(x.day)}${x.method ? ' · ' + esc(x.method) : ''}</small></div><b>${won(x.amount)}</b></div>`; });
+    p += `</div>`;
   }
+  p += `<p class="hint" style="text-align:center">바꾸고 싶은 내용은 센터에 말씀해 주세요.</p>`;
 
-  html += `<div class="note" id="a2hs">${/iPhone|iPad/.test(navigator.userAgent) ? 'Safari 아래 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.' : '브라우저 메뉴 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.'}</div>`;
-  html += `<p class="hint" style="text-align:center">바꾸고 싶은 내용은 센터에 말씀해 주세요.</p>`;
-  $('home').innerHTML = html;
+  // ── MY ──
+  const others = S.accounts.filter((x) => x.id !== a.id);
+  let m = `<div class="ttl">MY</div>
+    <div class="sec" style="margin-top:0"><h2>쉬어가기</h2><span id="hold-used"></span></div><div class="card" id="hold-card"><span class="lab">불러오는 중…</span></div>`;
+  m += `<div class="sec"><h2>계정</h2></div><div class="card" style="padding:4px 20px">`;
+  others.forEach((o) => { m += `<div class="li" data-acc="${esc(o.id)}" style="cursor:pointer"><b>${esc(o.name)}님 보기</b><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>`; });
+  m += `<div class="li" data-logout style="cursor:pointer;color:#E5484D"><b>이 휴대폰에서 로그아웃</b></div></div>`;
+  m += `<p class="hint" style="text-align:center">바꾸고 싶은 내용은 센터에 말씀해 주세요.</p>`;
+
+  $('home').innerHTML = `<div data-panel="home">${h}</div><div data-panel="rec" class="hide"><div class="ttl">기록</div><div id="rec"><div class="load">불러오는 중…</div></div></div><div data-panel="pass" class="hide">${p}</div><div data-panel="my" class="hide">${m}</div>`;
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('a2hs').classList.add('hide');
 
-  $('home').querySelectorAll('[data-locker]').forEach((b) => b.onclick = async () => {
+  const home = $('home');
+  home.querySelectorAll('[data-entry]').forEach((b) => b.onclick = openEntry);
+  home.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => tab(b.dataset.go));
+  home.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { S.cur = b.dataset.acc; save(S); openHome(); });
+  home.querySelector('[data-logout]').onclick = () => $('logout-btn').click();
+  home.querySelectorAll('[data-locker]').forEach((b) => b.onclick = async () => {
     const no = b.dataset.locker; b.disabled = true;
     try { const r = await call('lockerCode', { no }, a.token); $('pin-' + no).innerHTML = r.code ? `<span class="pin">${esc(r.code)}</span>` : '<span class="lab">센터에 물어봐 주세요</span>'; }
     catch (e) { b.disabled = false; alert(e.message); }
   });
+  loadHistory(); // 홈의 꾸준함 카드와 기록 화면에 같이 쓴다
+}
+
+// ── 아래 메뉴 ──
+function tab(t) {
+  TAB = t;
+  document.querySelectorAll('[data-panel]').forEach((x) => x.classList.toggle('hide', x.dataset.panel !== t));
+  document.querySelectorAll('#tb [data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === t));
+  scrollTo(0, 0);
+  if (t === 'my') loadHold();
+}
+document.querySelectorAll('#tb [data-tab]').forEach((b) => b.onclick = () => tab(b.dataset.tab));
+$('tb-entry').onclick = () => openEntry();
+
+// ── 기록 · 꾸준함 단계 ──
+async function loadHistory(month) {
+  const a = A;
+  try { const r = await call('history', month ? { month } : {}, a.token); if (a !== A) return; if (!month || !H) H = r; HM = r; drawHistory(); }
+  catch (e) { if (e.status === 401) return openHome(); $('rec').innerHTML = `<div class="load">${esc(e.message)}</div>`; }
+}
+function needLine(r) {
+  if (!r.next) return '가장 높은 단계예요. 지금처럼만 나와 주세요';
+  const n = r.need || { days: 0, months: 0 };
+  if (n.months === 0) return `${n.days}번만 더 나오면 ${r.next}이에요`;
+  return n.days > 0 ? `이번 달 ${n.days}번 더 나오면 ${r.next}까지 ${n.months}달 남아요` : `이번 달은 채웠어요 · ${r.next}까지 ${n.months}달 남아요`;
+}
+function drawHistory() {
+  const r = HM, top = H;
+  const mini = $('mini');
+  if (mini && top) mini.innerHTML = `<div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg>`;
+  const thisM = r.today.slice(0, 7);
+  const set = new Set(r.days);
+  const first = new Date(r.month + '-01T00:00:00Z'), lead = (first.getUTCDay() + 6) % 7;
+  const last = new Date(Date.UTC(+r.month.slice(0, 4), +r.month.slice(5, 7), 0)).getUTCDate();
+  let cal = ['월', '화', '수', '목', '금', '토', '일'].map((x) => `<div class="h">${x}</div>`).join('') + '<div></div>'.repeat(lead);
+  for (let d = 1; d <= last; d++) {
+    const day = `${r.month}-${String(d).padStart(2, '0')}`;
+    cal += `<div><i class="${set.has(day) ? 'on' : ''}${day > r.today ? ' fut' : ''}${day === r.today ? ' today' : ''}">${d}</i></div>`;
+  }
+  const diff = r.prev_n == null ? null : r.days.length - r.prev_n;
+  let html = `<div class="stat">
+      <div><span>${r.month === thisM ? '이번 달' : +r.month.slice(5) + '월'}</span><b>${r.days.length}번</b></div>
+      <div><span>지난달보다</span><b>${diff == null ? '-' : (diff > 0 ? '+' : '') + diff + '번'}</b></div>
+      <div><span>꾸준한 주</span><b>${top ? top.good_weeks : 0}주째</b></div></div>
+    <div class="card"><div class="mnav"><button id="m-prev" aria-label="이전 달"${r.month <= r.record_from ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${r.month.slice(0, 4)}년 ${+r.month.slice(5)}월</b><button id="m-next" aria-label="다음 달"${r.month >= thisM ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="cal">${cal}</div></div>`;
+  if (top) {
+    html += `<div class="sec"><h2>꾸준함 단계</h2><span>한 달 8번 이상이면 꾸준한 달</span></div><div class="card">`;
+    top.steps.forEach((s, i) => {
+      html += `<div class="step ${s.state}"><div class="o">${s.state === 'done' ? CHECK : i + 1}</div><div><b>${esc(s.name)}</b>${s.state === 'done' ? '<em>달성</em>' : s.state === 'next' ? '<em>다음 단계</em>' : ''}<small>${esc(s.rule)}<br>${esc(s.gift)}</small></div></div>`;
+    });
+    html += `</div><p class="hint" style="text-align:center">쉬어가기 기간은 끊긴 걸로 치지 않아요.<br>출석 기록은 2026년 1월부터 보여요.</p>`;
+  }
+  $('rec').innerHTML = html;
+  const go = (n) => { const d = new Date(Date.UTC(+r.month.slice(0, 4), +r.month.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7); $('rec').style.opacity = .5; loadHistory(d).finally(() => { $('rec').style.opacity = 1; }); };
+  $('m-prev').onclick = () => go(-1); $('m-next').onclick = () => go(1);
+}
+
+// ── 입장 QR (30초마다 새로 받는다) ──
+let enTimer = null, enAt = 0;
+function needQrLib() {
+  if (window.qrcode) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/my990-qr.js'; s.onload = ok; s.onerror = () => no(new Error('QR을 그리지 못했어요. 다시 눌러 주세요')); document.head.appendChild(s); });
+}
+function qrSvg(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#0E1116"/></svg>`;
+}
+async function newQr() {
+  const a = A;
+  try {
+    const [r] = await Promise.all([call('qr', {}, a.token), needQrLib()]);
+    if (a !== A || $('entry').classList.contains('hide')) return;
+    $('en-qr').innerHTML = qrSvg(r.q); enAt = Date.now();
+  } catch (e) {
+    if (e.status === 401) { closeEntry(); return openHome(); }
+    $('en-qr').innerHTML = `<button class="btn2" id="en-retry">${esc(e.message)} · 다시</button>`; $('en-retry').onclick = newQr; enAt = 0;
+  }
+}
+function tick() {
+  if (!enAt) { $('en-bar').style.width = '0%'; $('en-sec').textContent = ''; return; }
+  const left = Math.max(0, 30 - Math.floor((Date.now() - enAt) / 1e3));
+  $('en-bar').style.width = (left / 30 * 100) + '%'; $('en-sec').textContent = left + '초';
+  if (left === 0) { enAt = 0; newQr(); }
+}
+function openEntry() {
+  const v = V; if (!v) return;
+  $('en-name').textContent = `${v.name}님`;
+  $('en-line').textContent = passTitle(v).title;
+  const locker = v.lockers[0];
+  $('en-alt').innerHTML = `<div style="flex:1"><div style="font-size:13px;opacity:.78">카메라가 안 될 때는</div><div style="font-size:15px;font-weight:700;margin-top:3px">번호 뒷자리 ${v.phone_last4 ? esc(v.phone_last4) : '4자리'}를 눌러 주세요</div></div>${locker ? `<div style="text-align:right"><div style="font-size:13px;opacity:.78">락커</div><div style="font-size:18px;font-weight:800">${locker.no}번</div></div>` : ''}`;
+  $('en-qr').innerHTML = '<span class="lab">QR 만드는 중…</span>'; enAt = 0; tick();
+  $('entry').classList.remove('hide');
+  newQr(); clearInterval(enTimer); enTimer = setInterval(tick, 1000);
+}
+function closeEntry() { $('entry').classList.add('hide'); clearInterval(enTimer); enTimer = null; enAt = 0; }
+$('entry-x').onclick = closeEntry;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('entry').classList.contains('hide')) newQr(); });
+
+// ── 쉬어가기 ──
+const holdSt = (s) => s === '대기' ? '<span class="st wait">센터 확인 중</span>' : s === '승인' ? '<span class="st ok">확인됨</span>' : s === '거절' ? '<span class="st">안 됨</span>' : '<span class="st">취소함</span>';
+async function loadHold() {
+  const a = A, box = $('hold-card'); if (!box) return;
+  try {
+    const r = await call('holdInfo', {}, a.token); if (a !== A) return; HI = r;
+    $('hold-used').textContent = r.kind ? `올해 ${r.used} / ${r.per_year}번` : '';
+    let html = `<div style="font-size:15px;line-height:1.6;color:#4A505B">여행이나 일정으로 못 나올 때 ${r.min}~${r.max}일 쉬어갈 수 있어요. 한 해 ${r.per_year}번까지예요.</div>`;
+    html += r.can ? `<button class="btn" id="hold-new" style="margin-top:16px">쉬어가기 신청하기</button>` : `<div class="note" style="margin-top:14px">${esc(r.why)}</div>`;
+    if (r.list.length) {
+      html += `<div style="margin-top:14px">`;
+      r.list.forEach((x) => {
+        html += `<div class="li"><div><b>${dot(x.starts_on)} ~ ${dot(addD(x.starts_on, x.days - 1))} · ${x.days}일</b><small>${esc(x.kind)}${x.reason ? ' · ' + esc(x.reason) : ''}${x.note ? ' · 센터: ' + esc(x.note) : ''}</small></div><div style="display:flex;align-items:center;gap:8px">${holdSt(x.status)}${x.status === '대기' ? `<button class="btn2" data-hcancel="${esc(x.id)}" style="height:32px;padding:0 10px">취소</button>` : ''}</div></div>`;
+      });
+      html += `</div>`;
+    }
+    box.innerHTML = html;
+    if ($('hold-new')) $('hold-new').onclick = openHoldForm;
+    box.querySelectorAll('[data-hcancel]').forEach((b) => b.onclick = async () => {
+      if (!confirm('쉬어가기 신청을 취소할까요?')) return;
+      b.disabled = true;
+      try { await call('holdCancel', { id: b.dataset.hcancel }, a.token); loadHold(); } catch (e) { b.disabled = false; alert(e.message); }
+    });
+  } catch (e) { if (e.status === 401) return openHome(); box.innerHTML = `<span class="lab">${esc(e.message)}</span>`; }
+}
+function openHoldForm() {
+  const r = HI; if (!r) return;
+  let days = 14;
+  $('hold-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">쉬어가기 신청</div><button class="icb" id="hf-x" aria-label="닫기" style="box-shadow:none;background:#F3F4F7"><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <label class="fld">언제부터 쉴까요?</label><input class="inp2" type="date" id="hf-start" min="${r.first}" max="${r.last}" value="${r.first}">
+    <label class="fld">며칠 쉴까요?</label><div class="seg" id="hf-days">${[7, 14, 30, 60, 90].map((n) => `<button data-d="${n}"${n === days ? ' class="on"' : ''}>${n}일</button>`).join('')}</div>
+    <input class="inp2" type="number" inputmode="numeric" id="hf-n" min="${r.min}" max="${r.max}" value="${days}" style="margin-top:8px">
+    <label class="fld">사유 (선택)</label><input class="inp2" id="hf-reason" maxlength="100" placeholder="예: 출장, 여행">
+    <div class="note" id="hf-sum"></div><div class="err" id="hf-err"></div>
+    <button class="btn" id="hf-ok">신청하기</button>
+    <p class="hint">센터에서 확인하면 쉬어가기가 시작돼요. 결과는 MY 화면에서 볼 수 있어요.</p>`;
+  const sum = () => {
+    const s = $('hf-start').value, n = Math.round(+$('hf-n').value);
+    $('hf-days').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.d === n));
+    $('hf-sum').innerHTML = s && n >= r.min && n <= r.max ? `<b>${md(s)} ~ ${md(addD(s, n - 1))}</b> · ${n}일 쉬어가요 (${esc(r.kind)})` : `${r.min}일부터 ${r.max}일까지 고를 수 있어요`;
+  };
+  $('hf-days').querySelectorAll('button').forEach((b) => b.onclick = () => { $('hf-n').value = b.dataset.d; sum(); });
+  $('hf-n').oninput = sum; $('hf-start').onchange = sum; sum();
+  $('hf-x').onclick = () => $('hold').classList.add('hide');
+  $('hold').onclick = (e) => { if (e.target.id === 'hold') $('hold').classList.add('hide'); };
+  $('hf-ok').onclick = async () => {
+    const b = $('hf-ok'); $('hf-err').textContent = '';
+    const starts_on = $('hf-start').value, n = Math.round(+$('hf-n').value);
+    if (!starts_on || starts_on < r.first || starts_on > r.last) { $('hf-err').textContent = `시작일은 ${md(r.first)}부터 ${md(r.last)} 사이로 골라 주세요`; return; }
+    if (!(n >= r.min && n <= r.max)) { $('hf-err').textContent = `${r.min}일부터 ${r.max}일까지 고를 수 있어요`; return; }
+    b.disabled = true; b.textContent = '보내는 중…';
+    try { await call('holdRequest', { starts_on, days: n, reason: $('hf-reason').value }, A.token); $('hold').classList.add('hide'); loadHold(); }
+    catch (e) { $('hf-err').textContent = e.message; b.disabled = false; b.textContent = '신청하기'; }
+  };
+  $('hold').classList.remove('hide');
 }
 
 $('menu-btn').onclick = () => $('sheet').classList.remove('hide');
