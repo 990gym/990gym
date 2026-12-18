@@ -1673,9 +1673,14 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const VERB = { call: ['phone', '전화'], text: ['message-circle', '문자'], meet: ['hand', '인사'] };
 // 전화·문자 둘 다 누를 수 있다. 문자는 그 상황에 맞는 문구가 채워진 채로 열린다. 마지막에 누른 쪽이 '방법'으로 남는다
 const tdMeth = {};
+const NM_KW = /(문의|상담|회원|고객|이름|모름|여자|남자|피티|스피닝|헬스|지인|아들|아빠|엄마|구독|외국인|대여|방문)/;
+function inqName(n) {
+  const s = String(n || '').trim().replace(/\s*\((남|여|남자|여자|남성|여성)\)\s*$/, '');
+  return /^[가-힣]{2,4}$/.test(s) && !NM_KW.test(s) ? s : '고객';
+}
 function smsText(x) {
   const t = (TD && TD.sms && TD.sms[x.sms]) || '';
-  return t.replace(/\{이름\}/g, x.name || '').replace(/\{끝나는날\}/g, x.ends_on ? `${+x.ends_on.slice(5, 7)}월 ${+x.ends_on.slice(8)}일` : '곧').trim();
+  return t.replace(/\{이름\}/g, (x.inquiry_id && !x.member_id ? inqName(x.name) : x.name) || '').replace(/\{끝나는날\}/g, x.ends_on ? `${+x.ends_on.slice(5, 7)}월 ${+x.ends_on.slice(8)}일` : '곧').trim();
 }
 function tdVerb(x) {
   if (!x.phone) return '';
