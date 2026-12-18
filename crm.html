@@ -1674,7 +1674,7 @@ function smsText(x) {
 function tdVerb(x) {
   if (!x.phone) return '';
   const cls = 'td-v h-11 px-3.5 rounded-xl hover:bg-slate-200 flex items-center gap-1.5 t-14 t-btn'; // 회색 바탕 버튼 (테두리 없이)
-  return `<a href="tel:${esc(x.phone)}" data-k="${esc(x.key)}" data-m="전화" class="${cls}"><i data-lucide="phone" class="w-4 h-4"></i>전화</a><a href="sms:${esc(x.phone)}${isIOS ? '&' : '?'}body=${encodeURIComponent(smsText(x))}" data-k="${esc(x.key)}" data-m="문자" class="${cls}" title="${esc(smsText(x))}"><i data-lucide="message-circle" class="w-4 h-4"></i>문자</a>`;
+  return `<a href="tel:${esc(x.phone)}" data-k="${esc(x.key)}" data-m="전화" class="${cls}"><i data-lucide="phone" class="w-4 h-4"></i>전화</a>${x.kakao === 'sent' ? '' : `<a href="sms:${esc(x.phone)}${isIOS ? '&' : '?'}body=${encodeURIComponent(smsText(x))}" data-k="${esc(x.key)}" data-m="문자" class="${cls}" title="${esc(smsText(x))}"><i data-lucide="message-circle" class="w-4 h-4"></i>문자</a>`}`;
 }
 // 지난 연락 기록: 날짜를 넘겨 가며 그날 누가 · 언제 · 어떻게 처리했는지 (새 메뉴 없이 '오늘' 아래에서)
 const LOG = { open: false, date: null, data: null, who: null, edit: null };
@@ -2618,9 +2618,20 @@ async function loadAuto() {
   try { AUTO = await crm('msgRules'); renderAuto(); } catch (e) { $('auto-rules').innerHTML = `<p class="p-5 text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; }
 }
 let SMS = null;
+// 직원 문자 문구 묶음: 회원 상태별. 알림톡이 맡는 주제는 맨 아래 '카톡 안 간 분께만' (오늘 탭엔 카톡 못 받은 분만 문자로 떠요)
+const SMS_GROUPS = [
+  ['이용 중', ['new', 'abs', 'back']],
+  ['만료 예정', ['rv0', 'rv_low', 'rv_ok', 'cancel']],
+  ['만료', ['lapse', 'lapse_ad', 'lock']],
+  ['회원 아님 (문의)', ['inq']],
+  ['카톡 안 간 분께만', ['exp', 'pay', 'hold', 'resume', 'lock_soon'], '평소엔 자동 알림톡이 나가요. 카톡을 못 받은 분만 오늘 탭에 문자 할 일로 떠요'],
+];
 async function loadSms() { try { SMS = (await crm('smsTemplates')).templates; renderSms(); } catch (e) { $('sms-box').innerHTML = `<p class="text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; } }
 function renderSms() {
-  $('sms-box').innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">${SMS.map((t) => `<label class="block"><span class="text-[12px] font-extrabold text-slate-700">${esc(t.title)}${t.edited ? ' <span class="font-semibold text-blue-600">· 고침</span>' : ''}</span><textarea data-k="${t.key}" rows="3" maxlength="300" class="sms-t mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-[13px] leading-snug focus:border-blue-600 outline-none">${esc(t.body)}</textarea></label>`).join('')}</div>
+  const one = (t) => `<label class="block"><span class="text-[12px] font-extrabold text-slate-700">${esc(t.title)}${t.edited ? ' <span class="font-semibold text-blue-600">· 고침</span>' : ''}</span><textarea data-k="${t.key}" rows="3" maxlength="300" class="sms-t mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-[13px] leading-snug focus:border-blue-600 outline-none">${esc(t.body)}</textarea></label>`;
+  const used = new Set(SMS_GROUPS.flatMap((g) => g[1])), rest = SMS.filter((t) => !used.has(t.key));
+  const groups = SMS_GROUPS.concat(rest.length ? [['그 밖', rest.map((t) => t.key)]] : []);
+  $('sms-box').innerHTML = groups.map(([h, keys, note]) => { const L = keys.map((k) => SMS.find((t) => t.key === k)).filter(Boolean); return L.length ? `<div class="mt-4 first:mt-0"><div class="text-[13px] font-black text-slate-900">${h}</div>${note ? `<p class="text-xs text-slate-500 mt-0.5">${note}</p>` : ''}<div class="mt-2 grid grid-cols-1 lg:grid-cols-2 gap-3">${L.map(one).join('')}</div></div>` : ''; }).join('') + `
     <div class="mt-3 flex items-center gap-2"><button id="sms-save" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-extrabold">문구 저장</button><span class="text-xs text-slate-400">칸을 비우고 저장하면 처음 문구로 돌아가요</span></div>`;
   $('sms-save').onclick = async () => { try { SMS = (await crm('smsTemplatesSave', { templates: [...document.querySelectorAll('.sms-t')].map((x) => ({ key: x.dataset.k, body: x.value })) })).templates; renderSms(); if (TD) loadToday(); toast('문구를 저장했어요'); } catch (e) { toast(e.message); } };
 }
