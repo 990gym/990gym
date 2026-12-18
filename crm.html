@@ -4793,7 +4793,7 @@ async function openLockerRegister(no) {
   if (prod) { RG.prod = prod; pickProductDefaults(); }
   renderRegister();
 }
-// 락커 회수: 짐 비우고 비밀번호 바꾼 뒤 누르면 빈 칸이 된다
+// 락커 회수: 짐 비우고 자물쇠 수거한 뒤 누르면 빈 칸이 된다
 // 락커 회수: 만료된 락커 정리 / 중도 회수(opt.early: 기간이 남아 있어도 오늘로 끝낸다)
 function reclaimSheet(no, name, opt = {}) {
   const staffs = ((D && D.staff) || (TD && TD.staff) || []).map((x) => x.name || x);
@@ -4804,7 +4804,7 @@ function reclaimSheet(no, name, opt = {}) {
   const draw = () => {
     w.innerHTML = `<div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
       <div class="text-lg font-extrabold">${no}번 락커 ${opt.early ? '중도 회수' : '회수'}</div>
-      ${opt.early ? `<div class="mt-3 px-3.5 py-3 rounded-xl bg-rose-50 border border-rose-100 text-[13px] text-rose-800 leading-relaxed">${name ? `<b>${esc(name)}</b>님 락커는 ` : ''}<b>${opt.ends ? `${mdy(opt.ends)}까지` : '아직'}</b> 기간이 남아 있어요. 회수하면 <b>오늘로 끝나고</b> 바로 빈 락커가 돼요.<br>환불은 따로예요 (락커 이용권에서 '환불').${opt.sub ? '<br><b>월구독 락커</b>예요. 다음 결제에서 빠지게 구독 관리에서 락커 애드온도 빼 주세요.' : ''}</div>` : `<p class="mt-1 text-sm text-slate-600">${name ? `<b>${esc(name)}</b>님이 쓰던 락커예요. ` : ''}짐을 비우고 비밀번호를 바꿨으면 눌러 주세요. 누르면 빈 락커가 돼요.</p>`}
+      ${opt.early ? `<div class="mt-3 px-3.5 py-3 rounded-xl bg-rose-50 border border-rose-100 text-[13px] text-rose-800 leading-relaxed">${name ? `<b>${esc(name)}</b>님 락커는 ` : ''}<b>${opt.ends ? `${mdy(opt.ends)}까지` : '아직'}</b> 기간이 남아 있어요. 회수하면 <b>오늘로 끝나고</b> 바로 빈 락커가 돼요.<br>환불은 따로예요 (락커 이용권에서 '환불').${opt.sub ? '<br><b>월구독 락커</b>예요. 다음 결제에서 빠지게 구독 관리에서 락커 애드온도 빼 주세요.' : ''}</div>` : `<p class="mt-1 text-sm text-slate-600">${name ? `<b>${esc(name)}</b>님이 쓰던 락커예요. ` : ''}짐을 비우고 자물쇠를 수거했으면 눌러 주세요. 누르면 빈 락커가 돼요.</p>`}
       ${staffs.length ? `<div class="mt-4 text-[11px] font-bold text-slate-500">누가 했나요</div><div class="mt-1.5 flex flex-wrap gap-1.5">${staffs.map((x) => `<button data-v="${esc(x)}" class="rc-s ${chip(st.who === x)}">${esc(x)}</button>`).join('')}</div>` : ''}
       <div class="mt-4 text-[11px] font-bold text-slate-500">바꾼 비밀번호 <span class="font-semibold text-slate-400">(선택)</span></div>
       <input class="rc-code mt-1.5 w-full px-3.5 py-3 rounded-xl border border-slate-300 text-lg font-extrabold tabular-nums tracking-widest outline-none focus:border-blue-500 placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal" inputmode="numeric" maxlength="20" placeholder="새 비밀번호" value="${esc(st.code || '')}">
