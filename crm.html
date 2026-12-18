@@ -717,6 +717,12 @@
         .mx-b{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FFF5E8;color:#C26A0A;white-space:nowrap}
         .mx-b.no{background:#FDF0F0;color:#D43439}
         .mx-in{padding:0 24px 20px}
+        .mx-r .n.btn{cursor:pointer;border-radius:10px;padding:2px 8px;margin:-2px -8px;color:#2B5FC7}.mx-r .n.btn:hover{background:#EEF3FD}.mx-r .n.btn:after{content:' ›';font-size:13px;color:#B0B8C1}
+        .mx-pop{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}@media(min-width:640px){.mx-pop{align-items:center}}
+        .mx-pop .bx{width:100%;max-width:420px;max-height:75vh;display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden}
+        .mx-pop .hd{display:flex;align-items:center;gap:8px;padding:16px 18px 10px}.mx-pop .hd b{font-size:16px;font-weight:800;color:#191F28;flex:1;min-width:0}.mx-pop .hd i{font-style:normal;font-size:13px;font-weight:700;color:#2B5FC7;background:#EEF3FD;padding:2px 9px;border-radius:999px}
+        .mx-pop .ls{overflow:auto;padding:0 18px 8px}.mx-pop .it{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #F2F4F6}.mx-pop .it .m{flex:1;min-width:0}.mx-pop .it .m b{font-size:14.5px;font-weight:700;color:#191F28}.mx-pop .it .m p{font-size:12px;color:#8B95A1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mx-pop .it a{font-size:13px;font-weight:600;color:#2B5FC7;white-space:nowrap}
+        .mx-pop .x{margin:6px 18px 16px;padding:12px;border-radius:14px;background:#F2F4F6;font-size:14px;font-weight:700;color:#4E5968}
         .mx-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
         .mx-more{border-top:1px solid #F2F4F6}
         .mx-more summary{list-style:none;padding:13px 24px;font-size:13px;font-weight:600;color:#4E5968;cursor:pointer}
@@ -740,12 +746,12 @@
         <div class="mx-card">
           <div class="mx-h"><b id="auto-h">카톡이 자동으로 나가요</b><span id="auto-n" class="c z"></span><span id="auto-test-slot" class="ml-auto"></span></div>
           <div id="auto-d" class="mx-d">직원은 할 일 없어요. 숫자는 지금 대상인 분이에요.</div>
-          <div id="auto-rules"></div>
+          <details class="mx-sms mx-fold"><summary><span class="o" id="auto-fold">자동 카톡 목록 보기</span><span class="c">목록 닫기</span></summary><div id="auto-rules"></div></details>
         </div>
         <div class="mx-card">
           <div class="mx-h"><b>직원이 직접 연락해요</b><span id="staff-n" class="c z"></span></div>
           <div class="mx-d">'오늘' 할 일에 떠요. 숫자는 지금 할 일에 있는 분이에요.</div>
-          <div id="auto-staff-rules"></div>
+          <details class="mx-sms mx-fold"><summary><span class="o" id="staff-fold">직원 연락 목록 보기</span><span class="c">목록 닫기</span></summary><div id="auto-staff-rules"></div></details>
           <details class="mx-sms"><summary><span class="o">직원 문자 문구 보기·고치기</span><span class="c">문구 닫기</span></summary>
             <p class="px-6 -mt-2 pb-3 text-xs text-slate-500">'오늘'에서 문자 버튼을 누르면 이 문구가 채워져요 · {이름} {끝나는날}은 자동으로 바뀌어요</p>
             <div id="sms-box" class="px-6 pb-4"></div>
@@ -2647,15 +2653,32 @@ function renderAuto() {
   // 승인된 건 표시 없음, 심사 중·반려만 작은 표시
   const badge = (k) => !k || k === '승인' ? '' : `<span class="mx-b${k === '반려' ? ' no' : ''}">${k === '반려' ? '반려' : '심사 중'}</span>`;
   const row = (r) => `<div class="mx-r"><div class="m"><div class="t">${esc(r.title)}${r.group === 'auto' ? badge(r.kakao) : ''}</div><div class="w">${esc(r.when)}</div></div>
-      ${r.now != null ? `<div class="n${r.now ? '' : ' z'}">${r.now}<small>명</small></div>` : ''}</div>`;
+      ${r.now != null ? (r.now && WHO_OF[r.key] ? `<button type="button" class="n btn" data-rk="${r.key}">${r.now}<small>명</small></button>` : `<div class="n${r.now ? '' : ' z'}">${r.now}<small>명</small></div>`) : ''}</div>`;
   $('auto-h').textContent = AUTO_LIVE ? '카톡이 자동으로 나가요' : '카톡 자동 안내 (준비 중)';
   $('auto-d').textContent = AUTO_LIVE ? '직원은 할 일 없어요. 숫자는 지금 대상인 분이에요.' : "아직 자동으로 나가지 않아요. 위 '오늘 나갈 안내'에서 직접 보내 주세요. 숫자는 지금 대상인 분이에요.";
   $('auto-rules').innerHTML = auto.map(row).join('');
   $('auto-staff-rules').innerHTML = staff.map(row).join('');
   const sum = (l) => l.reduce((t, r) => t + (r.now || 0), 0), cnt = (id, n) => { $(id).textContent = `${n.toLocaleString()}명`; $(id).classList.toggle('z', !n); };
   cnt('auto-n', sum(auto)); cnt('staff-n', sum(staff));
+  $('auto-fold').textContent = `자동 카톡 목록 보기 · ${auto.length}개`; $('staff-fold').textContent = `직원 연락 목록 보기 · ${staff.length}개`;
+  document.querySelectorAll('[data-rk]').forEach((b) => { b.onclick = () => whoPop(A.rules.find((r) => r.key === b.dataset.rk)); });
   renderAutoKpis(A);
   if (window.lucide) lucide.createIcons();
+}
+// 숫자를 누르면 그 대상 회원 목록 (msgRules가 세는 기준과 같게 '오늘' 할 일에서 골라요)
+const WHO_OF = { exp: 'exp:', pay: 'pay:', holde: 'holde:', subr: 'subr:', locke: 'locke:', lockx: 'lockx:', absent14: 'abs14:', inq_return: (t) => t.kind === '유입', lapse: 'lapse' };
+async function whoPop(r) {
+  if (!r) return;
+  const w = document.createElement('div'); w.className = 'mx-pop';
+  const close = () => w.remove();
+  w.innerHTML = `<div class="bx"><div class="hd"><b>${esc(r.title)}</b><i>${r.now}명</i></div><div class="ls"><p class="py-6 text-center text-sm text-slate-400">불러오는 중…</p></div><button class="x">닫기</button></div>`;
+  document.body.appendChild(w);
+  w.onclick = (e) => { if (e.target === w) close(); }; w.querySelector('.x').onclick = close;
+  try {
+    if (!D) D = await crm('dashboard');
+    const f = WHO_OF[r.key], L = (D.tasks || []).filter((t) => typeof f === 'function' ? f(t) : String(t.key).startsWith(f));
+    w.querySelector('.ls').innerHTML = L.length ? L.map((t) => `<div class="it"><div class="m"><b>${esc(t.name || '')}</b><p>${esc([t.tag, t.title].filter(Boolean).join(' · '))}</p></div>${t.phone ? `<a href="tel:${esc(t.phone)}">${esc(t.phone)}</a>` : ''}</div>`).join('') : '<p class="py-6 text-center text-sm text-slate-400">지금은 대상인 분이 없어요</p>';
+  } catch (e) { w.querySelector('.ls').innerHTML = `<p class="py-6 text-center text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; }
 }
 // 솔라피 잔액: 보기만 한다. 충전은 솔라피 공식 충전 화면에서 (990crm 안에서는 결제하지 않음)
 const SOLAPI_RECHARGE_URL = 'https://console.solapi.com/balance';
