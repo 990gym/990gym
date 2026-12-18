@@ -3079,6 +3079,46 @@ function miBind(m) {
     $('mi-bd').focus();
   };
 }
+// ── 내 990 페이지 (회원 전용 화면) ── 새 서버 창구 member 를 990crm 로그인 그대로 부른다
+const MY990 = 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/member';
+async function my990(action, body = {}) {
+  const t = token();
+  const r = await fetch(MY990, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(action === 'staffLink' && body.send ? { 'x-region': 'ap-northeast-2' } : {}) }, body: JSON.stringify({ action, staff: lastStaff.get() || undefined, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `오류 (${r.status})`);
+  return j;
+}
+function my990Bind(m) {
+  const send = $('my990-send'); if (!send) return;
+  const box = $('my990-box'), st = $('my990-st');
+  const when = (t) => { const d = new Date(Date.parse(t) + 9 * 36e5).toISOString(); return `${+d.slice(5, 7)}.${+d.slice(8, 10)} ${d.slice(11, 16)}`; };
+  send.onclick = async () => {
+    if (!m.phone) return toast('휴대폰 번호가 없어요');
+    if (!confirm(`${m.name}님(${m.phone})에게 내 990 링크를 문자로 보낼까요?\n예전에 보낸 링크는 끊기고, 새 링크는 30일 동안 열려요.`)) return;
+    send.disabled = true;
+    try { await my990('staffLink', { member_id: m.id, send: true }); st.textContent = '방금 링크를 보냈어요'; toast('링크를 보냈어요'); }
+    catch (e) { toast(e.message); } finally { send.disabled = false; }
+  };
+  $('my990-copy').onclick = async () => {
+    if (!confirm('새 링크를 만들어 복사할까요? 예전 링크는 끊겨요.')) return;
+    try { const r = await my990('staffLink', { member_id: m.id, send: false }); await navigator.clipboard.writeText(r.url).catch(() => prompt('이 링크를 복사해 주세요', r.url)); toast('링크를 복사했어요 (30일)'); }
+    catch (e) { toast(e.message); }
+  };
+  $('my990-log').onclick = async () => {
+    if (!box.classList.contains('hidden')) return box.classList.add('hidden');
+    box.innerHTML = '<p class="text-xs text-slate-500 py-2">불러오는 중…</p>'; box.classList.remove('hidden');
+    try {
+      const r = await my990('staffLog', { member_id: m.id });
+      box.innerHTML = `<p class="text-xs text-slate-600 mb-1">열린 링크 ${r.open_links}개 · 기억된 기기 ${r.open_devices}대</p>`
+        + (r.log.length ? r.log.map((x) => `<div class="flex justify-between text-xs py-1 border-b border-slate-100"><span>${esc(x.what)}${x.by ? ' · ' + esc(x.by) : ''}</span><span class="text-slate-500">${when(x.at)}</span></div>`).join('') : '<p class="text-xs text-slate-500 py-1">아직 기록이 없어요</p>')
+        + '<button id="my990-revoke" class="mt-2 w-full py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">모든 링크·기기 연결 끊기</button>';
+      $('my990-revoke').onclick = async () => {
+        if (!confirm(`${m.name}님의 내 990 링크와 기억된 기기를 모두 끊을까요? 회원은 문자 인증으로 다시 들어와야 해요.`)) return;
+        try { const x = await my990('staffRevoke', { member_id: m.id }); toast(`${x.revoked}개를 끊었어요`); box.classList.add('hidden'); } catch (e) { toast(e.message); }
+      };
+    } catch (e) { box.innerHTML = `<p class="text-xs text-rose-600 py-2">${esc(e.message)}</p>`; }
+  };
+}
 async function openMember(id, fromList, fromHistory, byClick) {
   selected = id; histOpen = false; tlFilter = '전체'; tlMore = false;
   // 다른 탭(오늘·락커·숫자…)에서 열면 그 화면은 그대로 두고 회원 창만 위에 띄운다 → 닫으면 보던 자리로 돌아온다
@@ -3254,8 +3294,18 @@ function renderDetail(r) {
       <button id="d-hold" class="py-2.5 rounded-xl border text-xs font-bold ${holdOn ? 'border-purple-300 bg-purple-50 text-purple-800' : 'border-slate-200 hover:bg-slate-50'}">${holdOn ? '홀딩 수정·풀기' : '홀딩'}</button>
       <button id="d-extend" class="py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold">기간 연장</button>
       <button id="memo-open" class="py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold">메모 추가</button>
-    </div>`;
+    </div>
+    ${VIEW ? '' : `<div class="mt-3 rounded-2xl border border-slate-200 p-3">
+      <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-700">내 990 페이지</span><span id="my990-st" class="text-[11px] text-slate-500">회원이 휴대폰으로 보는 화면</span></div>
+      <div class="mt-2 grid grid-cols-3 gap-2">
+        <button id="my990-send" class="py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold">링크 문자 보내기</button>
+        <button id="my990-copy" class="py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold">링크 복사</button>
+        <button id="my990-log" class="py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold">열람 기록</button>
+      </div>
+      <div id="my990-box" class="hidden mt-2"></div>
+    </div>`}`;
   miBind(m);
+  my990Bind(m);
   $('d-hold').onclick = () => holdSheet(r, 'hold'); box.querySelectorAll('.d-hold1, .d-hold2').forEach((b) => b.onclick = () => holdSheet(r, 'hold')); $('d-extend').onclick = () => holdSheet(r, 'extend');
   $('memo-open').onclick = () => { const st = (D && D.staff) || []; $('memo-staff').innerHTML = '<option value="">작성자 선택</option>' + st.map((x) => `<option ${x.name === lastStaff.get() ? 'selected' : ''}>${esc(x.name)}</option>`).join(''); $('memo-box').classList.toggle('hidden'); $('memo-text').focus(); };
   $('memo-save').onclick = async () => { const text = $('memo-text').value.trim(); if (!text) return; try { const staff = $('memo-staff').value; if (staff) lastStaff.set(staff); renderDetail(await crm('memoAdd', { member_id: m.id, text, staff })); toast('메모를 남겼어요'); } catch (e) { toast(e.message); } };

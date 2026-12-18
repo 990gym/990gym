@@ -2,265 +2,317 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>990짐 마이페이지</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F4F7">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="내 990">
+<link rel="manifest" href="/my990.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/my990-icon-180.png">
+<title>내 990</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --navy: #1a2744;
-    --blue: #285FC7;
-    --gray: #f5f6fa;
-    --text: #222;
-    --text-light: #666;
-    --border: #e0e4ef;
-    --green: #22c55e;
-    --red: #ef4444;
-  }
-  body { font-family: 'Noto Sans KR', sans-serif; background: var(--gray); color: var(--text); min-height: 100vh; }
-
-  .header { background: var(--navy); padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
-  .header-logo { color: white; font-size: 18px; font-weight: 700; }
-  .header-sub { color: rgba(255,255,255,0.6); font-size: 13px; }
-
-  .container { max-width: 480px; margin: 0 auto; padding: 32px 20px; }
-
-  /* 로그인 카드 */
-  .card { background: white; border-radius: 16px; padding: 32px; border: 1px solid var(--border); margin-bottom: 16px; }
-  .card-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-  .card-sub { font-size: 13px; color: var(--text-light); margin-bottom: 24px; }
-
-  .form-group { margin-bottom: 16px; }
-  .form-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; display: block; }
-  .form-input {
-    width: 100%;
-    padding: 12px 16px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-size: 15px;
-    font-family: inherit;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .form-input:focus { border-color: var(--blue); }
-
-  .submit-btn {
-    width: 100%;
-    padding: 14px;
-    background: var(--navy);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    transition: background 0.2s;
-    margin-top: 8px;
-  }
-  .submit-btn:hover { background: var(--blue); }
-  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
-
-  .error-msg { color: var(--red); font-size: 13px; margin-top: 12px; display: none; text-align: center; }
-
-  /* 구독 정보 */
-  #mypage-screen { display: none; }
-
-  .profile-card { background: var(--navy); border-radius: 16px; padding: 28px; color: white; margin-bottom: 16px; }
-  .profile-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-  .profile-plan { font-size: 14px; color: rgba(255,255,255,0.7); }
-
-  .info-card { background: white; border-radius: 16px; padding: 24px; border: 1px solid var(--border); margin-bottom: 16px; }
-  .info-title { font-size: 14px; font-weight: 600; color: var(--text-light); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
-  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .info-label { font-size: 14px; color: var(--text-light); }
-  .info-value { font-size: 14px; font-weight: 600; }
-
-  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-  .badge-active { background: #dcfce7; color: #16a34a; }
-  .badge-cancelled { background: #fee2e2; color: #dc2626; }
-
-  .amount { font-size: 24px; font-weight: 700; color: var(--navy); }
-  .amount-sub { font-size: 13px; color: var(--text-light); }
-
-  .notice-card { background: #f0f4ff; border-radius: 12px; padding: 16px; font-size: 13px; color: #4a6fa5; line-height: 1.6; margin-bottom: 16px; }
-
-  .logout-btn { width: 100%; padding: 12px; background: white; color: var(--text-light); border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; }
-  .logout-btn:hover { background: var(--gray); }
-
-  .loading { text-align: center; padding: 48px; color: var(--text-light); }
+*{box-sizing:border-box}
+html,body{margin:0;background:#F3F4F7}
+body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#0E1116;letter-spacing:-0.3px;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+.top{display:flex;align-items:center;justify-content:space-between;height:52px;margin-bottom:8px}
+.logo{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 13px;border-radius:50%;background:#2B5FC7;color:#fff;font-size:15px;font-weight:900;letter-spacing:-0.5px}
+.who{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.icb{width:42px;height:42px;border:0;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.04);margin-bottom:16px}
+.lab{font-size:13px;color:#7A808C;font-weight:500}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:28px 4px 12px}
+.sec h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.5px}
+.sec span{font-size:13px;color:#7A808C}
+h1{font-size:26px;line-height:1.35;font-weight:800;letter-spacing:-0.8px;margin:12px 4px 20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border:0;border-radius:16px;background:#2B5FC7;color:#fff;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+.btn:disabled{background:#B9C6E3;cursor:default}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;border:0;border-radius:12px;background:#EEF3FD;color:#2B5FC7;font-size:14px;font-weight:700;cursor:pointer;padding:0 14px}
+.ghost{background:none;border:0;color:#7A808C;font-size:14px;font-weight:600;cursor:pointer;padding:12px;width:100%}
+.inp{width:100%;height:58px;border:1.5px solid #E3E6EC;border-radius:16px;background:#fff;padding:0 18px;font-size:19px;font-weight:600;letter-spacing:.5px;outline:none}
+.inp:focus{border-color:#2B5FC7}
+.err{color:#E5484D;font-size:14px;font-weight:600;margin:12px 4px 0;min-height:20px}
+.hint{font-size:14px;color:#7A808C;line-height:1.6;margin:14px 4px 0}
+/* 회원권 카드 */
+.pass{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:#fff;background:linear-gradient(140deg,#2B5FC7 0%,#1E4AA8 60%,#183C8C 100%);box-shadow:0 12px 30px rgba(43,95,199,.30);margin-bottom:16px}
+.pass .wm{position:absolute;right:-14px;top:-40px;font-size:120px;font-weight:900;opacity:.08;letter-spacing:-6px}
+.pass .tag{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.75}
+.pass .nm{font-size:23px;font-weight:800;margin:8px 0 4px;letter-spacing:-0.6px}
+.pass .sub{font-size:14px;opacity:.85}
+.pass .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+.pass .grid b{display:block;font-size:17px;font-weight:800;margin-top:3px}
+.pass .grid span{font-size:12px;opacity:.75}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.18)}
+/* 이번 주 */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.d{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#8A909B;font-weight:600}
+.d i{width:34px;height:34px;border-radius:50%;background:#F0F2F6;display:flex;align-items:center;justify-content:center}
+.d.on i{background:#2B5FC7;color:#fff}
+.d.today i{box-shadow:0 0 0 2px #FF6A3D}
+.big{font-size:22px;font-weight:800;letter-spacing:-0.6px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:64px;margin-top:16px}
+.bars div{flex:1;border-radius:6px;background:#DCE5F7;min-height:6px}
+.bars div.now{background:#2B5FC7}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid #F0F1F4;font-size:15px}
+.li:last-child{border-bottom:0}
+.li small{display:block;color:#8A909B;font-size:13px;margin-top:2px}
+.li b{font-weight:700}
+.pin{font-size:20px;font-weight:800;letter-spacing:4px;color:#2B5FC7}
+.acc{display:flex;align-items:center;justify-content:space-between;width:100%;height:64px;border:0;border-radius:18px;background:#fff;padding:0 20px;margin-bottom:10px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.note{background:#EEF3FD;color:#2F4F8F;border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.6;margin-top:16px}
+.hide{display:none!important}
+.load{text-align:center;color:#8A909B;padding:80px 0;font-size:15px}
 </style>
 </head>
 <body>
-
-<div class="header">
-  <div>
-    <div class="header-logo">990짐</div>
-    <div class="header-sub">마이페이지</div>
+<div class="wrap">
+  <div class="top">
+    <div class="who"><span class="logo">990</span><span id="who"></span></div>
+    <button class="icb hide" id="menu-btn" aria-label="메뉴"><svg class="ico" width="22" height="22" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
   </div>
+
+  <!-- 1) 휴대폰 번호 -->
+  <section id="s-phone" class="hide">
+    <h1>내 990<br>휴대폰 번호로 들어와요</h1>
+    <input class="inp" id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13">
+    <div class="err" id="phone-err"></div>
+    <button class="btn" id="send-btn">인증번호 받기</button>
+    <p class="hint">센터에 등록한 번호로 6자리 인증번호를 보내 드려요. 한 번 들어오면 이 휴대폰은 90일 동안 기억해요.</p>
+  </section>
+
+  <!-- 2) 인증번호 -->
+  <section id="s-code" class="hide">
+    <h1>문자로 받은<br>6자리를 넣어 주세요</h1>
+    <input class="inp" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
+    <div class="err" id="code-err"></div>
+    <button class="btn" id="verify-btn">확인</button>
+    <button class="ghost" id="back-btn">번호 다시 넣기</button>
+    <p class="hint" id="code-hint"></p>
+  </section>
+
+  <!-- 3) 가족이 한 번호를 같이 쓸 때 -->
+  <section id="s-pick" class="hide">
+    <h1>누구의 990을<br>볼까요?</h1>
+    <div id="pick-list"></div>
+  </section>
+
+  <!-- 4) 내 990 -->
+  <section id="s-home" class="hide">
+    <div id="home"></div>
+  </section>
+
+  <div id="s-load" class="load">불러오는 중…</div>
 </div>
 
-<div class="container">
-
-  <!-- 로그인 -->
-  <div id="login-screen">
-    <div class="card">
-      <div class="card-title">구독 정보 확인</div>
-      <div class="card-sub">가입 시 등록한 이름과 휴대폰 번호를 입력해주세요.</div>
-      <div class="form-group">
-        <label class="form-label">이름</label>
-        <input type="text" class="form-input" id="input-name" placeholder="홍길동">
-      </div>
-      <div class="form-group">
-        <label class="form-label">휴대폰 번호</label>
-        <input type="tel" class="form-input" id="input-phone" placeholder="010-0000-0000" oninput="formatPhone(this)">
-      </div>
-      <button class="submit-btn" onclick="doSearch()" id="search-btn">확인하기</button>
-      <div class="error-msg" id="error-msg">입력하신 정보로 구독 내역을 찾을 수 없습니다.</div>
-    </div>
+<!-- 메뉴: 가족 바꿔 보기 · 로그아웃 -->
+<div id="sheet" class="hide" style="position:fixed;inset:0;background:rgba(14,17,22,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9">
+  <div style="width:100%;max-width:480px;background:#F3F4F7;border-radius:26px 26px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)">
+    <div id="sheet-others"></div>
+    <button class="acc" id="logout-btn" style="color:#E5484D">이 휴대폰에서 로그아웃</button>
   </div>
-
-  <!-- 마이페이지 -->
-  <div id="mypage-screen">
-    <div class="profile-card">
-      <div class="profile-name" id="my-name"></div>
-      <div class="profile-plan" id="my-plan"></div>
-    </div>
-
-    <div class="info-card">
-      <div class="info-title">구독 현황</div>
-      <div class="info-row">
-        <span class="info-label">상태</span>
-        <span id="my-status"></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">구독 플랜</span>
-        <span class="info-value" id="my-plan-name"></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">월 결제금액</span>
-        <div>
-          <div class="amount" id="my-amount"></div>
-        </div>
-      </div>
-      <div class="info-row">
-        <span class="info-label">구독 시작일</span>
-        <span class="info-value" id="my-start"></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">다음 결제일</span>
-        <span class="info-value" id="my-next"></span>
-      </div>
-    </div>
-
-    <div class="notice-card">
-      구독 해지 또는 플랜 변경은 카카오톡 채널 또는 전화(02-371-2684)로 문의해주세요.
-    </div>
-
-    <button class="logout-btn" onclick="doLogout()">로그아웃</button>
-  </div>
-
 </div>
 
 <script>
-// 구독 조회는 서버(api/my-subscription)를 거친다. 페이지에는 DB 열쇠가 없다.
-const VERCEL_URL = 'https://project-ps3ps.vercel.app';
-const PLAN_PRICES = { '베이직': 39000, '스탠다드': 69000, '프리미엄': 99000 };
+// 내 990: 보기 전용. 서버는 Supabase 'member' 함수 하나만 부른다. 결제 서버(토스·미국 Vercel)는 부르지 않는다.
+const API = 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/member';
+const STORE = 'my990';
+const SEND_ACTIONS = ['sendCode']; // 문자는 서울 서버에서만 나간다
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = (n) => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const md = (d) => d ? `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일` : '-';
+const dot = (d) => d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '';
 
-function formatPhone(input) {
-  let val = input.value.replace(/\D/g, '');
-  if (val.length <= 3) input.value = val;
-  else if (val.length <= 7) input.value = val.slice(0,3) + '-' + val.slice(3);
-  else input.value = val.slice(0,3) + '-' + val.slice(3,7) + '-' + val.slice(7,11);
+function load() { try { return JSON.parse(localStorage.getItem(STORE) || 'null') || { accounts: [], cur: null }; } catch (e) { return { accounts: [], cur: null }; } }
+function save(s) { localStorage.setItem(STORE, JSON.stringify(s)); }
+let S = load(), phone = '';
+
+async function call(action, body = {}, token) {
+  const h = { 'Content-Type': 'application/json' };
+  if (token) h.Authorization = `Bearer ${token}`;
+  if (SEND_ACTIONS.includes(action)) h['x-region'] = 'ap-northeast-2';
+  const r = await fetch(API, { method: 'POST', headers: h, body: JSON.stringify({ action, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || '잠시 뒤에 다시 해 주세요'); e.status = r.status; throw e; }
+  return j;
 }
 
-async function doSearch() {
-  const name = document.getElementById('input-name').value.trim();
-  const phone = document.getElementById('input-phone').value.trim();
-  const btn = document.getElementById('search-btn');
-  const errMsg = document.getElementById('error-msg');
+function show(id) {
+  ['s-phone', 's-code', 's-pick', 's-home', 's-load'].forEach((x) => $(x).classList.toggle('hide', x !== id));
+  $('menu-btn').classList.toggle('hide', id !== 's-home');
+  if (id === 's-home') fillSheet();
+}
+function cur() { return S.accounts.find((a) => a.id === S.cur) || S.accounts[0] || null; }
 
-  if (!name || !phone) { errMsg.style.display = 'block'; errMsg.textContent = '이름과 휴대폰 번호를 모두 입력해주세요.'; return; }
+function useAccounts(list) {
+  // 같은 사람의 예전 열쇠는 새 것으로 바꾼다
+  const ids = new Set(list.map((a) => a.id));
+  S.accounts = S.accounts.filter((a) => !ids.has(a.id)).concat(list);
+  if (list.length === 1) { S.cur = list[0].id; save(S); return openHome(); }
+  save(S);
+  $('pick-list').innerHTML = list.map((a) => `<button class="acc" data-id="${esc(a.id)}">${esc(a.name)}님<svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+  $('pick-list').querySelectorAll('.acc').forEach((b) => b.onclick = () => { S.cur = b.dataset.id; save(S); openHome(); });
+  show('s-pick');
+}
 
-  btn.disabled = true;
-  btn.textContent = '확인 중...';
-  errMsg.style.display = 'none';
-
+// ── 번호 → 인증번호 ──
+$('phone').oninput = (e) => {
+  const v = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = v.length <= 3 ? v : v.length <= 7 ? `${v.slice(0, 3)}-${v.slice(3)}` : `${v.slice(0, 3)}-${v.slice(3, 7)}-${v.slice(7)}`;
+};
+$('send-btn').onclick = async () => {
+  phone = $('phone').value.replace(/\D/g, '');
+  $('phone-err').textContent = '';
+  if (!/^01\d{8,9}$/.test(phone)) { $('phone-err').textContent = '휴대폰 번호를 다시 확인해 주세요'; return; }
+  const b = $('send-btn'); b.disabled = true; b.textContent = '보내는 중…';
   try {
-    const phoneClean = phone.replace(/-/g, '');
-    const res = await fetch(`${VERCEL_URL}/api/my-subscription`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, phone: phoneClean }),
+    await call('sendCode', { phone });
+    $('code').value = ''; $('code-err').textContent = '';
+    $('code-hint').textContent = `${$('phone').value}로 보냈어요. 문자가 안 오면 센터에 등록된 번호인지 확인해 주세요.`;
+    show('s-code'); $('code').focus();
+  } catch (e) { $('phone-err').textContent = e.message; }
+  b.disabled = false; b.textContent = '인증번호 받기';
+};
+$('code').oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('verify-btn').click(); };
+$('verify-btn').onclick = async () => {
+  const code = $('code').value; $('code-err').textContent = '';
+  if (code.length !== 6) { $('code-err').textContent = '6자리를 넣어 주세요'; return; }
+  const b = $('verify-btn'); if (b.disabled) return; b.disabled = true; b.textContent = '확인 중…';
+  try { const r = await call('verifyCode', { phone, code }); useAccounts(r.accounts); }
+  catch (e) { $('code-err').textContent = e.message; }
+  b.disabled = false; b.textContent = '확인';
+};
+$('back-btn').onclick = () => show('s-phone');
+
+// ── 내 990 화면 ──
+async function openHome() {
+  const a = cur(); if (!a) return show('s-phone');
+  show('s-load');
+  try { render(await call('me', {}, a.token), a); show('s-home'); }
+  catch (e) {
+    if (e.status === 401) { S.accounts = S.accounts.filter((x) => x.id !== a.id); S.cur = null; save(S); return S.accounts.length ? openHome() : show('s-phone'); }
+    $('s-load').textContent = e.message;
+  }
+}
+
+function render(v, a) {
+  $('who').textContent = `${v.name}님`;
+  const today = v.today;
+  const sub = v.subscription;
+  const main = v.passes.find((p) => !/PT/i.test(p.name) && p.status === '사용 중') || v.passes.find((p) => !/PT/i.test(p.name)) || null;
+  const pts = v.passes.filter((p) => /PT/i.test(p.name));
+  const locker = v.lockers[0] || null;
+  const dLeft = (d) => d ? Math.round((Date.parse(d) - Date.parse(today)) / 864e5) : null;
+
+  // 회원권 카드
+  let title = '이용 중인 회원권이 없어요', line = '센터에 말씀해 주시면 바로 도와드릴게요';
+  if (sub && (sub.status !== '해지 신청' || !main)) {
+    title = `${sub.plan || ''} 월구독`.trim();
+    line = sub.status === '쉬어가기' ? `쉬어가는 중 · ${md(sub.next)}부터 다시 시작`
+      : sub.status === '결제 확인 필요' ? '카드 결제가 안 됐어요 · 센터에 말씀해 주세요'
+      : sub.status === '해지 신청' ? `${md(sub.next)}까지 이용할 수 있어요`
+      : `다음 결제 ${md(sub.next)}${sub.price ? ` · ${won(sub.price)}` : ''}`;
+  } else if (main) {
+    const left = dLeft(main.ends_on);
+    title = main.name;
+    line = main.status === '예정' ? `${md(main.starts_on)}부터 시작해요`
+      : main.status === '홀딩' ? '홀딩 중이에요'
+      : main.ends_on ? `${md(main.ends_on)}까지${left != null && left <= 14 ? ` · ${left}일 남았어요` : ''}` : '';
+  }
+  const ptLeft = pts.reduce((s, p) => s + (p.left || 0), 0);
+  let html = `<div class="pass"><div class="wm">990</div>
+    <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div>
+    <div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div>
+    <div class="grid">
+      <div><span>함께한 날</span><b>${v.together_days != null ? v.together_days.toLocaleString('ko-KR') + '일' : '-'}</b></div>
+      <div><span>락커</span><b>${locker ? locker.no + '번' : '-'}</b></div>
+      <div><span>${pts.length ? 'PT 남은 횟수' : '총 출석'}</span><b>${pts.length ? ptLeft + '회' : (v.total_visits || 0).toLocaleString('ko-KR') + '번'}</b></div>
+    </div></div>`;
+
+  // 이번 주 출석
+  const ws = v.attendance.weeks[7].from, names = ['월', '화', '수', '목', '금', '토', '일'];
+  const set = new Set(v.attendance.week_days || []);
+  const daysHtml = names.map((n, i) => {
+    const d = new Date(Date.parse(ws + 'T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+    const on = set.has(d);
+    return `<div class="d${on ? ' on' : ''}${d === today ? ' today' : ''}"><i>${on ? '<svg class="ico" width="16" height="16" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i>${n}</div>`;
+  }).join('');
+  const max = Math.max(1, ...v.attendance.weeks.map((w) => w.n));
+  html += `<div class="card"><div class="lab">이번 주</div><div class="big">${v.attendance.this_week}번 왔어요</div>
+    <div class="days">${daysHtml}</div></div>`;
+  html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="lab">이번 달</div><div class="big">${v.attendance.month.length}번</div></div><span class="lab">최근 8주</span></div>
+    <div class="bars">${v.attendance.weeks.map((w, i) => `<div class="${i === 7 ? 'now' : ''}" style="height:${Math.round(w.n / max * 100)}%" title="${dot(w.from)}주 ${w.n}번"></div>`).join('')}</div></div>`;
+
+  // 내 이용권
+  html += `<div class="sec"><h2>내 이용권</h2></div><div class="card" style="padding:4px 20px">`;
+  if (sub) html += `<div class="li"><div><b>${esc((sub.plan || '') + ' 월구독')}</b><small>${esc(sub.status)}${sub.addons && sub.addons.length ? ' · ' + sub.addons.map((x) => x === 'locker' ? '개인락커' : x === 'wear' ? '운동복·수건' : x).join(', ') : ''}</small></div><span class="lab">${sub.next ? (sub.status === '해지 신청' ? md(sub.next) + '까지' : '다음 ' + dot(sub.next)) : ''}</span></div>`;
+  v.passes.forEach((p) => {
+    const right = /PT/i.test(p.name) ? `${p.left ?? 0} / ${p.total ?? '-'}회` : p.ends_on ? `~${dot(p.ends_on)}` : '';
+    html += `<div class="li"><div><b>${esc(p.name)}</b><small>${esc(p.status)}${p.trainer ? ' · ' + esc(p.trainer) + ' 코치' : ''}${p.status === '예정' ? ' · ' + dot(p.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
+  });
+  if (!sub && !v.passes.length) html += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
+  html += `</div>`;
+
+  // 락커
+  if (v.lockers.length) {
+    html += `<div class="sec"><h2>락커</h2></div><div class="card" style="padding:4px 20px">`;
+    v.lockers.forEach((l) => {
+      html += `<div class="li"><div><b>${l.no}번</b><small>${l.with_sub ? '월구독과 함께' : l.ends_on ? '~' + dot(l.ends_on) : ''}</small></div><span id="pin-${l.no}"><button class="btn2" data-locker="${l.no}">비밀번호 보기</button></span></div>`;
     });
-    if (![200, 400, 404].includes(res.status)) throw new Error(`HTTP ${res.status}`);
-    const out = await res.json().catch(() => ({}));
-    const data = out.subscriber ? [out.subscriber] : [];
-
-    if (!data || data.length === 0) {
-      errMsg.style.display = 'block';
-      errMsg.textContent = '입력하신 정보로 구독 내역을 찾을 수 없습니다.';
-      btn.disabled = false;
-      btn.textContent = '확인하기';
-      return;
-    }
-
-    const sub = data[0];
-    showMypage(sub);
-  } catch(e) {
-    errMsg.style.display = 'block';
-    errMsg.textContent = '오류가 발생했습니다. 다시 시도해주세요.';
-    btn.disabled = false;
-    btn.textContent = '확인하기';
-  }
-}
-
-function showMypage(sub) {
-  sessionStorage.setItem('mypage_sub', JSON.stringify(sub));
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('mypage-screen').style.display = 'block';
-
-  document.getElementById('my-name').textContent = sub.name + '님';
-  document.getElementById('my-plan').textContent = sub.status === 'active' ? sub.plan + ' 구독 중' : sub.status === 'paused' ? sub.plan + ' 쉬는 중' : sub.plan + ' (해지됨)';
-  document.getElementById('my-plan-name').textContent = sub.plan;
-
-  const statusEl = document.getElementById('my-status');
-  if (sub.status === 'active') {
-    statusEl.innerHTML = '<span class="badge badge-active">구독 중</span>';
-    document.getElementById('my-next').textContent = sub.next_billing_date ? new Date(sub.next_billing_date).toLocaleDateString('ko-KR') : '-';
-  } else if (sub.status === 'paused') {
-    statusEl.innerHTML = '<span class="badge badge-active" style="background:#e0e7ff;color:#4338ca">쉬는 중</span>';
-    document.getElementById('my-next').textContent = sub.next_billing_date ? new Date(sub.next_billing_date).toLocaleDateString('ko-KR') + ' 다시 시작' : '-';
-  } else {
-    statusEl.innerHTML = '<span class="badge badge-cancelled">해지됨</span>';
-    document.getElementById('my-next').textContent = '-';
+    html += `</div>`;
   }
 
-  const amount = sub.amount || PLAN_PRICES[sub.plan] || 0;
-  document.getElementById('my-amount').textContent = amount.toLocaleString() + '원';
-  document.getElementById('my-start').textContent = new Date(sub.created_at).toLocaleDateString('ko-KR');
-}
-
-function doLogout() {
-  sessionStorage.removeItem('mypage_sub');
-  document.getElementById('login-screen').style.display = 'block';
-  document.getElementById('mypage-screen').style.display = 'none';
-  document.getElementById('input-name').value = '';
-  document.getElementById('input-phone').value = '';
-  document.getElementById('search-btn').disabled = false;
-  document.getElementById('search-btn').textContent = '확인하기';
-}
-
-window.addEventListener('load', function() {
-  const saved = sessionStorage.getItem('mypage_sub');
-  if (saved) {
-    try { showMypage(JSON.parse(saved)); } catch(e) {}
+  // 결제 내역
+  if (v.payments.length) {
+    html += `<div class="sec"><h2>결제 내역</h2><span>최근 ${v.payments.length}건</span></div><div class="card" style="padding:4px 20px">`;
+    v.payments.forEach((p) => { html += `<div class="li"><div><b>${esc(p.item || '결제')}</b><small>${dot(p.day)}${p.method ? ' · ' + esc(p.method) : ''}</small></div><b>${won(p.amount)}</b></div>`; });
+    html += `</div>`;
   }
-});
+
+  html += `<div class="note" id="a2hs">${/iPhone|iPad/.test(navigator.userAgent) ? 'Safari 아래 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.' : '브라우저 메뉴 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.'}</div>`;
+  html += `<p class="hint" style="text-align:center">바꾸고 싶은 내용은 센터에 말씀해 주세요.</p>`;
+  $('home').innerHTML = html;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('a2hs').classList.add('hide');
+
+  $('home').querySelectorAll('[data-locker]').forEach((b) => b.onclick = async () => {
+    const no = b.dataset.locker; b.disabled = true;
+    try { const r = await call('lockerCode', { no }, a.token); $('pin-' + no).innerHTML = r.code ? `<span class="pin">${esc(r.code)}</span>` : '<span class="lab">센터에 물어봐 주세요</span>'; }
+    catch (e) { b.disabled = false; alert(e.message); }
+  });
+}
+
+$('menu-btn').onclick = () => $('sheet').classList.remove('hide');
+$('sheet').onclick = (e) => { if (e.target.id === 'sheet') $('sheet').classList.add('hide'); };
+function fillSheet() {
+  const others = S.accounts.filter((x) => x.id !== S.cur);
+  $('sheet-others').innerHTML = others.map((o) => `<button class="acc" data-id="${esc(o.id)}">${esc(o.name)}님 보기</button>`).join('');
+  $('sheet-others').querySelectorAll('.acc').forEach((b) => b.onclick = () => { S.cur = b.dataset.id; save(S); $('sheet').classList.add('hide'); openHome(); });
+}
+$('logout-btn').onclick = async () => {
+  const a = cur(); $('sheet').classList.add('hide');
+  if (a) { try { await call('logout', {}, a.token); } catch (e) {} }
+  S.accounts = S.accounts.filter((x) => x.id !== (a && a.id)); S.cur = null; save(S);
+  S.accounts.length ? openHome() : show('s-phone');
+};
+
+// ── 시작 ──
+(async () => {
+  // 문자 링크는 #k=, 알림톡 버튼은 ?k= 로 온다 (카카오 버튼 주소에 # 를 못 써서)
+  const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]{20,64})/) || location.search.match(/[?&]k=([A-Za-z0-9_-]{20,64})/);
+  if (m) {
+    history.replaceState(null, '', location.pathname); // 링크 열쇠를 주소창에서 바로 지운다
+    show('s-load');
+    try { const r = await call('linkLogin', { k: m[1] }); return useAccounts(r.accounts); }
+    catch (e) { $('phone-err').textContent = e.message; return show('s-phone'); }
+  }
+  cur() ? openHome() : show('s-phone');
+})();
 </script>
 </body>
 </html>

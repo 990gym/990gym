@@ -1,0 +1,14 @@
+{
+  "name": "내 990",
+  "short_name": "내 990",
+  "start_url": "/mypage.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3F4F7",
+  "theme_color": "#F3F4F7",
+  "lang": "ko",
+  "icons": [
+    { "src": "/my990-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/my990-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
