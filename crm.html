@@ -721,7 +721,7 @@
         .mx-more{border-top:1px solid #F2F4F6}
         .mx-more summary{list-style:none;padding:13px 24px;font-size:13px;font-weight:600;color:#4E5968;cursor:pointer}
         .mx-more summary::-webkit-details-marker{display:none}
-        .mx-more summary:after{content:" ›";color:#B0B8C1}
+        .mx-more summary:after{content:" ›";color:#B0B8C1}.mx-sec{padding-top:4px}.mx-sec+.mx-sec{margin-top:18px;padding-top:18px;border-top:1px solid #F2F4F6}.mx-sh{display:flex;align-items:center;gap:8px}.mx-sh b{font-size:15px;font-weight:700;color:#191F28}.mx-sh .c{font-size:12.5px;font-weight:700;color:#2B5FC7;background:#EEF3FD;padding:1px 8px;border-radius:999px}.mx-sd{margin-top:4px;font-size:12.5px;font-weight:500;color:#8B95A1;line-height:1.5}.mx-g{margin-top:12px;border:1px solid #EEF0F3;border-radius:14px;padding:4px 14px 10px}.mx-gh{display:flex;justify-content:space-between;padding:8px 0 4px;font-size:13px;font-weight:700;color:#4E5968}.mx-gh span{color:#8B95A1;font-weight:600}.mx-pr{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer;font-size:14px}.mx-pr input{width:17px;height:17px;flex:none}.mx-pr b{font-weight:700;color:#191F28}.mx-pr span{font-size:12.5px;color:#8B95A1}.mx-body summary{font-size:12.5px;font-weight:600;color:#2B5FC7;cursor:pointer;padding-top:4px}.mx-body p{margin-top:6px;font-size:13px;color:#4E5968;white-space:pre-line;background:#F7F8FA;border-radius:10px;padding:10px 12px}.mx-ar{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F2F4F6}.mx-sd+.mx-ar{margin-top:8px}.mx-ar .m{min-width:0;flex:1}.mx-ar b{display:block;font-size:14px;font-weight:600;color:#191F28}.mx-ar span{display:block;font-size:12.5px;color:#8B95A1;margin-top:1px}.mx-ar em{font-style:normal;font-size:14px;font-weight:700;color:#191F28}
         @media(max-width:900px){.mx-cols{grid-template-columns:minmax(0,1fr);gap:12px}}
         @media(max-width:640px){.mx-in{padding:0 18px 16px}.mx-card{border-radius:18px}.mx-bal{padding:16px 18px;gap:12px}.mx-bal .v{font-size:22px}.mx-btn{padding:9px 13px;font-size:13px}.mx-h{padding:16px 18px 10px}.mx-d{padding:0 18px 6px}.mx-r{padding:12px 18px}.mx-more summary{padding:12px 18px}.mx-h .sub{display:none}}
       </style>
@@ -733,13 +733,13 @@
       </div>
       <div id="auto-kpis" class="mx-card"><div class="mx-bal"><div class="m"><div class="l">불러오는 중…</div></div></div></div>
       <div class="mx-card">
-        <div class="mx-h"><b>오늘 보낼 문의 안내</b><span id="msg-n" class="c z">0명</span><span class="sub">대표님이 확인하고 보내야 나가요</span></div>
+        <div class="mx-h"><b>오늘 나갈 안내</b><span id="msg-n" class="c z">0명</span></div>
         <div id="msg-box" class="mx-in text-sm text-slate-500">불러오는 중…</div>
       </div>
       <div class="mx-cols">
         <div class="mx-card">
-          <div class="mx-h"><b>카톡이 자동으로 나가요</b><span id="auto-n" class="c z"></span><span id="auto-test-slot" class="ml-auto"></span></div>
-          <div class="mx-d">직원은 할 일 없어요. 숫자는 지금 대상인 분이에요.</div>
+          <div class="mx-h"><b id="auto-h">카톡이 자동으로 나가요</b><span id="auto-n" class="c z"></span><span id="auto-test-slot" class="ml-auto"></span></div>
+          <div id="auto-d" class="mx-d">직원은 할 일 없어요. 숫자는 지금 대상인 분이에요.</div>
           <div id="auto-rules"></div>
         </div>
         <div class="mx-card">
@@ -2608,6 +2608,8 @@ function renderPTRows() {
 }
 
 // ── 자동 문자 ──
+// 자동 카톡이 실제로 나가게 고친 뒤(매일 작업을 서울에서 돌리기) true로 바꾸면 '자동으로 나가요' 문구가 보여요
+const AUTO_LIVE = true;
 let autoLoaded = false, AUTO = null;
 async function loadAuto() {
   autoLoaded = true;
@@ -2629,11 +2631,13 @@ function renderAuto() {
   const ap = auto.filter((r) => r.kakao === '승인').length;
   // 위쪽 한 줄: 연결·자동 안내·카카오 승인을 한 곳에만
   $('auto-state').innerHTML = !A.connected ? '<i class="wait">솔라피 연결 전</i>'
-    : `<i class="${A.autoOn ? 'on' : ''}">카톡 자동 안내 ${A.autoOn ? '켜짐' : '꺼짐 · 대표님이 켜면 시작'}</i><i class="${ap === auto.length ? 'on' : 'wait'}">카카오 승인 ${ap}/${auto.length}</i>`;
+    : `${A.autoOn && !AUTO_LIVE ? '<i class="wait">카톡 자동 발송 준비 중</i>' : `<i class="${A.autoOn ? 'on' : ''}">카톡 자동 안내 ${A.autoOn ? '켜짐' : '꺼짐 · 대표님이 켜면 시작'}</i>`}<i class="${ap === auto.length ? 'on' : 'wait'}">카카오 승인 ${ap}/${auto.length}</i>`;
   // 승인된 건 표시 없음, 심사 중·반려만 작은 표시
   const badge = (k) => !k || k === '승인' ? '' : `<span class="mx-b${k === '반려' ? ' no' : ''}">${k === '반려' ? '반려' : '심사 중'}</span>`;
   const row = (r) => `<div class="mx-r"><div class="m"><div class="t">${esc(r.title)}${r.group === 'auto' ? badge(r.kakao) : ''}</div><div class="w">${esc(r.when)}</div></div>
       ${r.now != null ? `<div class="n${r.now ? '' : ' z'}">${r.now}<small>명</small></div>` : ''}</div>`;
+  $('auto-h').textContent = AUTO_LIVE ? '카톡이 자동으로 나가요' : '카톡 자동 안내 (준비 중)';
+  $('auto-d').textContent = AUTO_LIVE ? '직원은 할 일 없어요. 숫자는 지금 대상인 분이에요.' : "아직 자동으로 나가지 않아요. 위 '오늘 나갈 안내'에서 직접 보내 주세요. 숫자는 지금 대상인 분이에요.";
   $('auto-rules').innerHTML = auto.map(row).join('');
   $('auto-staff-rules').innerHTML = staff.map(row).join('');
   const sum = (l) => l.reduce((t, r) => t + (r.now || 0), 0), cnt = (id, n) => { $(id).textContent = `${n.toLocaleString()}명`; $(id).classList.toggle('z', !n); };
@@ -2657,21 +2661,36 @@ let MSG = null;
 async function loadMsg() { try { MSG = await crm('msgList'); renderMsg(); } catch (e) { $('msg-box').innerHTML = `<p class="text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; } }
 function renderMsg() {
   const M = MSG, ST = { '발송': 'text-blue-600', '실패': 'text-rose-600', '취소': 'text-slate-400', '지남': 'text-slate-400' };
-  const row = (m, pick) => `<label class="flex items-start gap-3 py-2.5 ${pick ? 'cursor-pointer' : ''}">${pick ? `<input type="checkbox" class="mg-k mt-1 w-4 h-4" value="${m.id}" checked>` : ''}
-      <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(m.name || '')}</strong><span class="text-xs text-slate-500 tabular-nums">${esc(m.phone || '')}</span><span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${m.channel === '알림톡' ? 'bg-yellow-100 text-yellow-800' : 'bg-slate-100 text-slate-600'}">${esc(m.channel)}</span>${pick ? '' : `<span class="text-[11px] font-bold ${ST[m.status] || ''}">${esc(m.status)}${m.error ? ` · ${esc(m.error)}` : ''}</span>`}</div>
-      <p class="text-[11px] text-slate-500 mt-0.5">${esc(m.title)}</p><p class="mt-1 text-[13px] text-slate-700 whitespace-pre-line">${esc(m.body)}</p></div></label>`;
+  const row = (m) => `<div class="flex items-start gap-3 py-2.5">
+      <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(m.name || '')}</strong><span class="text-xs text-slate-500 tabular-nums">${esc(m.phone || '')}</span><span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${m.channel === '알림톡' ? 'bg-yellow-100 text-yellow-800' : 'bg-slate-100 text-slate-600'}">${esc(m.channel)}</span><span class="text-[11px] font-bold ${ST[m.status] || ''}">${esc(m.status)}${m.error ? ` · ${esc(m.error)}` : ''}</span></div>
+      <p class="text-[11px] text-slate-500 mt-0.5">${esc(m.title)}</p><p class="mt-1 text-[13px] text-slate-700 whitespace-pre-line">${esc(m.body)}</p></div></div>`;
+  // 안내 이름에서 괄호 설명은 빼고 짧게 ("월구독 결제 실패 안내 (알림톡 · 자동)" → "월구독 결제 실패 안내")
+  const kind = (m) => String(m.title || m.rule_key || '').replace(/\s*\(.*\)\s*$/, '');
+  const AK = new Set((M.rules || []).filter((r) => r.auto).map((r) => r.key));
+  const isAuto = (m) => AK.has(m.rule_key) || m.channel === '알림톡';
   const pend = M.pending || [], rec = (M.recent || []).slice(0, 20);
+  const autoP = pend.filter(isAuto), staffP = pend.filter((m) => !isAuto(m));
+  const groups = (list) => { const g = new Map(); list.forEach((m) => { const k = kind(m); if (!g.has(k)) g.set(k, []); g.get(k).push(m); }); return [...g]; };
   $('auto-test-slot').innerHTML = M.connected && M.templateReady ? '<button id="mg-test" class="text-[13px] font-bold text-blue-600" title="승인된 템플릿을 한 건씩 대표님 폰으로만 보내요">내 폰으로 시험</button>' : '';
   $('msg-n').textContent = `${pend.length}명`; $('msg-n').classList.toggle('z', !pend.length);
-  const test = '';
-  $('msg-box').innerHTML = `${test}${pend.length ? `<div class="divide-y divide-slate-100">${pend.map((m) => row(m, true)).join('')}</div>
-      <div class="mt-3 flex items-center gap-2 flex-wrap"><button id="mg-send" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold" ${M.connected ? '' : 'disabled style="opacity:.4"'}>확인하고 보내기</button><button id="mg-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold">고른 분 빼기</button>
-      <span class="text-[11px] text-slate-500">${M.adHours ? '' : '(광고) 문자는 오전 10시~저녁 8시에만 나가요. 그 밖에는 명단에 남아 있어요. '}보내기 직전에 등록·결과를 다시 확인해서 뺄 분은 빼요.</span></div>`
-    : '<p class="text-sm text-slate-500">오늘 보낼 분이 없어요.</p>'}
-    ${rec.length ? `<details class="mt-4"><summary class="text-[13px] font-bold text-slate-500 cursor-pointer">최근 30일 보낸 기록 ${M.recent.length}건</summary><div class="divide-y divide-slate-100">${rec.map((m) => row(m, false)).join('')}</div></details>` : ''}`;
+  // 1) 직원이 확인하고 보내는 문자: 체크한 분만 나감
+  const staffBox = staffP.length ? `<div class="mx-sec"><div class="mx-sh"><b>직원이 확인하고 보내는 문자</b><span class="c">${staffP.length}명</span></div>
+      <p class="mx-sd">체크한 분께만 나가요. ${M.adHours ? '' : '(광고) 문자는 오전 10시~저녁 8시에만 나가요. '}보내기 직전에 재등록 여부를 다시 확인해요.</p>
+      ${groups(staffP).map(([k, list]) => `<div class="mx-g"><div class="mx-gh">${esc(k)}<span>${list.length}명</span></div>
+        ${list.map((m) => `<label class="mx-pr"><input type="checkbox" class="mg-k" value="${m.id}" checked><b>${esc(m.name || '')}</b><span class="tabular-nums">${esc(m.phone || '')}</span></label>`).join('')}
+        <details class="mx-body"><summary>보낼 문구 보기</summary><p>${esc(list[0].body)}</p></details></div>`).join('')}
+      <div class="mt-3 flex items-center gap-2 flex-wrap"><button id="mg-send" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold" ${M.connected ? '' : 'disabled style="opacity:.4"'}>고른 분께 보내기</button><button id="mg-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold">고른 분 빼기</button></div></div>` : '';
+  // 2) 자동으로 나가는 카톡: 고를 것 없이 안내만, 필요하면 지금 직접 보내기
+  const autoBox = autoP.length ? `<div class="mx-sec"><div class="mx-sh"><b>${AUTO_LIVE ? '자동으로 나가는 카톡' : '카톡 안내 (자동 준비 중)'}</b><span class="c">${autoP.length}명</span></div>
+      <p class="mx-sd">${AUTO_LIVE && M.autoOn ? '따로 누르지 않아도 오전 10시~저녁 8시 사이에 자동으로 나가요.' : '아직 자동 발송 전이에요. 아래 \'지금 직접 보내기\'로 보내 주세요.'}</p>
+      ${groups(autoP).map(([k, list]) => `<div class="mx-ar"><div class="m"><b>${esc(k)}</b><span>${list.map((m) => esc(m.name || '')).join(', ')}</span></div><em>${list.length}명</em></div>`).join('')}
+      <div class="mt-3 flex items-center gap-3 flex-wrap"><button id="mg-auto-now" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-[13px] font-extrabold" ${M.connected ? '' : 'disabled style="opacity:.4"'}>지금 직접 보내기</button><span class="text-[11.5px] text-slate-400">이미 나간 분께는 다시 안 나가요</span></div></div>` : '';
+  $('msg-box').innerHTML = `${pend.length ? staffBox + autoBox : '<p class="text-sm text-slate-500">오늘 보낼 분이 없어요.</p>'}
+    ${rec.length ? `<details class="mt-4"><summary class="text-[13px] font-bold text-slate-500 cursor-pointer">최근 30일 보낸 기록 ${M.recent.length}건</summary><div class="divide-y divide-slate-100">${rec.map(row).join('')}</div></details>` : ''}`;
   const picked = () => [...document.querySelectorAll('.mg-k')].filter((x) => x.checked).map((x) => +x.value);
   if ($('mg-cancel')) $('mg-cancel').onclick = async () => { const ids = picked(); if (!ids.length) return toast('뺄 분을 골라 주세요'); try { MSG = await crm('msgCancel', { ids }); renderMsg(); toast(`${ids.length}분 뺐어요`); } catch (e) { toast(e.message); } };
   if ($('mg-send')) $('mg-send').onclick = () => { const ids = picked(); if (!ids.length) return toast('보낼 분을 골라 주세요'); msgConfirm(ids); };
+  if ($('mg-auto-now')) $('mg-auto-now').onclick = () => msgConfirm(autoP.map((m) => m.id));
   if ($('mg-test')) $('mg-test').onclick = () => msgConfirm([], true);
 }
 function msgConfirm(ids, test) {
