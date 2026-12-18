@@ -222,10 +222,9 @@ function save(s) { localStorage.setItem(STORE, JSON.stringify(s)); }
 let S = load(), phone = '';
 
 async function call(action, body = {}, token) {
-  const h = { 'Content-Type': 'application/json' };
-  if (token) h.Authorization = `Bearer ${token}`;
-  if (SEND_ACTIONS.includes(action)) h['x-region'] = 'ap-northeast-2';
-  const r = await fetch(API, { method: 'POST', headers: h, body: JSON.stringify({ action, ...body }) });
+  // 단순 요청(text/plain, 열쇠는 본문)으로 보내서 브라우저의 사전 확인 요청을 없앤다
+  const url = SEND_ACTIONS.includes(action) ? API + '?forceFunctionRegion=ap-northeast-2' : API;
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(token ? { action, ...body, _t: token } : { action, ...body }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || '잠시 뒤에 다시 해 주세요'); e.status = r.status; throw e; }
   return j;
@@ -283,7 +282,7 @@ $('back-btn').onclick = () => show('s-phone');
 async function openHome() {
   const a = cur(); if (!a) return show('s-phone');
   show('s-load');
-  try { render(await call('me', {}, a.token), a); show('s-home'); tab(TAB); }
+  try { render(await call('home', {}, a.token), a); show('s-home'); tab(TAB); }
   catch (e) {
     if (e.status === 401) { S.accounts = S.accounts.filter((x) => x.id !== a.id); S.cur = null; save(S); return S.accounts.length ? openHome() : show('s-phone'); }
     $('s-load').textContent = e.message;
@@ -392,7 +391,8 @@ function render(v, a) {
     try { const r = await call('lockerCode', { no }, a.token); $('pin-' + no).innerHTML = r.code ? `<span class="pin">${esc(r.code)}</span>` : '<span class="lab">센터에 물어봐 주세요</span>'; }
     catch (e) { b.disabled = false; alert(e.message); }
   });
-  loadHistory(); // 홈의 꾸준함 카드와 기록 화면에 같이 쓴다
+  // 홈의 꾸준함 카드와 기록 화면에 같이 쓴다. 첫 화면 요청(home)에 같이 오면 다시 부르지 않는다
+  if (v.history) { H = HM = v.history; drawHistory(); } else loadHistory();
 }
 
 // ── 아래 메뉴 ──
