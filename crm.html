@@ -1795,7 +1795,8 @@ function renderToday() {
   const it = TD.items, open = it.filter((x) => !x.done), done = it.filter((x) => x.done);
   const grp = (k) => open.filter((x) => x.due === k);
   // 하루에 할 수 있는 만큼만: '오늘'은 놓칠 매출 큰 순으로 12명까지, 나머지는 이번 주로
-  const CAP = 12, t0 = grp('today'), B = { now: grp('now'), today: t0.slice(0, CAP), week: [...t0.slice(CAP), ...grp('week')] };
+  // 12명 제한은 재등록 줄에만 (2주 미출석 안부 전화 같은 할 일은 '오늘'에 그대로 둔다)
+  const CAP = 12, t0 = grp('today'), tR = t0.filter((x) => x.kind === 'renew'), tO = t0.filter((x) => x.kind !== 'renew'), tIn = new Set([...tO, ...tR.slice(0, CAP)]), B = { now: grp('now'), today: t0.filter((x) => tIn.has(x)), week: [...tR.slice(CAP), ...grp('week')] };
   const priOf = {}; Object.entries(B).forEach(([k, l]) => l.forEach((x) => { priOf[x.key] = k; }));
   const jHere = tdJust && tdJustAt && tdJustAt.pri === tdPri && it.some((x) => x.key === tdJust && x.done); // 방금 기록한 줄이 이 칸에 있었으면, 칸이 비어도 다른 칸으로 넘어가지 않는다
   if (!tdPri || (!B[tdPri].length && !jHere)) tdPri = B.now.length ? 'now' : B.today.length ? 'today' : 'week';
