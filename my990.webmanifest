@@ -1,6 +1,6 @@
 {
-  "name": "내 990",
-  "short_name": "내 990",
+  "name": "990짐",
+  "short_name": "990짐",
   "start_url": "/mypage.html",
   "scope": "/",
   "display": "standalone",
