@@ -679,72 +679,78 @@
     </section>
 
     <!-- 자동 문자 -->
-    <section id="tab-auto" class="tab hidden max-w-[1380px] mx-auto px-4 lg:px-8 pt-5 space-y-5 tabular-nums">
-      <div>
-        <h2 class="text-2xl font-extrabold tracking-tight">문자 · 카톡 안내</h2>
-        <div id="auto-state" class="mt-2 flex flex-wrap gap-1.5"></div>
-      </div>
+    <section id="tab-auto" class="tab hidden max-w-[1120px] mx-auto px-4 lg:px-8 pt-5 space-y-4 tabular-nums">
       <style>
-        .ad-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
-        .ad-k{position:relative;background:#fff;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:150px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.06)}
-        .ad-k .top{display:flex;align-items:center;gap:7px;color:#8B95A1}
-        .ad-k .top svg{width:16px;height:16px;stroke-width:2}
-        .ad-k .l{font-size:13px;font-weight:600;letter-spacing:-.1px}
-        .ad-k .v{margin-top:6px;font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.1;color:#191F28;white-space:nowrap;font-variant-numeric:tabular-nums}
-        .ad-k .v small{font-size:16px;font-weight:600;margin-left:3px;color:#8B95A1;letter-spacing:0}
-        .ad-k .s{margin-top:auto;font-size:13px;font-weight:500;line-height:1.45;color:#8B95A1;display:flex;flex-wrap:wrap;gap:4px 10px}
-        .ad-k.hero{background:#2B5FC7;box-shadow:0 10px 28px rgba(43,95,199,.25)}
-        .ad-k.hero .top,.ad-k.hero .s{color:rgba(255,255,255,.78)}
-        .ad-k.hero .v{color:#fff}.ad-k.hero .v small{color:rgba(255,255,255,.7)}
-        .ad-k.hero.low{background:#D43439;box-shadow:0 10px 28px rgba(212,52,57,.22)}
-        .ad-btn{position:absolute;top:18px;right:18px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:600;line-height:1.2;transition:background .15s}
-        .ad-btn:hover{background:rgba(255,255,255,.28)}
-        .ad-dot{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-        .ad-dot:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-        .ad-dot.ok{color:#2B5FC7}.ad-dot.wait{color:#D97706}.ad-dot.no{color:#D43439}
-        .ad-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-        .ad-card{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.06)}
-        .ad-h{padding:24px 26px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F2F4F6}
-        .ad-h .ic{display:flex;color:#2B5FC7;flex:none}
-        .ad-h .ic svg{width:20px;height:20px;stroke-width:2}
-        .ad-h b{display:block;font-size:17px;font-weight:700;color:#191F28;letter-spacing:-.2px}
-        .ad-h span{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#8B95A1;line-height:1.45}
-        .ad-r{display:flex;align-items:center;gap:14px;min-height:78px;padding:14px 26px;border-top:1px solid #F5F6F8}
-        .ad-h+div .ad-r:first-child{border-top:0}
-        .ad-r .ri{display:flex;color:#8B95A1;flex:none}
-        .ad-r .ri svg{width:20px;height:20px;stroke-width:1.8}
-        .ad-r .m{min-width:0;flex:1}
-        .ad-r .t{font-size:15px;font-weight:600;color:#191F28;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:-.2px}
-        .ad-r .w{margin-top:3px;font-size:13px;font-weight:500;color:#4E5968}
-        .ad-r .x{margin-top:2px;font-size:12.5px;font-weight:400;color:#8B95A1;line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-        .ad-r .n{flex:none;min-width:48px;text-align:right;font-size:22px;font-weight:700;color:#2B5FC7;white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}
-        .ad-r .n small{font-size:13px;font-weight:500;margin-left:2px;color:#8B95A1}
-        .ad-r .n.z{color:#D1D6DB}.ad-r .n.z small{color:#D1D6DB}
-        .ad-b{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
-        .ad-b:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
-        .ad-b.ok{background:#F0F4FD;color:#2B5FC7}.ad-b.wait{background:#FFF5E8;color:#C26A0A}.ad-b.no{background:#FDF0F0;color:#D43439}
-        @media(max-width:1100px){.ad-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-cols{grid-template-columns:minmax(0,1fr)}}
-        @media(max-width:640px){.ad-kpis{gap:10px}.ad-k{padding:16px 16px;min-height:132px;border-radius:18px}.ad-k .v{font-size:25px}.ad-k .v small{font-size:13px}.ad-k .s{font-size:12px}.ad-btn{position:static;align-self:flex-start;margin-top:auto;padding:6px 12px;font-size:12.5px}.ad-k.hero .s{display:none}.ad-cols{gap:12px}.ad-card{border-radius:18px}.ad-h{padding:18px 18px 12px}.ad-r{padding:12px 18px;gap:12px;min-height:70px}.ad-r .x{-webkit-line-clamp:2}.ad-r .n{font-size:20px}}
+        .mx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .mx-st{margin-top:6px;font-size:14px;font-weight:500;color:#4E5968;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .mx-st i{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+        .mx-st i:before{content:"";width:7px;height:7px;border-radius:50%;background:#B0B8C1}
+        .mx-st i.on:before{background:#2B5FC7}.mx-st i.wait:before{background:#D97706}
+        .mx-card{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.06);overflow:hidden}
+        .mx-bal{display:flex;align-items:center;gap:16px;padding:20px 24px}
+        .mx-bal .ic{width:44px;height:44px;border-radius:14px;background:#EEF3FD;color:#2B5FC7;display:flex;align-items:center;justify-content:center;flex:none}
+        .mx-bal .ic svg{width:22px;height:22px}
+        .mx-bal.err .ic{background:#FFF5E8;color:#C26A0A}.mx-bal.low .ic{background:#FDF0F0;color:#D43439}
+        .mx-bal .m{min-width:0;flex:1}
+        .mx-bal .l{font-size:13px;font-weight:600;color:#8B95A1}
+        .mx-bal .v{font-size:26px;font-weight:700;color:#191F28;letter-spacing:-.6px;line-height:1.25}
+        .mx-bal .v small{font-size:15px;font-weight:600;color:#8B95A1;margin-left:2px}
+        .mx-bal .s{font-size:13px;font-weight:500;color:#8B95A1;margin-top:1px;line-height:1.45}
+        .mx-bal.err .s{color:#9A5B13}.mx-bal.low .s{color:#D43439}
+        .mx-btn{flex:none;padding:10px 16px;border-radius:12px;background:#2B5FC7;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+        .mx-btn:hover{background:#224DA6}
+        .mx-h{display:flex;align-items:center;gap:10px;padding:18px 24px 12px}
+        .mx-h b{font-size:17px;font-weight:700;color:#191F28;letter-spacing:-.2px}
+        .mx-h .c{font-size:13px;font-weight:700;color:#2B5FC7;background:#EEF3FD;padding:2px 9px;border-radius:999px}
+        .mx-h .c.z{color:#8B95A1;background:#F2F4F6}
+        .mx-h .sub{margin-left:auto;font-size:12.5px;font-weight:500;color:#8B95A1;text-align:right}
+        .mx-h .lnk{margin-left:auto;font-size:13px;font-weight:600;color:#2B5FC7;white-space:nowrap}
+        .mx-d{padding:0 24px 6px;margin-top:-6px;font-size:13px;font-weight:500;color:#8B95A1;line-height:1.45}
+        .mx-r{display:flex;align-items:center;gap:12px;padding:13px 24px;border-top:1px solid #F2F4F6}
+        .mx-r .m{min-width:0;flex:1}
+        .mx-r .t{font-size:15px;font-weight:600;color:#191F28;letter-spacing:-.2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .mx-r .w{font-size:13px;font-weight:500;color:#8B95A1;margin-top:2px}
+        .mx-r .n{flex:none;font-size:18px;font-weight:700;color:#191F28;min-width:44px;text-align:right}
+        .mx-r .n small{font-size:12.5px;font-weight:500;color:#8B95A1;margin-left:1px}
+        .mx-r .n.z{color:#D1D6DB}.mx-r .n.z small{color:#D1D6DB}
+        .mx-b{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#FFF5E8;color:#C26A0A;white-space:nowrap}
+        .mx-b.no{background:#FDF0F0;color:#D43439}
+        .mx-in{padding:0 24px 20px}
+        .mx-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+        .mx-more{border-top:1px solid #F2F4F6}
+        .mx-more summary{list-style:none;padding:13px 24px;font-size:13px;font-weight:600;color:#4E5968;cursor:pointer}
+        .mx-more summary::-webkit-details-marker{display:none}
+        .mx-more summary:after{content:" ›";color:#B0B8C1}
+        @media(max-width:900px){.mx-cols{grid-template-columns:minmax(0,1fr);gap:12px}}
+        @media(max-width:640px){.mx-in{padding:0 18px 16px}.mx-card{border-radius:18px}.mx-bal{padding:16px 18px;gap:12px}.mx-bal .v{font-size:22px}.mx-btn{padding:9px 13px;font-size:13px}.mx-h{padding:16px 18px 10px}.mx-d{padding:0 18px 6px}.mx-r{padding:12px 18px}.mx-more summary{padding:12px 18px}.mx-h .sub{display:none}}
       </style>
-      <div id="auto-kpis" class="ad-kpis"><div class="ad-k"><span class="l">불러오는 중…</span></div></div>
-      <div class="ad-cols">
-        <div class="ad-card">
-          <div class="ad-h blue"><span class="ic"><i data-lucide="send"></i></span><div><b>카톡으로 자동으로 나가요</b><span>직원은 할 일 없어요. 카톡이 나간 분은 직원 할 일에서 빠져요.</span></div></div>
+      <div class="mx-top">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">문자 · 카톡 안내</h2>
+          <div id="auto-state" class="mx-st"></div>
+        </div>
+      </div>
+      <div id="auto-kpis" class="mx-card"><div class="mx-bal"><div class="m"><div class="l">불러오는 중…</div></div></div></div>
+      <div class="mx-card">
+        <div class="mx-h"><b>오늘 보낼 문의 안내</b><span id="msg-n" class="c z">0명</span><span class="sub">대표님이 확인하고 보내야 나가요</span></div>
+        <div id="msg-box" class="mx-in text-sm text-slate-500">불러오는 중…</div>
+      </div>
+      <div class="mx-cols">
+        <div class="mx-card">
+          <div class="mx-h"><b>카톡이 자동으로 나가요</b><span id="auto-n" class="c z"></span><span id="auto-test-slot" class="ml-auto"></span></div>
+          <div class="mx-d">직원은 할 일 없어요. 숫자는 지금 대상인 분이에요.</div>
           <div id="auto-rules"></div>
         </div>
-        <div class="ad-card">
-          <div class="ad-h"><span class="ic"><i data-lucide="phone"></i></span><div><b>직원이 직접 연락해요</b><span>'오늘' 할 일에 떠요. 숫자는 지금 할 일에 있는 분이에요.</span></div></div>
+        <div class="mx-card">
+          <div class="mx-h"><b>직원이 직접 연락해요</b><span id="staff-n" class="c z"></span></div>
+          <div class="mx-d">'오늘' 할 일에 떠요. 숫자는 지금 할 일에 있는 분이에요.</div>
           <div id="auto-staff-rules"></div>
+          <details class="mx-more"><summary>직원 문자 문구 고치기</summary>
+            <p class="px-6 -mt-1 pb-2 text-xs text-slate-500">'오늘'에서 문자 버튼을 누르면 이 문구가 채워져요 · {이름} {끝나는날}은 자동으로 바뀌어요</p>
+            <div id="sms-box" class="px-6 pb-4"></div>
+          </details>
         </div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-        <div class="px-5 py-3 border-b border-slate-100 flex items-center gap-2 flex-wrap"><strong class="text-base font-extrabold">오늘 보낼 문의 안내</strong><span class="text-[11px] font-bold text-slate-500">대표님이 확인하고 보내기를 눌러야 나가요</span><span id="msg-conn" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded"></span></div>
-        <div id="msg-box" class="p-5 text-sm text-slate-500">불러오는 중…</div>
-      </div>
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-card">
-        <summary class="px-5 py-3 cursor-pointer"><strong class="text-base font-extrabold">직원 문자 문구 고치기</strong><span class="block text-xs text-slate-500 mt-0.5">'오늘'에서 문자 버튼을 누르면 이 문구가 채워져요 · {이름} {끝나는날}은 자동으로 바뀌어요</span></summary>
-        <div id="sms-box" class="px-5 pb-4"></div>
-      </details>
     </section>
 
     <!-- 락커 -->
@@ -2571,53 +2577,50 @@ function renderSms() {
 const AUTO_IC = { exp: 'calendar-days', exp0: 'calendar-check', pay: 'credit-card', holde: 'pause-circle', subr: 'pause', locke: 'key-round', lock0: 'key-round', welcome: 'sparkles', inq_price: 'message-circle-question', absent14: 'users', inq_return: 'phone', lapse: 'repeat', lockx: 'key-round' };
 function renderAuto() {
   const A = AUTO;
-  const chip = (t, c) => `<span class="text-[13px] font-bold px-2.5 py-1 rounded-lg ${c}">${t}</span>`;
-  $('auto-state').innerHTML = (A.connected ? chip('솔라피 연결됨', 'bg-emerald-50 text-emerald-700') : chip('솔라피 연결 전', 'bg-[#FFF4E5] text-[#9A5B13]'))
-    + (A.autoOn ? chip('카톡 자동 안내 켜짐', 'bg-blue-600 text-white') : chip('카톡 자동 안내 꺼짐 · 대표님이 켜면 시작', 'bg-slate-100 text-slate-700'));
   const auto = A.rules.filter((r) => r.group === 'auto'), staff = A.rules.filter((r) => r.group === 'staff');
-  const kind = (r) => r.group === 'staff' ? 'staff' : r.kakao === '반려' ? 'no' : r.kakao === '승인' ? 'ok' : 'wait';
-  const badge = (k) => !k ? '' : `<span class="ad-b ${k === '승인' ? 'ok' : k === '반려' ? 'no' : 'wait'}">카카오 ${esc(k)}</span>`;
-  const skipNote = /^나가면 할 일에서 빠져요$/;
-  const row = (r) => `<div class="ad-r s-${kind(r)}"><span class="ri"><i data-lucide="${AUTO_IC[r.key] || 'message-circle'}"></i></span><div class="m"><div class="t">${esc(r.title)}${badge(r.kakao)}</div>
-      <div class="w">${esc(r.when)}</div>${r.note && !skipNote.test(r.note) ? `<div class="x">${esc(r.note)}</div>` : ''}</div>
+  const ap = auto.filter((r) => r.kakao === '승인').length;
+  // 위쪽 한 줄: 연결·자동 안내·카카오 승인을 한 곳에만
+  $('auto-state').innerHTML = !A.connected ? '<i class="wait">솔라피 연결 전</i>'
+    : `<i class="${A.autoOn ? 'on' : ''}">카톡 자동 안내 ${A.autoOn ? '켜짐' : '꺼짐 · 대표님이 켜면 시작'}</i><i class="${ap === auto.length ? 'on' : 'wait'}">카카오 승인 ${ap}/${auto.length}</i>`;
+  // 승인된 건 표시 없음, 심사 중·반려만 작은 표시
+  const badge = (k) => !k || k === '승인' ? '' : `<span class="mx-b${k === '반려' ? ' no' : ''}">${k === '반려' ? '반려' : '심사 중'}</span>`;
+  const row = (r) => `<div class="mx-r"><div class="m"><div class="t">${esc(r.title)}${r.group === 'auto' ? badge(r.kakao) : ''}</div><div class="w">${esc(r.when)}</div></div>
       ${r.now != null ? `<div class="n${r.now ? '' : ' z'}">${r.now}<small>명</small></div>` : ''}</div>`;
   $('auto-rules').innerHTML = auto.map(row).join('');
   $('auto-staff-rules').innerHTML = staff.map(row).join('');
-  renderAutoKpis(A, auto);
+  const sum = (l) => l.reduce((t, r) => t + (r.now || 0), 0), cnt = (id, n) => { $(id).textContent = `${n.toLocaleString()}명`; $(id).classList.toggle('z', !n); };
+  cnt('auto-n', sum(auto)); cnt('staff-n', sum(staff));
+  renderAutoKpis(A);
   if (window.lucide) lucide.createIcons();
 }
 // 솔라피 잔액: 보기만 한다. 충전은 솔라피 공식 충전 화면에서 (990crm 안에서는 결제하지 않음)
 const SOLAPI_RECHARGE_URL = 'https://console.solapi.com/balance';
-function renderAutoKpis(A, auto) {
-  const B = A.solapi, btn = `<a href="${SOLAPI_RECHARGE_URL}" target="_blank" rel="noopener noreferrer" class="ad-btn">충전하기</a>`;
-  const card = (cls, ic, l, v, s, extra) => `<div class="ad-k ${cls}"><div class="top"><i data-lucide="${ic}"></i><span class="l">${l}</span></div><div class="v">${v}</div>${s ? `<span class="s">${s}</span>` : ''}${extra || ''}</div>`;
-  const ok = B && !B.error, low = ok && B.balance < 3000;
-  const bal = ok ? card(`hero${low ? ' low' : ''}`, 'wallet', '솔라피 잔액', `${B.balance.toLocaleString()}<small>원</small>`, low ? '잔액이 적어요. 충전해 주세요' : (B.alertOn ? `${B.alertAt.map((x) => x.toLocaleString() + '원').join(', ')} 아래로 내려가면 알림이 와요` : '잔액 알림 꺼짐'), btn)
-    : card('hero', 'wallet', '솔라피 잔액', '–', B ? esc(B.error) : '솔라피 연결 전이에요', btn);
-  const cnt = card('', 'send', '보낼 수 있는 카톡', ok ? `${Math.floor(B.balance / 13).toLocaleString()}<small>건</small>` : '–', ok ? '1건에 13원이에요' : '잔액을 못 불러왔어요');
-  const now = auto.reduce((t, r) => t + (r.now || 0), 0);
-  const ppl = card('', 'message-circle', '지금 카톡 받을 분', `${now.toLocaleString()}<small>명</small>`, A.autoOn ? '자동으로 카톡이 나가요' : '자동 안내를 켜면 이분들께 나가요');
-  const n = (f) => auto.filter((r) => f(r.kakao || '')).length, ap = n((k) => k === '승인'), wt = n((k) => /심사/.test(k)), rj = n((k) => k === '반려');
-  const kk = card('', 'circle-check-big', '카카오 승인', `${ap}<small>/ ${auto.length}개</small>`, [wt ? `<span class="ad-dot wait">심사 중 ${wt}개</span>` : '', rj ? `<span class="ad-dot no">반려 ${rj}개</span>` : ''].filter(Boolean).join('') || '<span class="ad-dot ok">모두 승인됐어요</span>');
-  $('auto-kpis').innerHTML = bal + cnt + ppl + kk;
+// 솔라피가 준 이유를 쉬운 말로 (모르는 이유는 그대로 보여 준다)
+const balWhy = (e) => /cash|권한/i.test(e || '') ? "솔라피 키에 '잔액 보기' 권한이 없어서 못 불러와요" : /IP|허용/i.test(e || '') ? '이 서버 위치에서는 솔라피가 잔액을 안 알려 줘요' : `잔액을 못 불러왔어요${e ? ` · ${e}` : ''}`;
+function renderAutoKpis(A) {
+  const B = A.solapi, ok = B && !B.error, low = ok && B.balance < 3000;
+  const btn = `<a href="${SOLAPI_RECHARGE_URL}" target="_blank" rel="noopener noreferrer" class="mx-btn">충전하기</a>`;
+  const v = ok ? `${B.balance.toLocaleString()}<small>원</small>` : '–';
+  const s = !B ? '솔라피 연결 전이에요' : !ok ? esc(balWhy(B.error)) : low ? `잔액이 적어요 · 카톡 약 ${Math.floor(B.balance / 13).toLocaleString()}건` : `카톡 약 ${Math.floor(B.balance / 13).toLocaleString()}건 보낼 수 있어요 (1건 13원)`;
+  $('auto-kpis').innerHTML = `<div class="mx-bal${!ok ? ' err' : low ? ' low' : ''}"><span class="ic"><i data-lucide="wallet"></i></span><div class="m"><div class="l">솔라피 잔액</div><div class="v">${v}</div><div class="s">${s}</div></div>${btn}</div>`;
 }
 // ── 문의 안내 문자·알림톡: 대표 확인 후 발송 ──
 let MSG = null;
 async function loadMsg() { try { MSG = await crm('msgList'); renderMsg(); } catch (e) { $('msg-box').innerHTML = `<p class="text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; } }
 function renderMsg() {
   const M = MSG, ST = { '발송': 'text-blue-600', '실패': 'text-rose-600', '취소': 'text-slate-400', '지남': 'text-slate-400' };
-  $('msg-conn').className = `ml-auto text-[11px] font-bold px-2 py-0.5 rounded ${M.connected ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`;
-  $('msg-conn').textContent = (M.connected ? (M.templateReady ? '솔라피 연결됨' : '솔라피 연결됨 · 알림톡 템플릿 심사 전') : '솔라피 연결 전') + (M.autoOn ? ' · 알림톡 자동 발송 켜짐' : ' · 알림톡 자동 발송 꺼짐');
   const row = (m, pick) => `<label class="flex items-start gap-3 py-2.5 ${pick ? 'cursor-pointer' : ''}">${pick ? `<input type="checkbox" class="mg-k mt-1 w-4 h-4" value="${m.id}" checked>` : ''}
       <div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><strong class="text-sm font-extrabold">${esc(m.name || '')}</strong><span class="text-xs text-slate-500 tabular-nums">${esc(m.phone || '')}</span><span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${m.channel === '알림톡' ? 'bg-yellow-100 text-yellow-800' : 'bg-slate-100 text-slate-600'}">${esc(m.channel)}</span>${pick ? '' : `<span class="text-[11px] font-bold ${ST[m.status] || ''}">${esc(m.status)}${m.error ? ` · ${esc(m.error)}` : ''}</span>`}</div>
       <p class="text-[11px] text-slate-500 mt-0.5">${esc(m.title)}</p><p class="mt-1 text-[13px] text-slate-700 whitespace-pre-line">${esc(m.body)}</p></div></label>`;
   const pend = M.pending || [], rec = (M.recent || []).slice(0, 20);
-  const test = M.connected && M.templateReady ? `<div class="mb-3 flex items-center gap-2 flex-wrap"><button id="mg-test" class="px-3 py-2 rounded-xl bg-yellow-100 text-yellow-900 text-xs font-extrabold">알림톡 시험 보내기</button><span class="text-[11px] text-slate-500">승인된 템플릿을 한 건씩 대표님 폰으로만 보내요. 회원에게는 안 가요.</span></div>` : '';
+  $('auto-test-slot').innerHTML = M.connected && M.templateReady ? '<button id="mg-test" class="text-[13px] font-bold text-blue-600" title="승인된 템플릿을 한 건씩 대표님 폰으로만 보내요">내 폰으로 시험</button>' : '';
+  $('msg-n').textContent = `${pend.length}명`; $('msg-n').classList.toggle('z', !pend.length);
+  const test = '';
   $('msg-box').innerHTML = `${test}${pend.length ? `<div class="divide-y divide-slate-100">${pend.map((m) => row(m, true)).join('')}</div>
       <div class="mt-3 flex items-center gap-2 flex-wrap"><button id="mg-send" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold" ${M.connected ? '' : 'disabled style="opacity:.4"'}>확인하고 보내기</button><button id="mg-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-extrabold">고른 분 빼기</button>
       <span class="text-[11px] text-slate-500">${M.adHours ? '' : '(광고) 문자는 오전 10시~저녁 8시에만 나가요. 그 밖에는 명단에 남아 있어요. '}보내기 직전에 등록·결과를 다시 확인해서 뺄 분은 빼요.</span></div>`
     : '<p class="text-sm text-slate-500">오늘 보낼 분이 없어요.</p>'}
-    ${rec.length ? `<details class="mt-4"><summary class="text-xs font-extrabold text-slate-600 cursor-pointer">최근 30일 기록 ${M.recent.length}건</summary><div class="divide-y divide-slate-100">${rec.map((m) => row(m, false)).join('')}</div></details>` : ''}`;
+    ${rec.length ? `<details class="mt-4"><summary class="text-[13px] font-bold text-slate-500 cursor-pointer">최근 30일 보낸 기록 ${M.recent.length}건</summary><div class="divide-y divide-slate-100">${rec.map((m) => row(m, false)).join('')}</div></details>` : ''}`;
   const picked = () => [...document.querySelectorAll('.mg-k')].filter((x) => x.checked).map((x) => +x.value);
   if ($('mg-cancel')) $('mg-cancel').onclick = async () => { const ids = picked(); if (!ids.length) return toast('뺄 분을 골라 주세요'); try { MSG = await crm('msgCancel', { ids }); renderMsg(); toast(`${ids.length}분 뺐어요`); } catch (e) { toast(e.message); } };
   if ($('mg-send')) $('mg-send').onclick = () => { const ids = picked(); if (!ids.length) return toast('보낼 분을 골라 주세요'); msgConfirm(ids); };
