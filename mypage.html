@@ -89,6 +89,32 @@ body.tabs .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .cal i.on{background:#2B5FC7;color:#fff;font-weight:700}
 .cal i.fut{color:#C9CDD4}
 .cal i.today{box-shadow:0 0 0 2px #fff,0 0 0 4px #FF6A3D}
+.cal i.on{cursor:pointer}
+.cal i.pick{background:#0E1116}
+.cal small{display:block;height:13px;margin-top:3px;font-size:10px;line-height:13px;color:#7A808C;font-weight:600;letter-spacing:-0.2px}
+.dayline{margin-top:14px;padding:12px 14px;border-radius:14px;background:#F3F4F7;font-size:14px;line-height:1.5;color:#4A505B}
+.dayline b{color:#0E1116;font-weight:700}
+/* MY */
+.me{background:linear-gradient(140deg,#2B5FC7 0%,#1C3F94 100%);color:#fff;border-radius:24px;padding:22px 20px 18px;margin-bottom:12px;box-shadow:0 8px 24px rgba(43,95,199,.25)}
+.me .nm{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.me .sub{font-size:14px;opacity:.85;margin-top:4px}
+.me .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.me .nums div{background:rgba(255,255,255,.14);border-radius:16px;padding:11px 12px}
+.me .nums span{font-size:12px;opacity:.85;font-weight:500}
+.me .nums b{display:block;font-size:18px;font-weight:800;margin-top:3px;letter-spacing:-0.3px}
+.gift{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #F0F1F4;font-size:14px;color:#4A505B}
+.gift b{color:#0E1116}
+.li a{color:inherit;text-decoration:none}
+.myl .li>div:first-child{flex:1;min-width:0}
+.li .lnk{flex:none;color:#2B5FC7;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+details.past{margin-bottom:16px}
+details.past summary{list-style:none;display:flex;align-items:center;justify-content:space-between;margin:28px 4px 12px;cursor:pointer}
+details.past summary::-webkit-details-marker{display:none}
+details.past summary h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-0.5px}
+details.past summary span{font-size:13px;color:#7A808C}
+details.past summary span:after{content:' 펼치기'}
+details.past[open] summary span:after{content:' 접기'}
+details.past .li b{color:#4A505B;font-weight:600}
 .step{display:flex;gap:14px;position:relative;padding-bottom:20px}
 .step:last-child{padding-bottom:2px}
 .step:not(:last-child):before{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:#E6E9EE}
@@ -357,6 +383,15 @@ function render(v, a) {
   });
   if (!sub && !v.passes.length) p += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
   p += `</div>`;
+  if (v.past && v.past.length) {
+    const ymd = (d) => d ? `${d.slice(2, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '';
+    p += `<details class="past"><summary><h2>지난 이용권</h2><span>${v.past.length}개</span></summary><div class="card" style="padding:4px 20px">`;
+    v.past.forEach((x) => {
+      const used = /PT/i.test(x.name) && x.total ? `${x.total - (x.left ?? 0)} / ${x.total}회 사용` : '';
+      p += `<div class="li"><div><b>${esc(x.name)}</b><small>${x.starts_on ? ymd(x.starts_on) + ' ~ ' : ''}${ymd(x.ends_on)}</small></div><span class="lab">${used}</span></div>`;
+    });
+    p += `</div></details>`;
+  }
   if (v.lockers.length) {
     p += `<div class="sec"><h2>락커</h2></div><div class="card" style="padding:4px 20px">`;
     v.lockers.forEach((l) => { p += `<div class="li"><div><b>${l.no}번</b><small>${l.with_sub ? '월구독과 함께' : l.ends_on ? '~' + dot(l.ends_on) : ''}</small></div><span id="pin-${l.no}"><button class="btn2" data-locker="${l.no}">비밀번호 보기</button></span></div>`; });
@@ -371,8 +406,23 @@ function render(v, a) {
 
   // ── MY ──
   const others = S.accounts.filter((x) => x.id !== a.id);
+  const nf = (n) => (n || 0).toLocaleString('ko-KR');
   let m = `<div class="ttl">MY</div>
-    <div class="sec" style="margin-top:0"><h2>쉬어가기</h2><span id="hold-used"></span></div><div class="card" id="hold-card"><span class="lab">불러오는 중…</span></div>`;
+    <div class="me"><div class="nm">${esc(v.name)}님</div><div class="sub">${v.together_days != null ? `990과 함께한 지 ${nf(v.together_days)}일째` : '990과 함께해요'}${v.since ? ` · ${v.since.slice(0, 4)}년 ${+v.since.slice(5, 7)}월부터` : ''}</div>
+      <div class="nums"><div><span>총 출석</span><b>${nf(v.total_visits)}번</b></div><div><span>이번 달</span><b>${v.attendance.month.length}번</b></div><div><span>꾸준함 단계</span><b id="my-level">-</b></div></div></div>
+    <div class="card" id="my-next" data-go="rec" style="cursor:pointer"><span class="lab">불러오는 중…</span></div>`;
+  if (v.trainer || locker) {
+    m += `<div class="sec"><h2>나의 990</h2></div><div class="card myl" style="padding:4px 20px">`;
+    if (v.trainer) m += `<div class="li"><div><b>${esc(v.trainer)} 코치</b><small>담당 트레이너</small></div></div>`;
+    if (locker) m += `<div class="li" data-go="pass" style="cursor:pointer"><div><b>락커 ${locker.no}번</b><small>${locker.with_sub ? '월구독과 함께' : locker.ends_on ? '~' + dot(locker.ends_on) : ''}</small></div><span class="lnk">비밀번호 보기</span></div>`;
+    m += `</div>`;
+  }
+  m += `<div class="sec"><h2>쉬어가기</h2><span id="hold-used"></span></div><div class="card" id="hold-card"><span class="lab">불러오는 중…</span></div>`;
+  m += `<div class="sec"><h2>센터 정보</h2></div><div class="card myl" style="padding:4px 20px">
+      <div class="li" style="align-items:flex-start;padding:14px 0"><div><b>운영 시간</b><small>평일 06:00 – 23:30<br>주말·공휴일 09:00 – 20:00<br>매월 2·4째 주 일요일 휴관</small></div></div>
+      <div class="li"><div><b>전화</b><small>02-371-2684</small></div><a class="lnk" href="tel:023712684">전화 걸기</a></div>
+      <div class="li"><div><b>카카오톡 문의</b><small>990짐 채널</small></div><a class="lnk" href="http://pf.kakao.com/_SxakPn" target="_blank" rel="noopener">열기</a></div>
+      <div class="li"><div><b>주소</b><small>고양시 덕양구 권율대로 900, 7층 (삼송S프라자)</small></div><button class="lnk" id="addr-copy" style="border:0;background:none;cursor:pointer;padding:0">복사</button></div></div>`;
   m += `<div class="sec"><h2>계정</h2></div><div class="card" style="padding:4px 20px">`;
   others.forEach((o) => { m += `<div class="li" data-acc="${esc(o.id)}" style="cursor:pointer"><b>${esc(o.name)}님 보기</b><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>`; });
   m += `<div class="li" data-logout style="cursor:pointer;color:#E5484D"><b>이 휴대폰에서 로그아웃</b></div></div>`;
@@ -386,6 +436,8 @@ function render(v, a) {
   home.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => tab(b.dataset.go));
   home.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { S.cur = b.dataset.acc; save(S); openHome(); });
   home.querySelector('[data-logout]').onclick = () => $('logout-btn').click();
+  const ac = $('addr-copy'); if (ac) ac.onclick = async () => { try { await navigator.clipboard.writeText('경기도 고양시 덕양구 권율대로 900 7층'); ac.textContent = '복사했어요'; } catch (e) { ac.textContent = '길게 눌러 복사'; } };
+  if (H) drawMy();
   home.querySelectorAll('[data-locker]').forEach((b) => b.onclick = async () => {
     const no = b.dataset.locker; b.disabled = true;
     try { const r = await call('lockerCode', { no }, a.token); $('pin-' + no).innerHTML = r.code ? `<span class="pin">${esc(r.code)}</span>` : '<span class="lab">센터에 물어봐 주세요</span>'; }
@@ -418,8 +470,15 @@ function needLine(r) {
   if (n.months === 0) return `${n.days}번만 더 나오면 ${r.next}이에요`;
   return n.days > 0 ? `이번 달 ${n.days}번 더 나오면 ${r.next}까지 ${n.months}달 남아요` : `이번 달은 채웠어요 · ${r.next}까지 ${n.months}달 남아요`;
 }
+function drawMy() {
+  const top = H, box = $('my-next'); if (!box || !top) return;
+  $('my-level').textContent = top.level || '시작 전';
+  const nx = top.steps.find((x) => x.state === 'next');
+  box.innerHTML = `<div class="mini"><div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">${nx ? '다음 단계 · ' + esc(nx.name) : '꾸준함 단계'}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>${nx ? `<div class="gift"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#FF6A3D;flex:none"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><span>받을 선물 <b>${esc(nx.gift)}</b></span></div>` : ''}`;
+}
 function drawHistory() {
   const r = HM, top = H;
+  drawMy();
   const mini = $('mini');
   if (mini && top) mini.innerHTML = `<div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg>`;
   const thisM = r.today.slice(0, 7);
@@ -429,7 +488,8 @@ function drawHistory() {
   let cal = ['월', '화', '수', '목', '금', '토', '일'].map((x) => `<div class="h">${x}</div>`).join('') + '<div></div>'.repeat(lead);
   for (let d = 1; d <= last; d++) {
     const day = `${r.month}-${String(d).padStart(2, '0')}`;
-    cal += `<div><i class="${set.has(day) ? 'on' : ''}${day > r.today ? ' fut' : ''}${day === r.today ? ' today' : ''}">${d}</i></div>`;
+    const tm = (r.times || {})[day] || [];
+    cal += `<div><i class="${set.has(day) ? 'on' : ''}${day > r.today ? ' fut' : ''}${day === r.today ? ' today' : ''}"${set.has(day) ? ` data-day="${day}"` : ''}>${d}</i><small>${tm.length ? tm[0] : ''}</small></div>`;
   }
   const diff = r.prev_n == null ? null : r.days.length - r.prev_n;
   let html = `<div class="stat">
@@ -437,7 +497,7 @@ function drawHistory() {
       <div><span>지난달보다</span><b>${diff == null ? '-' : (diff > 0 ? '+' : '') + diff + '번'}</b></div>
       <div><span>꾸준한 주</span><b>${top ? top.good_weeks : 0}주째</b></div></div>
     <div class="card"><div class="mnav"><button id="m-prev" aria-label="이전 달"${r.month <= r.record_from ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${r.month.slice(0, 4)}년 ${+r.month.slice(5)}월</b><button id="m-next" aria-label="다음 달"${r.month >= thisM ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-      <div class="cal">${cal}</div></div>`;
+      <div class="cal">${cal}</div>${r.times ? '<div class="dayline" id="dayline"></div>' : ''}</div>`;
   if (top) {
     html += `<div class="sec"><h2>꾸준함 단계</h2><span>한 달 8번 이상이면 꾸준한 달</span></div><div class="card">`;
     top.steps.forEach((s, i) => {
@@ -448,6 +508,23 @@ function drawHistory() {
   $('rec').innerHTML = html;
   const go = (n) => { const d = new Date(Date.UTC(+r.month.slice(0, 4), +r.month.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7); $('rec').style.opacity = .5; loadHistory(d).finally(() => { $('rec').style.opacity = 1; }); };
   $('m-prev').onclick = () => go(-1); $('m-next').onclick = () => go(1);
+  if (r.times) {
+    const pick = (day) => {
+      document.querySelectorAll('#rec .cal i.pick').forEach((x) => x.classList.remove('pick'));
+      const el = day && document.querySelector(`#rec .cal i[data-day="${day}"]`);
+      if (!el) { $('dayline').textContent = '파란 날을 누르면 온 시각이 보여요'; return; }
+      el.classList.add('pick');
+      const t = r.times[day] || [];
+      const wd = '일월화수목금토'[new Date(day + 'T00:00:00Z').getUTCDay()];
+      $('dayline').innerHTML = `<b>${+day.slice(5, 7)}월 ${+day.slice(8)}일 ${wd}요일</b> · ${t.length ? t.map(ampm).join(', ') + '에 왔어요' : '왔어요'}`;
+    };
+    document.querySelectorAll('#rec .cal i[data-day]').forEach((x) => { x.onclick = () => pick(x.dataset.day); });
+    pick(r.days[r.days.length - 1]);
+  }
+}
+function ampm(hm) {
+  const h = +hm.slice(0, 2), m = hm.slice(3);
+  return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m}`;
 }
 
 // ── 입장 QR (30초마다 새로 받는다) ──
@@ -500,8 +577,8 @@ async function loadHold() {
   try {
     const r = await call('holdInfo', {}, a.token); if (a !== A) return; HI = r;
     $('hold-used').textContent = r.kind ? `올해 ${r.used} / ${r.per_year}번` : '';
-    let html = `<div style="font-size:15px;line-height:1.6;color:#4A505B">여행이나 일정으로 못 나올 때 ${r.min}~${r.max}일 쉬어갈 수 있어요. 한 해 ${r.per_year}번까지예요.</div>`;
-    html += r.can ? `<button class="btn" id="hold-new" style="margin-top:16px">쉬어가기 신청하기</button>` : `<div class="note" style="margin-top:14px">${esc(r.why)}</div>`;
+    let html = r.kind ? `<div style="font-size:15px;line-height:1.6;color:#4A505B">여행이나 일정으로 못 나올 때 ${r.min}~${r.max}일 쉬어갈 수 있어요. 한 해 ${r.per_year}번까지예요.</div>` : `<div style="font-size:15px;line-height:1.6;color:#4A505B">${esc(r.why || '')}</div>`;
+    if (r.kind) html += r.can ? `<button class="btn" id="hold-new" style="margin-top:16px">쉬어가기 신청하기</button>` : `<div class="note" style="margin-top:14px">${esc(r.why)}</div>`;
     if (r.list.length) {
       html += `<div style="margin-top:14px">`;
       r.list.forEach((x) => {
