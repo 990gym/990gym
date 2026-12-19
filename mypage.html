@@ -102,7 +102,16 @@ body.tabs .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .me .nums div{background:rgba(255,255,255,.14);border-radius:16px;padding:11px 12px}
 .me .nums span{font-size:12px;opacity:.85;font-weight:500}
 .me .nums b{display:block;font-size:18px;font-weight:800;margin-top:3px;letter-spacing:-0.3px}
-.badge990{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;margin-left:8px;border-radius:99px;background:linear-gradient(135deg,#F7D774,#D9A92E);color:#5A3E00;font-size:13px;font-weight:800;letter-spacing:-0.2px;vertical-align:4px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 2px 6px rgba(0,0,0,.18)}
+.badge990{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;margin-left:8px;border-radius:99px;
+  background:linear-gradient(135deg,#FFF3B0 0%,#F9D65C 22%,#E8B23A 45%,#FFE58A 62%,#C8901F 85%,#F6CF5A 100%);
+  color:#4A3200;font-size:13px;font-weight:800;letter-spacing:-0.2px;vertical-align:4px;text-shadow:0 1px 0 rgba(255,246,200,.7);
+  border:1px solid rgba(255,240,180,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 3px rgba(140,90,0,.35),0 0 0 1px rgba(200,140,20,.35),0 0 12px rgba(255,210,90,.75),0 3px 8px rgba(0,0,0,.2)}
+.badge990 svg{color:#8A5A00;fill:#FFF2B3}
+.badge990::after{content:'';position:absolute;top:-10%;bottom:-10%;left:-60%;width:45%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 100%);animation:shine990 3.2s ease-in-out infinite}
+@keyframes shine990{0%{left:-60%}45%{left:130%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.badge990::after{animation:none;display:none}}
 .badge990.hide{display:none}
 .gift{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #F0F1F4;font-size:14px;color:#4A505B}
 .gift b{color:#0E1116}
