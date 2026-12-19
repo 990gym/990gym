@@ -323,7 +323,7 @@ $('back-btn').onclick = () => show('s-phone');
 async function openHome() {
   const a = cur(); if (!a) return show('s-phone');
   show('s-load');
-  try { render(await call('home', {}, a.token), a); show('s-home'); tab(TAB); }
+  try { const sv = viewGet(a); render(await call('home', {}, a.token), a); show('s-home'); if (sv) TAB = sv.tab; tab(TAB, sv); }
   catch (e) {
     if (e.status === 401) { S.accounts = S.accounts.filter((x) => x.id !== a.id); S.cur = null; save(S); return S.accounts.length ? openHome() : show('s-phone'); }
     $('s-load').textContent = e.message;
@@ -463,20 +463,39 @@ function render(v, a) {
 }
 
 // ── 아래 메뉴 ──
-function tab(t) {
+function tab(t, sv) {
   TAB = t;
   document.querySelectorAll('[data-panel]').forEach((x) => x.classList.toggle('hide', x.dataset.panel !== t));
   document.querySelectorAll('#tb [data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === t));
   scrollTo(0, 0);
   if (t === 'my') loadHold();
+  if (sv) viewRestore(sv); else viewSave();
 }
+// ── 새로고침해도 보던 화면 그대로 (탭·기록 달·펼친 칸·스크롤 위치를 이 창에만 기억) ──
+const VIEW = 'my990-view'; let viewBusy = false, viewT = 0;
+function viewGet(a) { try { const v = JSON.parse(sessionStorage.getItem(VIEW) || 'null'); return v && a && v.id === a.id && ['home', 'rec', 'pass', 'my'].includes(v.tab) ? v : null; } catch (e) { return null; } }
+function viewSave() {
+  if (viewBusy || !A || $('s-home').classList.contains('hide')) return;
+  try { sessionStorage.setItem(VIEW, JSON.stringify({ id: A.id, tab: TAB, month: HM && H && HM.month !== H.month ? HM.month : null, y: Math.round(scrollY), past: [...document.querySelectorAll('details.past')].map((d) => d.open) })); } catch (e) { /* 저장 못 해도 화면은 그대로 */ }
+}
+function viewRestore(sv) {
+  viewBusy = true;
+  document.querySelectorAll('details.past').forEach((d, i) => { if (sv.past && sv.past[i]) d.open = true; });
+  if (sv.month && HM && sv.month !== HM.month) loadHistory(sv.month);
+  const y = +sv.y || 0, at = Date.now();
+  const go = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 2 && Date.now() - at < 2500) return setTimeout(go, 150); viewBusy = false; viewSave(); };
+  requestAnimationFrame(go);
+}
+addEventListener('scroll', () => { clearTimeout(viewT); viewT = setTimeout(viewSave, 200); }, { passive: true });
+addEventListener('pagehide', viewSave);
+document.addEventListener('toggle', viewSave, true);
 document.querySelectorAll('#tb [data-tab]').forEach((b) => b.onclick = () => tab(b.dataset.tab));
 $('tb-entry').onclick = () => openEntry();
 
 // ── 기록 · 꾸준함 단계 ──
 async function loadHistory(month) {
   const a = A;
-  try { const r = await call('history', month ? { month } : {}, a.token); if (a !== A) return; if (!month || !H) H = r; HM = r; drawHistory(); }
+  try { const r = await call('history', month ? { month } : {}, a.token); if (a !== A) return; if (!month || !H) H = r; HM = r; drawHistory(); viewSave(); }
   catch (e) { if (e.status === 401) return openHome(); $('rec').innerHTML = `<div class="load">${esc(e.message)}</div>`; }
 }
 function needLine(r) {
