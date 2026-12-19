@@ -102,6 +102,8 @@ body.tabs .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .me .nums div{background:rgba(255,255,255,.14);border-radius:16px;padding:11px 12px}
 .me .nums span{font-size:12px;opacity:.85;font-weight:500}
 .me .nums b{display:block;font-size:18px;font-weight:800;margin-top:3px;letter-spacing:-0.3px}
+.badge990{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;margin-left:8px;border-radius:99px;background:linear-gradient(135deg,#F7D774,#D9A92E);color:#5A3E00;font-size:13px;font-weight:800;letter-spacing:-0.2px;vertical-align:4px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 2px 6px rgba(0,0,0,.18)}
+.badge990.hide{display:none}
 .gift{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #F0F1F4;font-size:14px;color:#4A505B}
 .gift b{color:#0E1116}
 .li a{color:inherit;text-decoration:none}
@@ -408,7 +410,7 @@ function render(v, a) {
   const others = S.accounts.filter((x) => x.id !== a.id);
   const nf = (n) => (n || 0).toLocaleString('ko-KR');
   let m = `<div class="ttl">MY</div>
-    <div class="me"><div class="nm">${esc(v.name)}님</div><div class="sub">${v.together_days != null ? `990과 함께한 지 ${nf(v.together_days)}일째` : '990과 함께해요'}${v.since ? ` · ${v.since.slice(0, 4)}년 ${+v.since.slice(5, 7)}월부터` : ''}</div>
+    <div class="me"><div class="nm">${esc(v.name)}님<span class="badge990 hide" id="my-badge"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" style="stroke-width:2.4"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>팀990</span></div><div class="sub">${v.together_days != null ? `990과 함께한 지 ${nf(v.together_days)}일째` : '990과 함께해요'}${v.since ? ` · ${v.since.slice(0, 4)}년 ${+v.since.slice(5, 7)}월부터` : ''}</div>
       <div class="nums"><div><span>총 출석</span><b>${nf(v.total_visits)}번</b></div><div><span>이번 달</span><b>${v.attendance.month.length}번</b></div><div><span>꾸준함 단계</span><b id="my-level">-</b></div></div></div>
     <div class="card" id="my-next" data-go="rec" style="cursor:pointer"><span class="lab">불러오는 중…</span></div>`;
   if (v.trainer || locker) {
@@ -473,6 +475,7 @@ function needLine(r) {
 function drawMy() {
   const top = H, box = $('my-next'); if (!box || !top) return;
   $('my-level').textContent = top.level || '시작 전';
+  const bd = $('my-badge'); if (bd) bd.classList.toggle('hide', top.level !== '팀990');
   const nx = top.steps.find((x) => x.state === 'next');
   box.innerHTML = `<div class="mini"><div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">${nx ? '다음 단계 · ' + esc(nx.name) : '꾸준함 단계'}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>${nx ? `<div class="gift"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#FF6A3D;flex:none"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><span>받을 선물 <b>${esc(nx.gift)}</b></span></div>` : ''}`;
 }
