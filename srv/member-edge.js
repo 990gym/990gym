@@ -828,6 +828,16 @@ async function staffCareGet(b, c) {
   if (!m) return [404, { error: "\uD68C\uC6D0\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
   const L = await careLoad(m.id);
   const desc = [...L.checks].reverse();
+  let edit = null;
+  if (b.id) {
+    const e = await db.from("care_checks").select("id,member_id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,edited_by,edited_at").eq("id", b.id).maybeSingle();
+    if (e.error) throw e.error;
+    if (!e.data || e.data.member_id !== m.id) return [404, { error: "\uAE30\uB85D\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+    edit = e.data;
+    b.kind = edit.kind;
+    b.week = edit.week;
+    b.month = edit.month;
+  }
   const kind = b.kind === "\uC6D4\uAC04" ? "\uC6D4\uAC04" : "\uC628\uBCF4\uB529", week = Number(b.week) || null;
   const lastBody = desc.find((x) => bodyOf(x.body));
   return [200, {
@@ -838,7 +848,8 @@ async function staffCareGet(b, c) {
     sub: kind === "\uC6D4\uAC04" ? "\uC6D4 1\uD68C 20\uBD84" : `${CARE_WEEKS[(week || 1) - 1].title} \xB7 20\uBD84`,
     todo: kind === "\uC6D4\uAC04" ? CARE_MONTH_TODO : CARE_WEEKS[(week || 1) - 1].todo,
     // 어떤 칸을 보여 줄지: 1주차·4주차·월간 = 인바디, 1·3·4주차·월간 = 루틴표, 4주차·월간 = 목표, 월간 = 자세·운동
-    fields: { body: kind === "\uC6D4\uAC04" || week === 1 || week === 4, routine: kind === "\uC6D4\uAC04" || [1, 3, 4].includes(week || 0), goal: kind === "\uC6D4\uAC04" || week === 4, posture: kind === "\uC6D4\uAC04", workout: kind === "\uC6D4\uAC04" },
+    fields: { body: kind === "\uC6D4\uAC04" || week === 1 || week === 4 || !!bodyOf(edit?.body), routine: !edit && (kind === "\uC6D4\uAC04" || [1, 3, 4].includes(week || 0)), goal: kind === "\uC6D4\uAC04" || week === 4 || !!edit?.goal, posture: kind === "\uC6D4\uAC04" || !!edit?.posture, workout: kind === "\uC6D4\uAC04" || !!edit?.workout },
+    edit: edit ? { id: edit.id, done_on: edit.done_on, coach: edit.coach, todo: Array.isArray(edit.todo) ? edit.todo : [], comment: edit.comment, body: bodyOf(edit.body), posture: edit.posture, workout: edit.workout, goal: edit.goal, edited_by: edit.edited_by, edited_at: edit.edited_at } : null,
     last: desc[0] ? { label: careLabel(desc[0]), day: desc[0].done_on, coach: desc[0].coach } : null,
     last_body: lastBody ? { day: lastBody.done_on, ...lastBody.body } : null,
     routine: L.routine?.days || [],
@@ -867,8 +878,17 @@ async function staffCareSave(b, c) {
   const month = kind === "\uC6D4\uAC04" ? day.slice(0, 7) : null;
   const coach = clip(b.coach, 20);
   if (!coach) return [400, { error: "\uCCB4\uD06C\uD55C \uCF54\uCE58\uB97C \uACE8\uB77C \uC8FC\uC138\uC694" }];
-  const ok = await db.from("crm_staff").select("id").eq("name", coach).eq("active", true).maybeSingle();
-  if (!ok.data) return [400, { error: "\uC9C1\uC6D0 \uBA85\uB2E8\uC5D0 \uC5C6\uB294 \uC774\uB984\uC774\uC5D0\uC694" }];
+  let old = null;
+  if (b.id) {
+    const o = await db.from("care_checks").select("id,member_id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,edited_by,edited_at").eq("id", b.id).maybeSingle();
+    if (o.error) throw o.error;
+    if (!o.data || o.data.member_id !== m.id || o.data.kind !== kind || kind === "\uC628\uBCF4\uB529" && o.data.week !== week) return [404, { error: "\uAE30\uB85D\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+    old = o.data;
+  }
+  if (!(old && old.coach === coach)) {
+    const ok = await db.from("crm_staff").select("id").eq("name", coach).eq("active", true).maybeSingle();
+    if (!ok.data) return [400, { error: "\uC9C1\uC6D0 \uBA85\uB2E8\uC5D0 \uC5C6\uB294 \uC774\uB984\uC774\uC5D0\uC694" }];
+  }
   const bd = b.body || {};
   const body = { w: num(bd.w), m: num(bd.m), f: num(bd.f) };
   const todo = (Array.isArray(b.todo) ? b.todo : []).map((t) => clip(t, 60)).filter(Boolean).slice(0, 10);
@@ -887,8 +907,19 @@ async function staffCareSave(b, c) {
     goal: clip(b.goal, 60),
     staff: s.name(b)
   };
-  const prev = await db.from("care_checks").select("id").eq("member_id", m.id).eq("kind", kind).eq(kind === "\uC6D4\uAC04" ? "month" : "week", kind === "\uC6D4\uAC04" ? month : week).maybeSingle();
-  const w = prev.data ? await db.from("care_checks").update(row).eq("id", prev.data.id).select("id").single() : await db.from("care_checks").insert(row).select("id").single();
+  let w;
+  if (old) {
+    if (kind === "\uC6D4\uAC04" && month !== old.month) {
+      const dup = await db.from("care_checks").select("id").eq("member_id", m.id).eq("kind", "\uC6D4\uAC04").eq("month", month).maybeSingle();
+      if (dup.data) return [400, { error: `${+String(month).slice(5)}\uC6D4 \uCCB4\uD06C\uAC00 \uC774\uBBF8 \uC788\uC5B4\uC694` }];
+    }
+    const { staff: _s, ...upd } = row;
+    const { id: _i, member_id: _m, ...before } = old;
+    w = await db.from("care_checks").update({ ...upd, edited_by: s.name(b), edited_at: (/* @__PURE__ */ new Date()).toISOString(), prev: before }).eq("id", old.id).select("id").single();
+  } else {
+    const prev = await db.from("care_checks").select("id").eq("member_id", m.id).eq("kind", kind).eq(kind === "\uC6D4\uAC04" ? "month" : "week", kind === "\uC6D4\uAC04" ? month : week).maybeSingle();
+    w = prev.data ? await db.from("care_checks").update(row).eq("id", prev.data.id).select("id").single() : await db.from("care_checks").insert(row).select("id").single();
+  }
   if (w.error) throw w.error;
   if (Array.isArray(b.routine)) {
     const days = b.routine.slice(0, 6).map((d) => ({ name: clip(d?.name, 20) || "\uB8E8\uD2F4", items: (Array.isArray(d?.items) ? d.items : []).slice(0, 15).map((x) => ({ ex: clip(x?.ex, 30), set: clip(x?.set, 30) || "", tip: clip(x?.tip, 60) || "" })).filter((x) => x.ex) })).filter((d) => d.items.length);
@@ -898,7 +929,7 @@ async function staffCareSave(b, c) {
     }
   }
   if (b.pref !== void 0) await db.from("care_prefs").upsert({ member_id: m.id, coach: clip(b.pref, 20), updated_by: s.name(b), updated_at: (/* @__PURE__ */ new Date()).toISOString() });
-  await db.from("crm_events").insert({ member_id: m.id, kind: "\uC2A4\uD0E0\uB2E4\uB4DC \uCF00\uC5B4", body: `${careLabel(row)} \xB7 ${coach} \uCF54\uCE58${row.goal ? ` \xB7 \uBAA9\uD45C: ${row.goal}` : ""}${row.comment ? ` \xB7 ${row.comment}` : ""}`.slice(0, 500), staff_name: s.name(b) });
+  await db.from("crm_events").insert({ member_id: m.id, kind: "\uC2A4\uD0E0\uB2E4\uB4DC \uCF00\uC5B4", body: `${careLabel(row)}${old ? " \uAE30\uB85D \uACE0\uCE68" : ""} \xB7 ${coach} \uCF54\uCE58${row.goal ? ` \xB7 \uBAA9\uD45C: ${row.goal}` : ""}${row.comment ? ` \xB7 ${row.comment}` : ""}`.slice(0, 500), staff_name: s.name(b) });
   return [200, { ok: true, id: w.data.id }];
 }
 async function staffCareUndo(b, c) {
@@ -920,7 +951,7 @@ async function staffCareView(b, c) {
   const today = kstDate();
   const v = await careView(m.id, sub, today);
   if (!v) return [200, { care: null }];
-  const { data: rows, error } = await db.from("care_checks").select("id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,created_at").eq("member_id", m.id).order("done_on", { ascending: false }).order("created_at", { ascending: false });
+  const { data: rows, error } = await db.from("care_checks").select("id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,created_at,edited_by,edited_at").eq("member_id", m.id).order("done_on", { ascending: false }).order("created_at", { ascending: false });
   if (error) throw error;
   const cs = careSub(sub, today);
   const st = cs ? careState(cs.start, rows || [], today) : null;
@@ -945,7 +976,9 @@ async function staffCareView(b, c) {
     posture: x.posture,
     workout: x.workout,
     goal: x.goal,
-    from_notion: x.staff === "\uB178\uC158 \uC62E\uAE40"
+    from_notion: x.staff === "\uB178\uC158 \uC62E\uAE40",
+    edited_by: x.edited_by || null,
+    edited_at: x.edited_at || null
   })) } }];
 }
 const ACTIONS = {

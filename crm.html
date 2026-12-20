@@ -409,6 +409,11 @@
 .cl-more{height:32px;padding:0 10px;border-radius:9px;background:#fff;border:1px solid #E5E8EB;font-size:13px;font-weight:600;color:#4E5968}
 .cvp{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .cvp.hidden{display:none}
+.cv-row .k{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cv-ed{font-size:12px;font-weight:600;color:#6B7684;padding:3px 9px;border-radius:7px;border:1px solid #E5E8EB;background:#fff;flex:none}
+.cv-ed:hover{background:#F2F4F6}
+.cv-row .edl{margin-top:2px;font-size:11.5px;color:#A4A9B3;text-align:right}
+
 .cvp-box{width:100%;max-width:760px;max-height:88vh;background:#fff;border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
 .cvp-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #F2F4F6}
 .cvp-hd b{font-size:17px;font-weight:700;color:#191F28}.cvp-hd b span{font-weight:500;color:#6B7684;margin-left:2px}
@@ -1783,8 +1788,9 @@ function careStaffHtml(v) {
     const extra = [...(c.todo || []).map((t) => `✓ ${esc(t)}`), c.body ? [c.body.w && `체중 ${c.body.w}kg`, c.body.m && `골격근 ${c.body.m}kg`, c.body.f && `체지방 ${c.body.f}%`].filter(Boolean).join(' · ') : '', c.goal ? `목표 ${esc(c.goal)}` : ''].filter(Boolean);
     const more = [c.posture ? `자세 · ${esc(c.posture)}` : '', c.workout ? `운동 · ${esc(c.workout)}` : ''].filter(Boolean);
     return `<div class="cv-row"><div class="i">${cvIco(k, 17)}</div><div style="flex:1;min-width:0">
-      <div class="k">${c.kind === '월간' ? `${+String(c.month).slice(5)}월 체크` : `${c.week}주차`}${c.from_notion ? '<span class="cv-tag">노션에서 옮김</span>' : ''}</div>
+      <div class="k"><span>${c.kind === '월간' ? `${+String(c.month).slice(5)}월 체크` : `${c.week}주차`}${c.from_notion ? '<span class="cv-tag">노션에서 옮김</span>' : ''}</span>${!VIEW && !CV.view && c.id ? `<button class="cv-ed" data-cv-edit="${esc(c.id)}">수정</button>` : ''}</div>
       <div class="tt"><b>${c.kind === '월간' ? '월간 운동체크' : CV_SHORT[c.week - 1]}</b><span>${cvMd(c.day)}${cvCo(c.coach)}</span></div>
+      ${c.edited_at ? `<div class="edl">${cvMd(new Date(Date.parse(c.edited_at) + 9 * 36e5).toISOString().slice(0, 10))} ${esc(c.edited_by || '')} T 고침</div>` : ''}
       ${c.comment ? `<div class="cm">${esc(c.comment)}</div>` : '<div class="no">남긴 한마디 없음</div>'}
       ${more.length ? `<div class="cm" style="background:#fff;border:1px solid #EEF0F3">${more.join('<br>')}</div>` : ''}
       ${extra.length ? `<div class="ex">${extra.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}
@@ -1823,6 +1829,7 @@ function careStaffPop() {
   w.querySelector('[data-cvp-x]').onclick = careStaffPopClose;
   const b = w.querySelector('#cv-do'); if (b) b.onclick = () => careSheet({ ...CV.data.due, member_id: CV.id, name: CV.name, coach: CV.data.coach });
   const a = w.querySelector('#cv-all'); if (a) a.onclick = () => { CV.all = !CV.all; careStaffPop(); };
+  w.querySelectorAll('[data-cv-edit]').forEach((e) => e.onclick = () => { const k = CV.data.checks.find((x) => x.id === e.dataset.cvEdit); if (k) careSheet({ id: k.id, kind: k.kind, week: k.week, month: k.month, member_id: CV.id, name: CV.name }); });
 }
 function careStaffPopClose() { const w = document.getElementById('cv-pop'); if (w) w.classList.add('hidden'); }
 // 회원 창(PC 넓은 창 #mp-care, 옆 패널·폰 #d-care)에 한 줄 붙이기. 같은 회원을 다시 그릴 땐 받아 둔 걸 쓴다.
@@ -1841,11 +1848,12 @@ async function careStaffLoad(memberId, name) {
 async function careSheet(x) {
   if (!x) return;
   let G;
-  try { G = await my990('staffCareGet', { member_id: x.member_id, kind: x.kind, week: x.week, month: x.month }); } catch (e) { toast(e.message); return; }
-  const F = G.fields, names = G.coaches.map((c) => c.name);
+  try { G = await my990('staffCareGet', { member_id: x.member_id, kind: x.kind, week: x.week, month: x.month, id: x.id }); } catch (e) { toast(e.message); return; }
+  const F = G.fields, names = G.coaches.map((c) => c.name), E = G.edit || null;
+  if (E && E.coach && !names.includes(E.coach)) names.push(E.coach); // 고칠 땐 원래 코치(퇴사한 분 포함)도 고를 수 있게
   const me = lastStaff.get();
-  const st = { coach: names.includes(me) ? me : (G.pref && names.includes(G.pref) ? G.pref : null), todo: new Set(), pref: G.pref || '', rd: 0,
-    day: G.today, days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
+  const st = { coach: E ? E.coach : names.includes(me) ? me : (G.pref && names.includes(G.pref) ? G.pref : null), todo: new Set(E ? E.todo : []), pref: G.pref || '', rd: 0,
+    day: E ? E.done_on : G.today, days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
   const lb = G.last_body || {};
   const w = document.createElement('div'); w.className = 'cs-w';
   const routineHtml = () => {
@@ -1856,7 +1864,7 @@ async function careSheet(x) {
       <button class="add" data-add-ex>+ 운동 추가</button>`;
   };
   const draw = () => {
-    w.innerHTML = `<div class="cs"><div class="flex items-start justify-between gap-2"><div><h3>${esc(G.name)}님 · ${esc(G.title)}</h3><div class="sub">${esc(G.sub)}${G.last ? ` · 지난 체크 ${+G.last.day.slice(5, 7)}월 ${+G.last.day.slice(8)}일 ${esc(G.last.coach)} 코치` : ''}</div></div><button class="t-14 t-g shrink-0 whitespace-nowrap" data-x>닫기</button></div>
+    w.innerHTML = `<div class="cs"><div class="flex items-start justify-between gap-2"><div><h3>${esc(G.name)}님 · ${esc(G.title)}${E ? ' 고치기' : ''}</h3><div class="sub">${esc(G.sub)}${G.last && !E ? ` · 지난 체크 ${+G.last.day.slice(5, 7)}월 ${+G.last.day.slice(8)}일 ${esc(G.last.coach)} 코치` : ''}</div></div><button class="t-14 t-g shrink-0 whitespace-nowrap" data-x>닫기</button></div>
       <div class="lb">한 날 <span>· 예전에 한 걸 채울 땐 그날로 바꿔 주세요</span></div><input type="date" class="in" data-day value="${st.day}" max="${G.today}" min="${G.min_day}" style="padding:10px 12px">
       <div class="lb">누가 했나요</div><div>${names.map((n) => `<button class="chip ${st.coach === n ? 'on' : ''}" data-coach="${esc(n)}">${esc(n)}</button>`).join('')}</div>
       <div class="lb">할 일 <span>· 한 것만 눌러 주세요</span></div>${G.todo.map((t) => `<button class="todo ${st.todo.has(t) ? 'on' : ''}" data-todo="${esc(t)}"><i>${st.todo.has(t) ? '✓' : ''}</i>${esc(t)}</button>`).join('')}
@@ -1866,9 +1874,9 @@ async function careSheet(x) {
       ${F.goal ? `<div class="lb">${x.kind === '월간' ? '이번 달' : '다음 달'} 목표 한 줄 <span>· 회원 앱 맨 위에 크게 보여요</span></div><input class="in" data-goal maxlength="60" style="font-weight:700" placeholder="예: 스쿼트 50kg 10개, 주 3번">` : ''}
       ${F.routine ? (st.rOpen ? `<div class="lb">내 루틴표 <span>· 회원 앱에 그대로 보여요</span></div><div data-routine>${routineHtml()}</div>` : `<button class="add" style="margin-top:16px" data-ropen>루틴표 ${G.routine && G.routine.length ? '고치기' : '만들기'} ›</button>`) : ''}
       <div class="lb">회원에게 한마디 <span>· 출석 달력에서 이날 누르면 보여요</span></div><textarea class="in" data-comment rows="3" maxlength="300" placeholder="잘한 것 하나, 다음에 할 것 하나.&#10;예) 스쿼트 때 무릎 방향 잘 잡으셨어요. 다음엔 무게 한 칸 올려 봐요."></textarea>
-      <div class="lb">원하는 코치 <span>· 정해 두면 오늘 탭에 이름이 떠요</span></div><select class="in" data-pref style="padding:10px 12px"><option value="">없음 (그날 있는 코치)</option>${names.map((n) => `<option ${st.pref === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      ${E ? '' : `<div class="lb">원하는 코치 <span>· 정해 두면 오늘 탭에 이름이 떠요</span></div><select class="in" data-pref style="padding:10px 12px"><option value="">없음 (그날 있는 코치)</option>${names.map((n) => `<option ${st.pref === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`}
       <p class="err hidden" data-err></p>
-      <button class="save" data-save>저장하고 했어요</button><div class="seen">저장하면 회원 앱 달력에 주황 점이 찍히고 한마디가 보여요</div><button class="later" data-x>오늘은 못 했어요 (할 일은 그대로 남아요)</button></div>`;
+      ${E ? `<button class="save" data-save>고친 내용 저장</button><div class="seen">회원 앱에도 고친 내용으로 보여요 (고쳤다는 표시는 직원 화면에만)</div>` : `<button class="save" data-save>저장하고 했어요</button><div class="seen">저장하면 회원 앱 달력에 주황 점이 찍히고 한마디가 보여요</div><button class="later" data-x>오늘은 못 했어요 (할 일은 그대로 남아요)</button>`}</div>`;
     bind();
   };
   // 그리기 전에 적던 글을 붙잡아 둔다 (칩·탭을 눌러도 안 지워지게)
@@ -1900,16 +1908,18 @@ async function careSheet(x) {
       rgrab(); grab();
       const v = (k) => (keep[k] || '').trim();
       if (st.day > G.today) return say('앞날짜는 고를 수 없어요');
-      const body = { done_on: st.day, kind: x.kind, week: x.week, month: x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
-        comment: v('comment'), posture: v('posture'), workout: v('workout'), goal: v('goal'), body: { w: v('bw'), m: v('bm'), f: v('bf') }, pref: st.pref || null };
+      const body = { id: E ? E.id : undefined, staff: lastStaff.get() || null, done_on: st.day, kind: G.kind, week: G.week, month: E ? E.done_on.slice(0, 7) : x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
+        comment: v('comment'), posture: v('posture'), workout: v('workout'), goal: v('goal'), body: { w: v('bw'), m: v('bm'), f: v('bf') }, pref: E ? undefined : (st.pref || null) };
       if (st.rOpen) body.routine = st.days.map((d) => ({ name: d.name, items: d.items.filter((i) => i.ex.trim()) })).filter((d) => d.items.length);
-      if (!body.todo.length && !body.comment) return say('한 일을 하나 이상 누르거나 한마디를 적어 주세요');
+      if (!E && !body.todo.length && !body.comment) return say('한 일을 하나 이상 누르거나 한마디를 적어 주세요');
       b.disabled = true; b.textContent = '저장 중…'; say('');
-      try { await my990('staffCareSave', body); w.remove(); toast(`${G.name}님 ${G.title}를 적었어요`); careQueue(); }
-      catch (e) { b.disabled = false; b.textContent = '저장하고 했어요'; say(e.message); }
+      try { await my990('staffCareSave', body); w.remove(); toast(E ? `${G.name}님 ${G.title} 기록을 고쳤어요` : `${G.name}님 ${G.title}를 적었어요`); careQueue(); }
+      catch (e) { b.disabled = false; b.textContent = E ? '고친 내용 저장' : '저장하고 했어요'; say(e.message); }
     });
   }
-  draw(); document.body.appendChild(w);
+  draw();
+  if (E) { Object.assign(keep, { comment: E.comment || '', posture: E.posture || '', workout: E.workout || '', goal: E.goal || '', bw: E.body?.w ?? '', bm: E.body?.m ?? '', bf: E.body?.f ?? '' }); put(); }
+  document.body.appendChild(w);
 }
 const _loadTodayCQ = loadToday;
 loadToday = async function () { await _loadTodayCQ(); careQueue(); };

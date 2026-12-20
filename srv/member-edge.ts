@@ -835,6 +835,14 @@ async function staffCareGet(b: any, c: Ctx) {
   if (!m) return [404, { error: "회원을 찾지 못했어요" }];
   const L = await careLoad(m.id);
   const desc = [...L.checks].reverse();
+  // 지난 기록 고치기: 그 기록 내용을 그대로 채워서 연다 (노션에서 옮긴 기록도)
+  let edit: any = null;
+  if (b.id) {
+    const e = await db.from("care_checks").select("id,member_id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,edited_by,edited_at").eq("id", b.id).maybeSingle();
+    if (e.error) throw e.error;
+    if (!e.data || e.data.member_id !== m.id) return [404, { error: "기록을 찾지 못했어요" }];
+    edit = e.data; b.kind = edit.kind; b.week = edit.week; b.month = edit.month;
+  }
   const kind = b.kind === "월간" ? "월간" : "온보딩", week = Number(b.week) || null;
   const lastBody = desc.find((x) => bodyOf(x.body));
   return [200, {
@@ -843,7 +851,8 @@ async function staffCareGet(b: any, c: Ctx) {
     sub: kind === "월간" ? "월 1회 20분" : `${CARE_WEEKS[(week || 1) - 1].title} · 20분`,
     todo: kind === "월간" ? CARE_MONTH_TODO : CARE_WEEKS[(week || 1) - 1].todo,
     // 어떤 칸을 보여 줄지: 1주차·4주차·월간 = 인바디, 1·3·4주차·월간 = 루틴표, 4주차·월간 = 목표, 월간 = 자세·운동
-    fields: { body: kind === "월간" || week === 1 || week === 4, routine: kind === "월간" || [1, 3, 4].includes(week || 0), goal: kind === "월간" || week === 4, posture: kind === "월간", workout: kind === "월간" },
+    fields: { body: kind === "월간" || week === 1 || week === 4 || !!bodyOf(edit?.body), routine: !edit && (kind === "월간" || [1, 3, 4].includes(week || 0)), goal: kind === "월간" || week === 4 || !!edit?.goal, posture: kind === "월간" || !!edit?.posture, workout: kind === "월간" || !!edit?.workout },
+    edit: edit ? { id: edit.id, done_on: edit.done_on, coach: edit.coach, todo: Array.isArray(edit.todo) ? edit.todo : [], comment: edit.comment, body: bodyOf(edit.body), posture: edit.posture, workout: edit.workout, goal: edit.goal, edited_by: edit.edited_by, edited_at: edit.edited_at } : null,
     last: desc[0] ? { label: careLabel(desc[0]), day: desc[0].done_on, coach: desc[0].coach } : null,
     last_body: lastBody ? { day: lastBody.done_on, ...lastBody.body } : null,
     routine: L.routine?.days || [],
@@ -868,8 +877,18 @@ async function staffCareSave(b: any, c: Ctx) {
   const month = kind === "월간" ? day.slice(0, 7) : null;
   const coach = clip(b.coach, 20);
   if (!coach) return [400, { error: "체크한 코치를 골라 주세요" }];
-  const ok = await db.from("crm_staff").select("id").eq("name", coach).eq("active", true).maybeSingle();
-  if (!ok.data) return [400, { error: "직원 명단에 없는 이름이에요" }];
+  let old: any = null;
+  if (b.id) {
+    const o = await db.from("care_checks").select("id,member_id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,edited_by,edited_at").eq("id", b.id).maybeSingle();
+    if (o.error) throw o.error;
+    if (!o.data || o.data.member_id !== m.id || o.data.kind !== kind || (kind === "온보딩" && o.data.week !== week)) return [404, { error: "기록을 찾지 못했어요" }];
+    old = o.data;
+  }
+  // 고칠 때는 원래 적힌 코치(퇴사한 분 포함)는 그대로 둘 수 있다
+  if (!(old && old.coach === coach)) {
+    const ok = await db.from("crm_staff").select("id").eq("name", coach).eq("active", true).maybeSingle();
+    if (!ok.data) return [400, { error: "직원 명단에 없는 이름이에요" }];
+  }
   const bd = b.body || {};
   const body = { w: num(bd.w), m: num(bd.m), f: num(bd.f) };
   const todo = (Array.isArray(b.todo) ? b.todo : []).map((t: unknown) => clip(t, 60)).filter(Boolean).slice(0, 10);
@@ -877,8 +896,18 @@ async function staffCareSave(b: any, c: Ctx) {
     member_id: m.id, kind, week, month, done_on: day, coach, todo,
     comment: clip(b.comment, 300), body: bodyOf(body), posture: clip(b.posture, 300), workout: clip(b.workout, 500), goal: clip(b.goal, 60), staff: s.name(b),
   };
-  const prev = await db.from("care_checks").select("id").eq("member_id", m.id).eq("kind", kind).eq(kind === "월간" ? "month" : "week", kind === "월간" ? month : week).maybeSingle();
-  const w = prev.data ? await db.from("care_checks").update(row).eq("id", prev.data.id).select("id").single() : await db.from("care_checks").insert(row).select("id").single();
+  let w: any;
+  if (old) {
+    // 다른 달로 옮겼는데 그 달 체크가 이미 있으면 막는다
+    if (kind === "월간" && month !== old.month) { const dup = await db.from("care_checks").select("id").eq("member_id", m.id).eq("kind", "월간").eq("month", month).maybeSingle(); if (dup.data) return [400, { error: `${+String(month).slice(5)}월 체크가 이미 있어요` }]; }
+    const { staff: _s, ...upd } = row as any; // 처음 적은 사람은 그대로, 고친 사람·때를 따로 남긴다
+    // 고치기 바로 전 내용 하나를 보관 (화면엔 안 보임, 잘못 고쳤을 때 되살리기용)
+    const { id: _i, member_id: _m, ...before } = old;
+    w = await db.from("care_checks").update({ ...upd, edited_by: s.name(b), edited_at: new Date().toISOString(), prev: before }).eq("id", old.id).select("id").single();
+  } else {
+    const prev = await db.from("care_checks").select("id").eq("member_id", m.id).eq("kind", kind).eq(kind === "월간" ? "month" : "week", kind === "월간" ? month : week).maybeSingle();
+    w = prev.data ? await db.from("care_checks").update(row).eq("id", prev.data.id).select("id").single() : await db.from("care_checks").insert(row).select("id").single();
+  }
   if (w.error) throw w.error;
   // 루틴표: 보냈을 때만 고친다 (운동 이름 있는 줄만)
   if (Array.isArray(b.routine)) {
@@ -886,7 +915,7 @@ async function staffCareSave(b: any, c: Ctx) {
     if (days.length) { const r = await db.from("care_routines").upsert({ member_id: m.id, days, coach, made_on: day, updated_at: new Date().toISOString() }); if (r.error) throw r.error; }
   }
   if (b.pref !== undefined) await db.from("care_prefs").upsert({ member_id: m.id, coach: clip(b.pref, 20), updated_by: s.name(b), updated_at: new Date().toISOString() });
-  await db.from("crm_events").insert({ member_id: m.id, kind: "스탠다드 케어", body: `${careLabel(row)} · ${coach} 코치${row.goal ? ` · 목표: ${row.goal}` : ""}${row.comment ? ` · ${row.comment}` : ""}`.slice(0, 500), staff_name: s.name(b) });
+  await db.from("crm_events").insert({ member_id: m.id, kind: "스탠다드 케어", body: `${careLabel(row)}${old ? " 기록 고침" : ""} · ${coach} 코치${row.goal ? ` · 목표: ${row.goal}` : ""}${row.comment ? ` · ${row.comment}` : ""}`.slice(0, 500), staff_name: s.name(b) });
   return [200, { ok: true, id: w.data.id }];
 }
 // 같은 날 적은 것만 지울 수 있다 (잘못 눌렀을 때)
@@ -910,7 +939,7 @@ async function staffCareView(b: any, c: Ctx) {
   const today = kstDate();
   const v = await careView(m.id, sub, today);
   if (!v) return [200, { care: null }]; // 스탠다드도 아니고 기록도 없으면 칸을 안 그린다
-  const { data: rows, error } = await db.from("care_checks").select("id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,created_at").eq("member_id", m.id).order("done_on", { ascending: false }).order("created_at", { ascending: false });
+  const { data: rows, error } = await db.from("care_checks").select("id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,created_at,edited_by,edited_at").eq("member_id", m.id).order("done_on", { ascending: false }).order("created_at", { ascending: false });
   if (error) throw error;
   const cs = careSub(sub, today);
   const st = cs ? careState(cs.start, rows || [], today) : null;
@@ -924,7 +953,7 @@ async function staffCareView(b: any, c: Ctx) {
   const doneWeeks = (rows || []).filter((x: any) => x.kind === "온보딩").length;
   return [200, { view: s.view, today, care: { ...v, due, upcoming, done_weeks: doneWeeks, checks: (rows || []).map((x: any) => ({
     id: x.id, label: careLabel(x), kind: x.kind, week: x.week, month: x.month, day: x.done_on, coach: x.coach, comment: x.comment,
-    todo: Array.isArray(x.todo) ? x.todo : [], body: bodyOf(x.body), posture: x.posture, workout: x.workout, goal: x.goal, from_notion: x.staff === "노션 옮김",
+    todo: Array.isArray(x.todo) ? x.todo : [], body: bodyOf(x.body), posture: x.posture, workout: x.workout, goal: x.goal, from_notion: x.staff === "노션 옮김", edited_by: x.edited_by || null, edited_at: x.edited_at || null,
   })) } }];
 }
 
