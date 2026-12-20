@@ -29,7 +29,13 @@
   .k3 .k3v{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin-top:.25rem;white-space:nowrap}@media(min-width:640px){.k3 .k3v{font-size:34px}}.k3 .k3v small{font-size:.5em;font-weight:300;color:#94A3B8;margin-left:1px}
   .k3 .k3s{font-size:11px;font-weight:600;color:#94A3B8;margin-top:.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.k3b .k3s{color:#DCE6FB}.k3 .k3neg{color:#E5484D}@media(min-width:640px){.k3 .k3s{font-size:12px}}
   .k3dot{width:.5rem;height:.5rem;border-radius:9999px;background:#6EE7B7;flex-shrink:0}
-  .f3{cursor:pointer;transition:filter .2s}.f3:hover{filter:brightness(1.07)}</style>
+  .f3{cursor:pointer;transition:filter .2s}.f3:hover{filter:brightness(1.07)}
+  /* 고객 흐름 단계 팝업 (회원 창 z42·45 아래) */
+  .flp{position:fixed;inset:0;z-index:41;background:rgba(2,6,23,.5);display:flex;align-items:flex-end;justify-content:center}.flp.hidden{display:none}@media(min-width:640px){.flp{align-items:center;padding:1rem}}
+  .flp-box{width:100%;max-width:560px;max-height:86vh;background:#fff;border-radius:1.5rem 1.5rem 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}@media(min-width:640px){.flp-box{border-radius:1.5rem}}
+  .flp-hd{padding:18px 20px 12px;border-bottom:1px solid #F1F5F9}.flp-body{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:120px}.flp-ft{padding:12px 16px;border-top:1px solid #F1F5F9}
+  .flp .m-pass{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:400;color:#4E5968;font-size:1em}
+  .flp-tag{display:inline-block;padding:3px 7px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap}</style>
 <style>
   /* 단계 배지: 대시보드 '회원 흐름'과 같은 색 */
   /* 폰: 옆으로 밀리지 않게 + 입력칸을 누를 때 화면이 확대되지 않게 (아이폰은 16px보다 작은 글자 칸을 누르면 확대한다) */
@@ -934,6 +940,13 @@
 </div>
 
 <!-- 출석부 -->
+<div id="fl-pop" class="flp hidden"><div class="flp-box">
+  <div class="flp-hd"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span id="flp-dot" class="w-2.5 h-2.5 rounded-full shrink-0"></span><span id="flp-title" class="text-lg font-black truncate"></span><span id="flp-n" class="text-sm font-bold text-slate-400 shrink-0"></span></div>
+    <button id="flp-x" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center shrink-0" title="닫기"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <p id="flp-sub" class="mt-1 text-[13px] text-slate-500"></p></div>
+  <div id="flp-body" class="flp-body"></div>
+  <div id="flp-ft" class="flp-ft"></div>
+</div></div>
 <div id="att-modal" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
   <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[92vh]" style="max-width: 900px; padding-bottom: env(safe-area-inset-bottom)">
     <div class="px-5 pt-5 pb-3 border-b border-slate-100">
@@ -1243,6 +1256,7 @@ $('detail-close').addEventListener('click', sheetBack);
   box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
 })();
 function go(tab, fromHistory) {
+  if ($('fl-pop')) closeFlowPop();
   if ($('tab-members').classList.contains('sheet-only')) sheetClose(); // 다른 탭 위에 띄운 회원 창은 탭을 옮기면 닫는다
   if (VIEW && !VIEW_TABS.includes(tab)) tab = 'members';
   current = tab;
@@ -1464,6 +1478,55 @@ function funnel3d(steps, rates, cls = 'lp') {
   });
   return `<svg viewBox="0 0 ${W} ${top + steps.length * (H0 + GAP) + 10}" class="w-full block select-none mx-auto" style="max-width:${side ? 420 : 300}px" font-family="Pretendard, sans-serif"><defs>${defs}</defs>${body}</svg>`;
 }
+// ── 고객 흐름 단계를 누르면 팝업 창으로 그 단계 사람들 (닫으면 현황 그대로) ──
+const FLP_INFO = { '@inq': ['유입 · 이번 달 문의', '이번 달 문의하신 분이에요. 누르면 회원 정보나 문의 기록이 열려요.', '#8FAEEE', '건'], '신규': ['등록 · 4주 안', '등록하고 4주가 안 된 분이에요.', '#3F6ED0', '명'], '유지': ['유지', '정착한 분과 2주 넘게 안 오신 분이에요.', '#2B5FC7', '명'], '만료 예정': ['재등록 대상', '2주 안에 이용권이 끝나는 분이에요.', '#1F3F86', '명'], '@lost': ['이탈', '이번 달 이용권이 끝났는데 재등록 안 한 분이에요.', '#8C97A8', '명'] };
+let FLP = { st: '', offset: 0, rows: [] };
+function closeFlowPop() { $('fl-pop').classList.add('hidden'); }
+function openFlowPop(st) {
+  const [title, sub, dot, unit] = FLP_INFO[st] || [st, '', '#2B5FC7', '명'];
+  FLP = { st, offset: 0, rows: [] };
+  $('flp-title').textContent = title; $('flp-sub').textContent = sub; $('flp-dot').style.background = dot; $('flp-n').textContent = '';
+  $('fl-pop').classList.remove('hidden');
+  const ft = $('flp-ft');
+  if (st === '@inq') { ft.innerHTML = '<button id="flp-all" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700">문의 탭에서 전체 보기 →</button>'; $('flp-all').onclick = () => { closeFlowPop(); openInquiry('', 'month'); }; }
+  else if (st === '@lost') ft.innerHTML = '';
+  else { ft.innerHTML = '<button id="flp-all" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700">사람 탭에서 전체 보기 →</button>'; $('flp-all').onclick = () => { closeFlowPop(); openList(st); }; }
+  ft.classList.toggle('hidden', !ft.innerHTML);
+  const body = $('flp-body');
+  if (st === '@inq' || st === '@lost') {
+    const F = FM && FM.funnel;
+    const L = !F || !F.lists ? [] : st === '@inq' ? (F.lists['유입'] || []) : (F.lists['재등록'] || []).filter((x) => x.state === '안 함');
+    $('flp-n').textContent = `${fmt(L.length)}${unit}`;
+    const TAG = { '전환 완료': 'bg-blue-50 text-blue-700', '진행 중': 'bg-slate-100 text-slate-600', '미전환': 'bg-rose-50 text-rose-700' };
+    body.innerHTML = L.map((x) => `<button data-m="${x.member_id || ''}" data-q="${esc(x.name || '')}" class="flp-r m-row">
+      <span class="m-av m-av0">${esc(String(x.name || '?').slice(0, 1))}</span>
+      <div class="flex-1 min-w-0"><div class="m-l1"><span class="m-nm">${esc(x.name || '')}</span><span class="m-sp"></span>${st === '@inq' && x.state ? `<span class="flp-tag ${TAG[x.state] || 'bg-slate-100 text-slate-600'}">${esc(x.state === '전환 완료' ? '등록' : x.state === '미전환' ? '미등록' : x.state)}</span>` : ''}</div>
+      <div class="m-l2"><span class="m-pass">${ymd(x.day)}${st === '@inq' ? (x.source ? ` · ${esc(x.source)}` : '') : (x.product ? ` · ${esc(x.product)}` : '')}</span></div></div></button>`).join('') || `<p class="p-8 text-center text-sm text-slate-400">${FM ? '없어요' : '불러오는 중…'}</p>`;
+    body.querySelectorAll('.flp-r').forEach((b) => b.onclick = () => { if (b.dataset.m) openMember(b.dataset.m, false, false, true); else { closeFlowPop(); openInquiry(b.dataset.q); } });
+    icons(); return;
+  }
+  body.innerHTML = '<p class="p-8 text-center text-sm text-slate-400">불러오는 중…</p>';
+  loadFlowPop(false);
+}
+async function loadFlowPop(more) {
+  const st = FLP.st, body = $('flp-body');
+  try {
+    const r = await crm('members', { stage: st, seg: '', q: '', offset: FLP.offset, limit: 60, sort: '', dir: '' });
+    if (FLP.st !== st || $('fl-pop').classList.contains('hidden')) return;
+    FLP.rows = more ? FLP.rows.concat(r.members) : r.members;
+    $('flp-n').textContent = `${fmt(r.total)}명`;
+    body.innerHTML = FLP.rows.map((m) => { const [stt, cls] = statusOf(m); const rt = remText(m, true); return `<button data-id="${m.id}" class="flp-m m-row">${avatar(m)}
+      <div class="flex-1 min-w-0"><div class="m-l1"><span class="m-nm">${esc(m.name)}</span><span class="m-ph">${esc(m.phone || '')}</span><span class="m-sp"></span>${newTag(m)}<span class="m-st ${cls}">${stt}</span></div>
+      <div class="m-l2">${rt ? `<span class="m-rt">${rt}</span>` : ''}<span class="m-pass">${passDot(m)}${passLabel(m, true)}</span><span class="m-sp"></span><span class="m-last">${lastText(m)}</span></div></div></button>`; }).join('')
+      + (FLP.rows.length < r.total ? '<button id="flp-more" class="w-full py-3 text-sm font-bold text-blue-600 hover:bg-blue-50">더 보기</button>' : '')
+      || '<p class="p-8 text-center text-sm text-slate-400">없어요</p>';
+    body.querySelectorAll('.flp-m').forEach((b) => b.onclick = () => openMember(b.dataset.id, false, false, true));
+    const mb = $('flp-more'); if (mb) mb.onclick = () => { FLP.offset = FLP.rows.length; mb.textContent = '불러오는 중…'; loadFlowPop(true); };
+    icons();
+  } catch (e) { body.innerHTML = `<p class="p-8 text-center text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; }
+}
+$('flp-x').onclick = closeFlowPop;
+$('fl-pop').addEventListener('click', (e) => { if (e.target === $('fl-pop')) closeFlowPop(); });
 // ── 고리 퍼널: 유입 → 등록 → 유지 → 재등록 대상 → 이탈, 재등록·복귀로 다시 돌아온다 (전부 자동 계산) ──
 let loopLost = false, loopAsk = false;
 function renderLoop() {
@@ -1492,7 +1555,7 @@ function renderLoop() {
   const gone = F && F.lists && F.lists['재등록'] ? F.lists['재등록'].filter((x) => x.state === '안 함') : [];
   if (loopLost) box.insertAdjacentHTML('beforeend', `<div class="mt-3 pt-3 border-t border-slate-100"><div class="text-[13px] text-slate-600">이번 달 이용권이 끝났는데 재등록 안 한 <b class="text-slate-900">${gone.length}명</b></div><div class="mt-2 flex flex-wrap gap-1.5">${gone.map((x) => `<button data-m="${x.member_id}" class="lp-m px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[12px] font-bold">${esc(x.name)} <span class="font-semibold text-slate-400">${esc(x.product || '')} · ${md(x.day)}</span></button>`).join('') || '<span class="text-[12px] text-slate-400">없어요</span>'}</div></div>`);
   box.querySelectorAll('.lp-m').forEach((b) => b.onclick = () => openMember(b.dataset.m));
-  box.querySelectorAll('.lp').forEach((b) => b.onclick = () => { const st = b.dataset.st; if (st === '@inq') openInquiry('', 'month'); else if (st === '@lost') { loopLost = !loopLost; renderLoop(); } else openList(st); });
+  box.querySelectorAll('.lp').forEach((b) => b.onclick = () => openFlowPop(b.dataset.st));
   icons();
 }
 // ── 숫자 > 검증: 예측을 점수로 믿지 않고, 실제 재등록 결과와 달마다 맞춰 본다 ──
