@@ -486,7 +486,7 @@ function render(v, a) {
   if (sub) p += `<div class="li"><div><b>${esc((sub.plan || '') + ' 월구독')}</b><small>${esc(sub.status)}${sub.addons && sub.addons.length ? ' · ' + sub.addons.map((x) => x === 'locker' ? '개인락커' : x === 'wear' ? '운동복·수건' : x).join(', ') : ''}</small></div><span class="lab">${sub.next ? (sub.status === '해지 신청' ? md(sub.next) + '까지' : '다음 ' + dot(sub.next)) : ''}</span></div>`;
   v.passes.forEach((x) => {
     const right = /PT/i.test(x.name) ? `${x.left ?? 0} / ${x.total ?? '-'}회` : x.ends_on ? `~${dot(x.ends_on)}` : '';
-    p += `<div class="li"><div><b>${esc(x.name)}</b><small>${esc(x.status)}${x.trainer ? ' · ' + esc(x.trainer) + ' 코치' : ''}${x.status === '예정' ? ' · ' + dot(x.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
+    p += `<div class="li"><div><b>${esc(x.name)}</b><small>${esc(x.status)}${x.trainer ? ' · ' + esc(x.trainer) + ' T' : ''}${x.status === '예정' ? ' · ' + dot(x.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
   });
   if (!sub && !v.passes.length) p += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
   p += `</div>`;
@@ -522,7 +522,7 @@ function render(v, a) {
     <div class="card" id="my-next" data-go="rec-home" style="cursor:pointer"><span class="lab">불러오는 중…</span></div>`;
   if (v.trainer || locker) {
     m += `<div class="sec"><h2>나의 990</h2></div><div class="card myl" style="padding:4px 20px">`;
-    if (v.trainer) m += `<div class="li"><div><b>${esc(v.trainer)} 코치</b><small>담당 트레이너</small></div></div>`;
+    if (v.trainer) m += `<div class="li"><div><b>${esc(v.trainer)} T</b><small>담당 트레이너</small></div></div>`;
     if (locker) m += `<div class="li" data-go="pass" style="cursor:pointer"><div><b>락커 ${locker.no}번</b><small>${locker.with_sub ? '월구독과 함께' : locker.ends_on ? '~' + dot(locker.ends_on) : ''}</small></div><span class="lnk">비밀번호 보기</span></div>`;
     m += `</div>`;
   }
@@ -574,7 +574,7 @@ const careKey = (label) => { const m = /^온보딩 (\d)주차/.exec(label || '')
 const ARR = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3;flex:none"><path d="M9 6l6 6-6 6"/></svg>';
 function careCard(v) {
   const c = v.care; if (!c) return '';
-  const who = c.coach ? ` · ${esc(c.coach)} 코치` : ' · 그날 있는 코치가 봐 드려요';
+  const who = c.coach ? ` · ${esc(c.coach)} T` : ' · 그날 있는 코치가 봐 드려요';
   const head = c.active ? `<div class="ch"><span class="cbadge">스탠다드</span><span class="lab">${c.stage === 'onboarding' ? '첫 달 온보딩' : '월간 운동체크'}${who}</span></div>`
     : `<div class="ch"><span class="cbadge past">지난 스탠다드 기록</span></div>`;
   if (c.stage === 'onboarding') {
@@ -589,7 +589,7 @@ function careCard(v) {
     return `<div class="card care" data-go="care">${head}
       <div class="big" style="margin-top:8px">${go ? `${nowW.n}주차 차례예요` : nowW ? `${nowW.n}주차는 ${md(nowW.from)}부터예요` : '4주 온보딩을 마쳤어요'}</div>${nowW ? `<div class="lab" style="margin-top:3px">${esc(nowW.title)}${go ? ' · 오시면 코치가 먼저 찾아가요' : ''}</div>` : ''}
       <div class="wk">${cells}</div>
-      ${last && last.comment ? `<div class="cmt"><div class="av">${esc((last.coach || '').slice(0, 1))}</div><div><b>${esc(last.coach)} 코치 · ${md(last.day)}</b><p>${esc(last.comment)}</p></div></div>` : ''}
+      ${last && last.comment ? `<div class="cmt"><div class="av">${esc((last.coach || '').slice(0, 1))}</div><div><b>${esc(last.coach)} T · ${md(last.day)}</b><p>${esc(last.comment)}</p></div></div>` : ''}
       <div class="cfoot"><span>${c.routine ? '내 루틴표 보기' : '1주차에 내 루틴표를 만들어 드려요'}</span><span class="lab" style="display:flex;align-items:center;gap:2px">주 1회 20분${c.until ? ` · ${md(c.until)}까지` : ''}${ARR}</span></div></div>`;
   }
   const m = c.month, g = c.goal, nm = +c.next_month.slice(5);
@@ -611,14 +611,14 @@ function carePage(v) {
   const r = c.routine;
   if (r) {
     if (RDAY >= r.days.length) RDAY = 0;
-    h += `<div class="sec" style="margin-top:4px"><h2>내 루틴표</h2><span>${md(r.made)}${r.coach ? ' · ' + esc(r.coach) + ' 코치' : ''}</span></div><div class="card">${r.days.length > 1 ? `<div class="rtabs">${r.days.map((d, i) => `<button data-rd="${i}" class="${i === RDAY ? 'on' : ''}">${esc(d.name)}</button>`).join('')}</div>` : ''}`;
+    h += `<div class="sec" style="margin-top:4px"><h2>내 루틴표</h2><span>${md(r.made)}${r.coach ? ' · ' + esc(r.coach) + ' T' : ''}</span></div><div class="card">${r.days.length > 1 ? `<div class="rtabs">${r.days.map((d, i) => `<button data-rd="${i}" class="${i === RDAY ? 'on' : ''}">${esc(d.name)}</button>`).join('')}</div>` : ''}`;
     h += r.days[RDAY].items.map((x) => `<div class="rx"><div><b>${esc(x.ex)}</b>${x.tip ? `<small>${esc(x.tip)}</small>` : ''}</div><span>${esc(x.set)}</span></div>`).join('') + `</div>`;
   } else if (c.active) h += `<div class="card"><div class="lab">내 루틴표</div><div style="font-size:15px;font-weight:700;margin-top:4px">1주차 온보딩 때 코치와 같이 만들어요</div></div>`;
   const m = c.month, b = c.body;
   if (m || b || c.goal) {
     const ch = (x) => x.diff == null ? '' : `<em class="${x.diff < 0 ? 'dn' : 'up'}">${x.diff > 0 ? '+' : ''}${x.diff}</em>`;
     const cell = (lab, x, unit) => x ? `<div><span>${lab}</span><b>${x.v}${unit}</b>${ch(x)}</div>` : `<div><span>${lab}</span><b style="color:#C9CDD4">-</b></div>`;
-    h += `<div class="sec"><h2>${m ? `${+m.month.slice(5)}월 체크` : '내 기록'}</h2><span>${m ? `${md(m.day)} · ${esc(m.coach)} 코치` : ''}</span></div><div class="card">
+    h += `<div class="sec"><h2>${m ? `${+m.month.slice(5)}월 체크` : '내 기록'}</h2><span>${m ? `${md(m.day)} · ${esc(m.coach)} T` : ''}</span></div><div class="card">
       ${b ? `<div class="lab">인바디 · ${md(b.day)} <span style="font-size:12px">(지난번보다)</span></div><div class="body3">${cell('체중', b.w, 'kg')}${cell('골격근', b.m, 'kg')}${cell('체지방률', b.f, '%')}</div>` : ''}
       ${m && m.posture ? `<div class="kv"><div class="k">자세</div><p>${esc(m.posture)}</p></div>` : ''}
       ${m && m.workout ? `<div class="kv"><div class="k">운동</div><p>${esc(m.workout)}</p></div>` : ''}
@@ -628,7 +628,7 @@ function carePage(v) {
     h += `<div class="sec"><h2>체크 기록</h2><span>${c.history.length}개</span></div><div class="card hist" style="padding:4px 20px">`;
     // 제목: 주황 작은 글씨 '1주차'(월간은 '12월 체크') + 굵게 '내 몸 알기'
     const htl = (l) => { const m = /^온보딩 (\d)주차 · (.+)$/.exec(l || ''); if (m) return [`${m[1]}주차`, m[2]]; const k = /^(\d+)월 운동체크$/.exec(l || ''); return k ? [`${k[1]}월 체크`, '월간 운동체크'] : ['', l]; };
-    h += c.history.map((x) => { const [t1, t2] = htl(x.label); return `<div class="li"><span class="hico">${careIco(careKey(x.label), 19)}</span><div style="flex:1">${t1 ? `<em class="hwk">${esc(t1)}</em>` : ''}<b>${esc(t2)}</b><small>${md(x.day)} · ${esc(x.coach)} 코치</small>${x.comment ? `<p>${esc(x.comment)}</p>` : ''}</div></div>`; }).join('') + `</div>`;
+    h += c.history.map((x) => { const [t1, t2] = htl(x.label); return `<div class="li"><span class="hico">${careIco(careKey(x.label), 19)}</span><div style="flex:1">${t1 ? `<em class="hwk">${esc(t1)}</em>` : ''}<b>${esc(t2)}</b><small>${md(x.day)} · ${esc(x.coach)} T</small>${x.comment ? `<p>${esc(x.comment)}</p>` : ''}</div></div>`; }).join('') + `</div>`;
   }
   h += `<p class="hint" style="text-align:center">기록은 코치가 적어요. 바꾸고 싶은 내용은 코치에게 말씀해 주세요.</p>`;
   return h;
@@ -743,7 +743,7 @@ function drawHistory() {
       const t = r.times[day] || [];
       const wd = '일월화수목금토'[new Date(day + 'T00:00:00Z').getUTCDay()];
       $('dayline').innerHTML = `<b>${+day.slice(5, 7)}월 ${+day.slice(8)}일 ${wd}요일</b> · ${t.length ? t.map(ampm).join(', ') + '에 왔어요' : set.has(day) ? '왔어요' : '코치 체크'}`;
-      const ck = (r.checks || {})[day]; if (ck) $('dayline').innerHTML += `<div class="ckline"><div class="k">${esc(ck.label)} · ${esc(ck.coach)} 코치</div>${ck.comment ? esc(ck.comment) : ''}</div>`;
+      const ck = (r.checks || {})[day]; if (ck) $('dayline').innerHTML += `<div class="ckline"><div class="k">${esc(ck.label)} · ${esc(ck.coach)} T</div>${ck.comment ? esc(ck.comment) : ''}</div>`;
     };
     document.querySelectorAll('#rec .cal i[data-day]').forEach((x) => { x.onclick = () => pick(x.dataset.day); });
     const ckd = Object.keys(r.checks || {}).sort().pop(); pick(ckd && r.month === thisM ? ckd : r.days[r.days.length - 1]);
