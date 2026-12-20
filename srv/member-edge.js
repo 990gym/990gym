@@ -158,7 +158,9 @@ async function memberView(id) {
   return {
     today,
     name: m.data.name,
-    phone_last4: digits(m.data.phone).slice(-4) || null, phone: m.data.phone || null, // 앱 안 구독·상담 요청에 쓰는 본인 번호 (본인 로그인 화면에만)
+    phone_last4: digits(m.data.phone).slice(-4) || null,
+    phone: m.data.phone || null,
+    // 앱 안 구독·상담 요청에 쓰는 본인 번호 (본인 로그인 화면에만)
     since: m.data.first_started_on,
     together_days: m.data.first_started_on ? Math.max(0, Math.round((Date.parse(today) - Date.parse(m.data.first_started_on)) / DAY) + 1) : null,
     total_visits: m.data.total_visits || 0,
@@ -909,6 +911,43 @@ async function staffCareUndo(b, c) {
   await db.from("crm_events").insert({ member_id: data[0].member_id, kind: "\uC2A4\uD0E0\uB2E4\uB4DC \uCF00\uC5B4", body: `${careLabel(data[0])} \uAE30\uB85D\uC744 \uB418\uB3CC\uB838\uC5B4\uC694`, staff_name: s.name(b) });
   return [200, { ok: true }];
 }
+async function staffCareView(b, c) {
+  const s = await staffSee(c);
+  if (!s) return [401, { error: "990crm \uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694" }];
+  const { data: m } = await db.from("crm_members").select("id,name,subscriber_id").eq("id", b.member_id).maybeSingle();
+  if (!m) return [404, { error: "\uD68C\uC6D0\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  const sub = m.subscriber_id ? (await db.from("subscribers").select("id,plan,status,start_date,created_at,paused_at,pause_from_date").eq("id", m.subscriber_id).maybeSingle()).data : null;
+  const today = kstDate();
+  const v = await careView(m.id, sub, today);
+  if (!v) return [200, { care: null }];
+  const { data: rows, error } = await db.from("care_checks").select("id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,created_at").eq("member_id", m.id).order("done_on", { ascending: false }).order("created_at", { ascending: false });
+  if (error) throw error;
+  const cs = careSub(sub, today);
+  const st = cs ? careState(cs.start, rows || [], today) : null;
+  let due = null;
+  if (cs && !cs.paused && st) {
+    if (st.nextW && st.nextW.from <= today) due = { kind: "\uC628\uBCF4\uB529", week: st.nextW.n, title: `\uC628\uBCF4\uB529 ${st.nextW.n}\uC8FC\uCC28 \xB7 ${CARE_WEEKS[st.nextW.n - 1].short}`, from: st.nextW.from, to: addDays(st.nextW.from, 6), until: st.until };
+    else if (st.monthDue) due = { kind: "\uC6D4\uAC04", month: today.slice(0, 7), title: `${+today.slice(5, 7)}\uC6D4 \uC6B4\uB3D9\uCCB4\uD06C` };
+  }
+  const upcoming = cs && !cs.paused && st && !due && st.nextW && st.nextW.from > today ? { week: st.nextW.n, from: st.nextW.from } : null;
+  const doneWeeks = (rows || []).filter((x) => x.kind === "\uC628\uBCF4\uB529").length;
+  return [200, { view: s.view, today, care: { ...v, due, upcoming, done_weeks: doneWeeks, checks: (rows || []).map((x) => ({
+    id: x.id,
+    label: careLabel(x),
+    kind: x.kind,
+    week: x.week,
+    month: x.month,
+    day: x.done_on,
+    coach: x.coach,
+    comment: x.comment,
+    todo: Array.isArray(x.todo) ? x.todo : [],
+    body: bodyOf(x.body),
+    posture: x.posture,
+    workout: x.workout,
+    goal: x.goal,
+    from_notion: x.staff === "\uB178\uC158 \uC62E\uAE40"
+  })) } }];
+}
 const ACTIONS = {
   linkLogin,
   sendCode,
@@ -932,7 +971,8 @@ const ACTIONS = {
   staffCareList,
   staffCareGet,
   staffCareSave,
-  staffCareUndo
+  staffCareUndo,
+  staffCareView
 };
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";

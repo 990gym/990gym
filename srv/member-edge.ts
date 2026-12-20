@@ -900,10 +900,38 @@ async function staffCareUndo(b: any, c: Ctx) {
   return [200, { ok: true }];
 }
 
+// 990crm 회원 창 '스탠다드 케어' 칸: 회원 앱 케어 화면과 같은 내용 + 체크 하나하나의 자세한 기록 (직원만, 990crm 로그인)
+// care-block.ts 의 careSub·careState·careLoad·careView·careLabel·bodyOf·staffSee 를 그대로 쓴다. ACTIONS 에 staffCareView 추가.
+async function staffCareView(b: any, c: Ctx) {
+  const s = await staffSee(c); if (!s) return [401, { error: "990crm 로그인이 필요해요" }];
+  const { data: m } = await db.from("crm_members").select("id,name,subscriber_id").eq("id", b.member_id).maybeSingle();
+  if (!m) return [404, { error: "회원을 찾지 못했어요" }];
+  const sub = m.subscriber_id ? (await db.from("subscribers").select("id,plan,status,start_date,created_at,paused_at,pause_from_date").eq("id", m.subscriber_id).maybeSingle()).data : null;
+  const today = kstDate();
+  const v = await careView(m.id, sub, today);
+  if (!v) return [200, { care: null }]; // 스탠다드도 아니고 기록도 없으면 칸을 안 그린다
+  const { data: rows, error } = await db.from("care_checks").select("id,kind,week,month,done_on,coach,todo,comment,body,posture,workout,goal,staff,created_at").eq("member_id", m.id).order("done_on", { ascending: false }).order("created_at", { ascending: false });
+  if (error) throw error;
+  const cs = careSub(sub, today);
+  const st = cs ? careState(cs.start, rows || [], today) : null;
+  let due: any = null; // 지금 할 차례 (오늘 탭과 같은 기준)
+  if (cs && !cs.paused && st) {
+    if (st.nextW && st.nextW.from <= today) due = { kind: "온보딩", week: st.nextW.n, title: `온보딩 ${st.nextW.n}주차 · ${CARE_WEEKS[st.nextW.n - 1].short}`, from: st.nextW.from, to: addDays(st.nextW.from, 6), until: st.until };
+    else if (st.monthDue) due = { kind: "월간", month: today.slice(0, 7), title: `${+today.slice(5, 7)}월 운동체크` };
+  }
+  // 시작 전이거나 다음 주차가 아직이면: 언제부터인지 (예: 1주차 · 12.26부터)
+  const upcoming = cs && !cs.paused && st && !due && st.nextW && st.nextW.from > today ? { week: st.nextW.n, from: st.nextW.from } : null;
+  const doneWeeks = (rows || []).filter((x: any) => x.kind === "온보딩").length;
+  return [200, { view: s.view, today, care: { ...v, due, upcoming, done_weeks: doneWeeks, checks: (rows || []).map((x: any) => ({
+    id: x.id, label: careLabel(x), kind: x.kind, week: x.week, month: x.month, day: x.done_on, coach: x.coach, comment: x.comment,
+    todo: Array.isArray(x.todo) ? x.todo : [], body: bodyOf(x.body), posture: x.posture, workout: x.workout, goal: x.goal, from_notion: x.staff === "노션 옮김",
+  })) } }];
+}
+
 const ACTIONS: Record<string, (b: any, c: Ctx) => Promise<any[]>> = {
   linkLogin, sendCode, verifyCode, me, lockerCode, logout, staffLink, staffRevoke, staffLog,
   home, qr, qrFind, history, holdInfo, holdRequest, holdCancel, staffHolds, staffHoldDecide, cron,
-  staffCareList, staffCareGet, staffCareSave, staffCareUndo,
+  staffCareList, staffCareGet, staffCareSave, staffCareUndo, staffCareView,
 };
 
 Deno.serve(async (req) => {
