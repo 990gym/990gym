@@ -924,7 +924,7 @@ function openJoin(name) {
     <div class="lab" style="margin:6px 2px 0">${esc(plan.pts)}</div>
     ${keys.length ? `<label class="t">추가 옵션 (매달 같이 결제 · 언제든 빼기)</label>${keys.map((k) => `<label class="ad"><input type="checkbox" value="${k}">${JADD[k].name}<em>+${won(JADD[k].price)}</em></label>`).join('')}` : ''}
     <label class="t">이름</label><input class="inp2" id="jf-name" value="${esc(V.name)}" autocomplete="name">
-    <label class="t">휴대폰 번호 (센터에 등록된 번호)</label><input class="inp2" id="jf-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13">
+    <label class="t">휴대폰 번호${V.phone ? ' (센터에 등록된 번호)' : ''}</label><input class="inp2" id="jf-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13" value="${esc(fmtPhone(V.phone))}"${V.phone ? ' readonly style="background:#F7F8FA;color:#4A505C"' : ''}>
     <label class="t">이메일 (결제 영수증 받을 곳)</label><input class="inp2" id="jf-email" type="email" placeholder="example@email.com" autocomplete="email">
     <div class="err" id="jf-err"></div>
     <div class="sum"><span>매달 결제 금액</span><b id="jf-total">${won(plan.price)}</b></div>
@@ -939,7 +939,29 @@ function openJoin(name) {
 // 기간권 상담 요청: 홈페이지 '상담 신청'과 같은 곳(inquiries)에 남김 → 990crm 문의 목록
 const INQ_URL = 'https://twwpxtveupsqwenkprdw.supabase.co/rest/v1/inquiries';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3d3B4dHZldXBzcXdlbmtwcmR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NTcyNjYsImV4cCI6MjA4OTIzMzI2Nn0.uoDrUFNiLhDVTHDeGOWPBeQCeI5kzTOP678r9rLbioM';
+function fmtPhone(p) { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d; }
+async function sendConsult(name, phone) {
+  const r = await fetch(INQ_URL, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ name, phone, privacy_agreed: true, marketing_consent: false, consent_at: new Date().toISOString() }) });
+  if (!r.ok) throw new Error();
+  $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">상담 요청을 보냈어요</div>${JX}</div><p class="hint" style="margin:10px 2px 6px">센터에서 확인하고 ${esc(fmtPhone(phone))}로 전화드릴게요.</p>`;
+  $('jf-x').onclick = () => $('join').classList.add('hide');
+}
 function openConsult() {
+  if (V.phone) { // 이미 회원: 번호 다시 안 받고 한 번에
+    $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">기간권 상담 요청</div>${JX}</div>
+      <div class="lab" style="margin:6px 2px 0;line-height:1.5">센터에서 기간권을 안내해 드려요</div>
+      <div class="ad" style="margin-top:16px;justify-content:space-between"><span>${esc(V.name)}님</span><em style="margin:0">${esc(fmtPhone(V.phone))}</em></div>
+      <div class="err" id="jc-err"></div>
+      <button class="btn" id="jc-go" style="margin-top:16px">이 번호로 상담 요청</button>
+      <p class="small">보내시면 센터에서 이 번호로 상담 전화를 드려요. 바로 통화하고 싶으시면 <a href="tel:${CENTER_TEL}" style="color:#2B5FC7;font-weight:700;text-decoration:none">${CENTER_TEL}</a></p>`;
+    $('jc-go').onclick = async () => {
+      const b = $('jc-go'); b.disabled = true; b.textContent = '보내는 중…';
+      try { await sendConsult(V.name, fmtPhone(V.phone)); }
+      catch (e) { $('jc-err').textContent = '보내지 못했어요. 잠시 뒤에 다시 해 주세요'; b.disabled = false; b.textContent = '이 번호로 상담 요청'; }
+    };
+    return joinOpen();
+  }
   $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">기간권 상담 요청</div>${JX}</div>
     <div class="lab" style="margin:6px 2px 0;line-height:1.5">번호를 남겨 주시면 센터에서 전화로 안내해 드려요</div>
     <label class="t">이름</label><input class="inp2" id="jc-name" value="${esc(V.name)}" autocomplete="name">
@@ -956,13 +978,7 @@ function openConsult() {
     if (!/^01\d{8,9}$/.test(phone.replace(/\D/g, ''))) return err('휴대폰 번호를 다시 확인해 주세요');
     if (!$('jc-ok').checked) return err('연락을 위해 [필수] 동의에 체크해 주세요');
     const b = $('jc-go'); b.disabled = true; b.textContent = '보내는 중…';
-    try {
-      const r = await fetch(INQ_URL, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ name, phone, privacy_agreed: true, marketing_consent: false, consent_at: new Date().toISOString() }) });
-      if (!r.ok) throw new Error();
-      $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">상담 요청을 보냈어요</div>${JX}</div><p class="hint" style="margin:10px 2px 6px">센터에서 확인하고 전화드릴게요.</p>`;
-      $('jf-x').onclick = () => $('join').classList.add('hide');
-    } catch (e) { err('보내지 못했어요. 잠시 뒤에 다시 해 주세요'); b.disabled = false; b.textContent = '상담 요청 보내기'; }
+    try { await sendConsult(name, phone); } catch (e) { err('보내지 못했어요. 잠시 뒤에 다시 해 주세요'); b.disabled = false; b.textContent = '상담 요청 보내기'; }
   };
   joinOpen();
 }

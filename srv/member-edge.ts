@@ -163,7 +163,7 @@ async function memberView(id: string) {
   return {
     today,
     name: m.data.name,
-    phone_last4: digits(m.data.phone).slice(-4) || null,
+    phone_last4: digits(m.data.phone).slice(-4) || null, phone: m.data.phone || null, // 앱 안 구독·상담 요청에 쓰는 본인 번호 (본인 로그인 화면에만)
     since: m.data.first_started_on,
     together_days: m.data.first_started_on ? Math.max(0, Math.round((Date.parse(today) - Date.parse(m.data.first_started_on)) / DAY) + 1) : null,
     total_visits: m.data.total_visits || 0,
