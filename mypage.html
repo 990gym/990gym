@@ -210,6 +210,17 @@ details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .ckline{margin-top:10px;padding:12px 14px;border-radius:14px;background:#FFF4EF;font-size:14px;line-height:1.55;color:#0E1116}
 .ckline .k{font-size:12.5px;font-weight:800;color:#C2410C}
+
+/* 주차 아이콘 (12/21) */
+.care .w i{position:relative}
+.care .w i u{position:absolute;right:-4px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#fff;color:#FF6A3D;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #FF6A3D}
+.care .w i u svg{width:10px;height:10px}
+.care .w.done i{background:#FF6A3D;color:#fff}
+.cbadge.past{background:#F0F1F4;color:#4A505B}
+.hist .li{gap:12px}
+.hico{flex:none;width:36px;height:36px;border-radius:12px;background:#FFF4EF;color:#E8590C;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.hwk{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#FF6A3D;margin-bottom:2px;letter-spacing:-0.2px}
+.card,.hint,.note,.cmt p,.ckline,.dayline,.goal{word-break:keep-all;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -509,17 +520,28 @@ function render(v, a) {
 }
 
 // ── 스탠다드 케어 (첫 달 4주 온보딩 + 월간 운동체크). 코치가 990crm에서 적은 걸 보기만 한다 ──
+// 주차별 아이콘 (선 아이콘): 1 내 몸 알기 · 2 제대로 배우기 · 3 나에게 맞게 조정 · 4 습관으로 이어가기 · 월간 체크
+const CARE_ICO = {
+  1: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16.5a3.5 3.5 0 0 1 7 0"/>',
+  2: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  3: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  4: '<path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/>',
+  m: '<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3h5v3h-5z"/><path d="M9 13.5l2 2 4-4"/>',
+};
+const careIco = (k, s = 18) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" style="stroke-width:1.9">${CARE_ICO[k] || CARE_ICO.m}</svg>`;
+const careKey = (label) => { const m = /^온보딩 (\d)주차/.exec(label || ''); return m ? +m[1] : 'm'; };
 const ARR = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3;flex:none"><path d="M9 6l6 6-6 6"/></svg>';
 function careCard(v) {
   const c = v.care; if (!c) return '';
   const who = c.coach ? ` · ${esc(c.coach)} 코치` : ' · 그날 있는 코치가 봐 드려요';
-  const head = `<div class="ch"><span class="cbadge">스탠다드</span><span class="lab">${c.stage === 'onboarding' ? '첫 달 온보딩' : '월간 운동체크'}${c.active ? who : ''}</span></div>`;
+  const head = c.active ? `<div class="ch"><span class="cbadge">스탠다드</span><span class="lab">${c.stage === 'onboarding' ? '첫 달 온보딩' : '월간 운동체크'}${who}</span></div>`
+    : `<div class="ch"><span class="cbadge past">지난 스탠다드 기록</span></div>`;
   if (c.stage === 'onboarding') {
     const nowW = c.weeks.find((w) => !w.done);
     const cells = c.weeks.map((w) => {
       const st = w.done ? 'done' : w === nowW && w.from <= v.today ? 'now' : '';
       const late = st === 'now' && addD(w.from, 6) < v.today;
-      return `<div class="w ${st}"><i>${w.done ? CHECK : w.n}</i><b>${w.n}주차</b><small>${w.done ? dot(w.done) : st === 'now' ? (late ? '오시면 해요' : '이번 주') : dot(w.from) + '~'}</small></div>`;
+      return `<div class="w ${st}"><i>${careIco(w.n, 17)}${w.done ? `<u>${CHECK}</u>` : ''}</i><b>${w.n}주차</b><small>${w.done ? dot(w.done) : st === 'now' ? (late ? '오시면 해요' : '이번 주') : dot(w.from) + '~'}</small></div>`;
     }).join('');
     const last = c.last;
     const go = nowW && nowW.from <= v.today;
@@ -530,22 +552,27 @@ function careCard(v) {
       <div class="cfoot"><span>${c.routine ? '내 루틴표 보기' : '1주차에 내 루틴표를 만들어 드려요'}</span><span class="lab" style="display:flex;align-items:center;gap:2px">주 1회 20분${c.until ? ` · ${md(c.until)}까지` : ''}${ARR}</span></div></div>`;
   }
   const m = c.month, g = c.goal, nm = +c.next_month.slice(5);
-  const foot = m && m.this ? `${md(m.day)} 체크했어요 · 다음 체크는 ${nm}월` : c.month_due ? `${+v.today.slice(5, 7)}월 체크 전이에요 · 오시면 코치가 먼저 찾아가요` : c.active ? '' : '지난 기록이에요';
+  // 지난 회원: 끝낸 주차를 아이콘 칸으로, 루틴표가 없으면 버튼 하나
+  const past = !c.active;
+  const doneOf = (n) => (c.history || []).filter((x) => careKey(x.label) === n).map((x) => x.day).pop();
+  const cells = past ? `<div class="wk">${[1, 2, 3, 4].map((n) => { const d = doneOf(n); return `<div class="w ${d ? 'done' : ''}"><i>${careIco(n, 17)}${d ? `<u>${CHECK}</u>` : ''}</i><b>${n}주차</b><small>${d ? dot(d) : '-'}</small></div>`; }).join('')}</div>` : '';
+  const foot = past ? '' : m && m.this ? `${md(m.day)} 체크했어요 · 다음 체크는 ${nm}월` : c.month_due ? `${+v.today.slice(5, 7)}월 체크 전이에요 · 오시면 코치가 먼저 찾아가요` : '';
   return `<div class="card care" data-go="care">${head}
-    ${g ? `<div class="lab" style="margin-top:14px">내 목표 한 줄 · ${md(g.day)}</div><div class="goal">${esc(g.text)}</div>` : `<div class="big" style="margin-top:8px">코치와 정한 기록이 여기 쌓여요</div>`}
-    <div class="cbtns"><button data-go="care">내 루틴표</button><button data-go="care">체크 기록</button></div>
+    ${g ? `<div class="lab" style="margin-top:14px">내 목표 한 줄 · ${md(g.day)}</div><div class="goal">${esc(g.text)}</div>` : past ? `<div class="big" style="margin-top:8px">코치와 함께한 기록이에요</div>` : `<div class="big" style="margin-top:8px">코치와 정한 기록이 여기 쌓여요</div>`}
+    ${cells}
+    ${c.routine ? `<div class="cbtns"><button data-go="care">내 루틴표</button><button data-go="care">체크 기록</button></div>` : `<div class="cbtns" style="grid-template-columns:1fr"><button data-go="care">체크 기록 보기</button></div>`}
     ${foot ? `<div class="cfoot"><span>${esc(foot)}</span></div>` : ''}</div>`;
 }
 let RDAY = 0;
 function carePage(v) {
   const c = v.care; if (!c) return '';
-  let h = `<button class="back" data-go="home"><svg class="ico" width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>홈</button><div class="ttl">스탠다드 케어</div>`;
+  let h = `<button class="back" data-go="home"><svg class="ico" width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>홈</button><div class="ttl">${c.active ? '스탠다드 케어' : '지난 스탠다드 기록'}</div>`;
   const r = c.routine;
   if (r) {
     if (RDAY >= r.days.length) RDAY = 0;
     h += `<div class="sec" style="margin-top:4px"><h2>내 루틴표</h2><span>${md(r.made)}${r.coach ? ' · ' + esc(r.coach) + ' 코치' : ''}</span></div><div class="card">${r.days.length > 1 ? `<div class="rtabs">${r.days.map((d, i) => `<button data-rd="${i}" class="${i === RDAY ? 'on' : ''}">${esc(d.name)}</button>`).join('')}</div>` : ''}`;
     h += r.days[RDAY].items.map((x) => `<div class="rx"><div><b>${esc(x.ex)}</b>${x.tip ? `<small>${esc(x.tip)}</small>` : ''}</div><span>${esc(x.set)}</span></div>`).join('') + `</div>`;
-  } else h += `<div class="card"><div class="lab">내 루틴표</div><div style="font-size:15px;font-weight:700;margin-top:4px">1주차 온보딩 때 코치와 같이 만들어요</div></div>`;
+  } else if (c.active) h += `<div class="card"><div class="lab">내 루틴표</div><div style="font-size:15px;font-weight:700;margin-top:4px">1주차 온보딩 때 코치와 같이 만들어요</div></div>`;
   const m = c.month, b = c.body;
   if (m || b || c.goal) {
     const ch = (x) => x.diff == null ? '' : `<em class="${x.diff < 0 ? 'dn' : 'up'}">${x.diff > 0 ? '+' : ''}${x.diff}</em>`;
@@ -558,7 +585,9 @@ function carePage(v) {
   }
   if (c.history && c.history.length) {
     h += `<div class="sec"><h2>체크 기록</h2><span>${c.history.length}개</span></div><div class="card hist" style="padding:4px 20px">`;
-    h += c.history.map((x) => `<div class="li"><div style="flex:1"><b>${esc(x.label)}</b><small>${md(x.day)} · ${esc(x.coach)} 코치</small>${x.comment ? `<p>${esc(x.comment)}</p>` : ''}</div></div>`).join('') + `</div>`;
+    // 제목: 주황 작은 글씨 '1주차'(월간은 '12월 체크') + 굵게 '내 몸 알기'
+    const htl = (l) => { const m = /^온보딩 (\d)주차 · (.+)$/.exec(l || ''); if (m) return [`${m[1]}주차`, m[2]]; const k = /^(\d+)월 운동체크$/.exec(l || ''); return k ? [`${k[1]}월 체크`, '월간 운동체크'] : ['', l]; };
+    h += c.history.map((x) => { const [t1, t2] = htl(x.label); return `<div class="li"><span class="hico">${careIco(careKey(x.label), 19)}</span><div style="flex:1">${t1 ? `<em class="hwk">${esc(t1)}</em>` : ''}<b>${esc(t2)}</b><small>${md(x.day)} · ${esc(x.coach)} 코치</small>${x.comment ? `<p>${esc(x.comment)}</p>` : ''}</div></div>`; }).join('') + `</div>`;
   }
   h += `<p class="hint" style="text-align:center">기록은 코치가 적어요. 바꾸고 싶은 내용은 코치에게 말씀해 주세요.</p>`;
   return h;
