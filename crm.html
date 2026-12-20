@@ -1853,7 +1853,7 @@ async function careSheet(x) {
     const d = st.days[st.rd];
     return `<div class="rtab">${st.days.map((dd, i) => `<button data-rd="${i}" class="${i === st.rd ? 'on' : ''}">${esc(dd.name || '루틴')}</button>`).join('')}<button data-rd-add style="flex:.4;min-width:44px">+</button></div>
       <input class="in" data-rname value="${esc(d.name)}" maxlength="20" placeholder="이 날 이름 (예: A 하체)" style="padding:9px 12px;font-size:14px">
-      ${d.items.map((it, i) => `<div class="rr"><input data-ex="${i}" value="${esc(it.ex)}" maxlength="30" placeholder="운동"><input data-set="${i}" value="${esc(it.set)}" maxlength="30" placeholder="무게·횟수"><button data-rm="${i}" aria-label="빼기">×</button></div>`).join('')}
+      ${d.items.map((it, i) => `<div class="rr"><input data-ex="${i}" value="${esc(it.ex)}" maxlength="30" placeholder="${['예) 고블릿 스쿼트', '예) 레그프레스'][i] || '운동'}"><input data-set="${i}" value="${esc(it.set)}" maxlength="30" placeholder="${i < 2 ? '3x12' : '무게·횟수'}"><button data-rm="${i}" aria-label="빼기">×</button></div>`).join('')}
       <button class="add" data-add-ex>+ 운동 추가</button>`;
   };
   const draw = () => {
@@ -1866,7 +1866,7 @@ async function careSheet(x) {
       ${F.workout ? `<div class="lb">운동 <span>· 무게·횟수 바뀐 것</span></div><textarea class="in" data-workout rows="2" maxlength="500" placeholder="예: 벤치 50kg → 55kg 8개 3세트"></textarea>` : ''}
       ${F.goal ? `<div class="lb">${x.kind === '월간' ? '이번 달' : '다음 달'} 목표 한 줄 <span>· 회원 앱 맨 위에 크게 보여요</span></div><input class="in" data-goal maxlength="60" style="font-weight:700" placeholder="예: 스쿼트 50kg 10개, 주 3번">` : ''}
       ${F.routine ? (st.rOpen ? `<div class="lb">내 루틴표 <span>· 회원 앱에 그대로 보여요</span></div><div data-routine>${routineHtml()}</div>` : `<button class="add" style="margin-top:16px" data-ropen>루틴표 ${G.routine && G.routine.length ? '고치기' : '만들기'} ›</button>`) : ''}
-      <div class="lb">회원에게 한마디 <span>· 출석 달력에서 이날 누르면 보여요</span></div><textarea class="in" data-comment rows="3" maxlength="300" placeholder="예: 스쿼트 자세 많이 좋아졌어요!"></textarea>
+      <div class="lb">회원에게 한마디 <span>· 출석 달력에서 이날 누르면 보여요</span></div><textarea class="in" data-comment rows="3" maxlength="300" placeholder="잘한 것 하나, 다음에 할 것 하나.&#10;예) 스쿼트 때 무릎 방향 잘 잡으셨어요. 다음엔 무게 한 칸 올려 봐요."></textarea>
       <div class="lb">원하는 코치 <span>· 정해 두면 오늘 탭에 이름이 떠요</span></div><select class="in" data-pref style="padding:10px 12px"><option value="">없음 (그날 있는 코치)</option>${names.map((n) => `<option ${st.pref === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <p class="err hidden" data-err></p>
       <button class="save" data-save>저장하고 했어요</button><div class="seen">저장하면 회원 앱 달력에 주황 점이 찍히고 한마디가 보여요</div><button class="later" data-x>오늘은 못 했어요 (할 일은 그대로 남아요)</button></div>`;
