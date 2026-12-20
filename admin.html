@@ -1002,7 +1002,7 @@ function showAdmin() {
   document.getElementById('admin-screen').style.display = 'block';
   loadSubscribers();
   // 990crm 회원 창의 '관리자 페이지에서 열기'로 들어오면 (?q=번호) 그 회원을 바로 검색해 둔다
-  try { const q0 = new URLSearchParams(location.search).get('q'); if (q0) { const el = document.getElementById('sub-search'); if (el) { el.value = q0; onSearchInput(q0); } } } catch (e) {}
+  try { const q0 = new URLSearchParams(location.search).get('q'); if (q0) { const el = document.getElementById('sub-search'); if (el) { el.value = q0; onSearchInput(q0); } const u = new URL(location.href); u.searchParams.delete('q'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {}
   loadInquiryCount();
   loadTraffic();
   startSessionTimer();
