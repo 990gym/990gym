@@ -149,6 +149,7 @@ details.past .li b{color:#4A505B;font-weight:600}
 .tog p{margin:0;font-size:15px;line-height:1.65;color:#4A505B}.tog ul{margin:14px 0 0;padding:0;list-style:none}.tog li{font-size:15px;line-height:1.55;padding:10px 0;border-top:1px solid #F0F1F4;color:#0E1116}.tog li small{display:block;color:#7A808C;font-size:13px;margin-top:2px}
 details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::-webkit-details-marker{display:none}details.stepd>summary svg{transition:transform .2s}details.stepd[open]>summary svg{transform:rotate(90deg)}
 .mini .o{width:46px;height:46px;flex:none;border-radius:16px;background:#EEF3FD;color:#2B5FC7;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.mini .o.lv svg{width:24px;height:24px}.o.lv0{background:#F0F2F6;color:#7A808C}.o.lv1{background:#EEF3FD;color:#2B5FC7}.o.lv2{background:#E9F7EF;color:#1F8A55}.o.lv3{background:#F1ECFD;color:#6B4FC7}.o.lv4{background:linear-gradient(135deg,#FFE9A3,#F2C14E 55%,#D99A1E);color:#7A4E00;box-shadow:0 4px 12px rgba(217,154,30,.35)}.o.lv4 svg{fill:#FFF6D1}
 #entry{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#2B5FC7 0%,#1E46A0 100%);color:#fff;overflow-y:auto}
 #entry .in{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 28px)}
 #entry .x{width:42px;height:42px;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -511,13 +512,25 @@ function drawMy() {
   $('my-level').textContent = top.level || '시작 전';
   const bd = $('my-badge'); if (bd) bd.classList.toggle('hide', top.level !== '팀990');
   const nx = top.steps.find((x) => x.state === 'next');
-  box.innerHTML = `<div class="mini"><div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">${nx ? '다음 단계 · ' + esc(nx.name) : '꾸준함 단계'}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>${nx ? `<div class="gift"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#FF6A3D;flex:none"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><span>받을 선물 <b>${esc(nx.gift)}</b></span></div>` : ''}`;
+  box.innerHTML = `<div class="mini">${lvIco(top.level)}<div style="flex:1"><div class="lab">${nx ? '다음 단계 · ' + esc(nx.name) : '꾸준함 단계'}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></div>${nx ? `<div class="gift"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#FF6A3D;flex:none"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><span>받을 선물 <b>${esc(nx.gift)}</b></span></div>` : ''}`;
+}
+// 꾸준함 단계 아이콘: 시작 전 새싹 · 첫걸음 발자국 · 습관 달력 체크 · 루틴 반복 화살표 · 팀990 금색 별
+const LV_ICO = {
+  '': [0, '<path d="M12 20v-7"/><path d="M12 13C12 9.5 9.8 7 6 7c0 3.5 2.4 6 6 6z"/><path d="M12 15c0-3.2 2.1-5.5 5.8-5.5 0 3.2-2.2 5.5-5.8 5.5z"/>'],
+  '첫걸음': [1, '<g fill="currentColor" stroke="none"><ellipse cx="7.6" cy="10.2" rx="2.7" ry="4.1" transform="rotate(-12 7.6 10.2)"/><ellipse cx="8.4" cy="17.4" rx="1.9" ry="2.3" transform="rotate(-12 8.4 17.4)"/><ellipse cx="16.4" cy="6.6" rx="2.7" ry="4.1" transform="rotate(12 16.4 6.6)"/><ellipse cx="15.6" cy="13.8" rx="1.9" ry="2.3" transform="rotate(12 15.6 13.8)"/></g>'],
+  '습관': [2, '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/>'],
+  '루틴': [3, '<path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-2a3 3 0 0 1 3-3h13"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v2a3 3 0 0 1-3 3H4"/>'],
+  '팀990': [4, '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
+};
+function lvIco(level) {
+  const [n, d] = LV_ICO[level || ''] || LV_ICO[''];
+  return `<div class="o lv lv${n}"><svg class="ico" viewBox="0 0 24 24" style="stroke-width:2">${d}</svg></div>`;
 }
 function drawHistory() {
   const r = HM, top = H;
   drawMy();
   const mini = $('mini');
-  if (mini && top) mini.innerHTML = `<div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg>`;
+  if (mini && top) mini.innerHTML = `${lvIco(top.level)}<div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg>`;
   const thisM = r.today.slice(0, 7);
   const set = new Set(r.days);
   const first = new Date(r.month + '-01T00:00:00Z'), lead = (first.getUTCDay() + 6) % 7;
@@ -534,7 +547,7 @@ function drawHistory() {
     <div class="card"><div class="mnav"><button id="m-prev" aria-label="이전 달"${r.month <= r.record_from ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${r.month.slice(0, 4)}년 ${+r.month.slice(5)}월</b><button id="m-next" aria-label="다음 달"${r.month >= thisM ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="cal">${cal}</div>${r.times ? '<div class="dayline" id="dayline"></div>' : ''}</div>`;
   if (top) {
-    html += `<details class="stepd"${STEPO ? ' open' : ''}><summary class="card mini"><div class="o">${top.level ? esc(top.level.slice(0, 2)) : '·'}</div><div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></summary><div class="card">`;
+    html += `<details class="stepd"${STEPO ? ' open' : ''}><summary class="card mini">${lvIco(top.level)}<div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></summary><div class="card">`;
     top.steps.forEach((s, i) => {
       html += `<div class="step ${s.state}"><div class="o">${s.state === 'done' ? CHECK : i + 1}</div><div><b>${esc(s.name)}</b>${s.state === 'done' ? '<em>달성</em>' : s.state === 'next' ? '<em>다음 단계</em>' : ''}<small>${esc(s.rule)}<br>${esc(s.gift)}</small></div></div>`;
     });
