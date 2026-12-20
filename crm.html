@@ -632,7 +632,7 @@
           <div><label class="block text-xs font-bold text-slate-700 mb-2">어떻게 알고 오셨어요?</label><div id="inq-sources" class="flex flex-wrap gap-2"></div></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1.5">상담 내용 — 막 적으셔도 돼요</label>
             <textarea id="inq-note" rows="6" maxlength="2000" placeholder="예: 30대 남 직장인 퇴근 후 8시쯤 옴. 헬스 1년 해봄. 허리 살짝 안 좋음. PT는 부담, 와이프랑 상의해본다함. 구독 관심 있어함" class="w-full p-3.5 rounded-xl border border-slate-200 text-sm leading-relaxed focus:border-blue-600 outline-none resize-none"></textarea></div>
-          <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500"><i data-lucide="sparkles" class="w-4 h-4 text-slate-400"></i>AI 정리(맞춤법·정해진 틀)는 AI 키를 연결하면 켜져요. 지금은 오른쪽에서 직접 골라주세요.</div>
+          
         </div>
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-card space-y-4">
           <div class="flex items-center justify-between"><h3 class="text-base font-extrabold">상담 정리</h3><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">직접 입력</span></div>
@@ -771,7 +771,7 @@
       <div class="overflow-x-auto overscroll-x-contain scroll-thin pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
         <div id="locker-grid" class="grid grid-flow-col gap-1.5" style="grid-template-rows: repeat(8, minmax(0, auto)); grid-auto-columns: minmax(84px, 1fr);"></div>
       </div>
-      <p class="text-xs text-slate-500">브로제이 배치도처럼 세로로 8칸씩이에요. 칸을 누르면 회원 상세가 열려요. 잠금번호는 아직 비어 있어요.</p>
+      <p class="text-xs text-slate-500">세로로 8칸씩이에요. 칸을 누르면 회원 상세가 열려요.</p>
     </section>
 
     <!-- 월구독 (보기만) -->
@@ -813,7 +813,7 @@
       <div class="own-wrap"><button class="own-lock items-start pt-24" onclick="ownerSheet()"><span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/85 text-white text-xs font-extrabold shadow-lg"><i data-lucide="lock" class="w-3.5 h-3.5"></i>권한이 없어요</span></button><div class="own space-y-5">      <div class="pt-2 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 class="text-lg sm:text-xl font-extrabold tracking-tight"><span id="sales-year"></span>년 월별 매출과 비용</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">결제 기록(브로제이)을 상품별로 나눈 것과 센터 손익표를 같이 봐요</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">결제 기록을 상품별로 나눈 것과 센터 손익표를 같이 봐요</p>
         </div>
       </div>
       <div id="sales-kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 tabular-nums"></div>
@@ -1112,7 +1112,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
 const md = (d) => d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '-';
 // 결제 방법 설명: 나눠 낸 결제는 '카드 30만 · 현금 10만', 네이버페이 같은 건 메모로
-const payDetail = (x) => { if (!x) return ''; const sp = x.split || x.method_split; const parts = sp && typeof sp === 'object' && Object.keys(sp).length > 1 ? Object.entries(sp).map(([k, v]) => `${k} ${fmt(v)}원`) : []; const note = x.note || x.method_note; return parts.concat(note ? [note] : []).join(' · '); };
+const payDetail = (x) => { if (!x) return ''; const sp = x.split || x.method_split; const parts = sp && typeof sp === 'object' && Object.keys(sp).length > 1 ? Object.entries(sp).map(([k, v]) => `${k} ${fmt(v)}원`) : []; const note = String(x.note || x.method_note || '').replace(/브로제이/g, '예전 기록'); return parts.concat(note ? [note] : []).join(' · '); };
 const ymd = (d) => d ? d.replace(/-/g, '.') : '-';
 const icons = () => window.lucide && lucide.createIcons();
 if (window.Chart) { Chart.defaults.font.family = 'Pretendard, -apple-system, system-ui, sans-serif'; Chart.defaults.color = '#55606F'; }
@@ -1650,7 +1650,7 @@ async function holdQueueOk(r, b) {
   const when = `${hqMd(r.starts_on)} ~ ${hqMd(hqEnd(r.starts_on, r.days))} (${r.days}일)`;
   if (r.kind === '월구독') {
     if (!confirm(`${r.name}님 월구독 쉬어가기 ${when}\n\n홈페이지 월구독 쉬어가기를 먼저 처리하셨나요?\n확인을 누르면 회원 앱에 '확인됨'으로 보여요.`)) return;
-  } else if (!confirm(`${r.name}님 ${when} 홀딩을 잡을까요?\n락커가 있으면 락커도 같이 미뤄요.`)) return;
+  } else if (!confirm(`${r.name}님 ${when} 쉬어가기를 잡을까요?\n락커가 있으면 락커도 같이 미뤄요.`)) return;
   b.disabled = true;
   try {
     if (r.kind !== '월구독') await crm('holdStart', { member_id: r.member_id, starts_on: r.starts_on, days: r.days, reason: `회원 앱 신청${r.reason ? ' · ' + r.reason : ''}`, locker: true, staff: lastStaff.get() || null });
@@ -2168,7 +2168,7 @@ async function loadRevenue() {
     const mt = Object.values(r.methods || {}).reduce((a, x) => a + x.amount, 0) || 1;
     $('rv-methods').innerHTML = Object.entries(r.methods || {}).map(([k, v]) => `<div><div class="flex items-baseline justify-between text-sm"><span class="flex items-center gap-1.5 ${k === '미입력' ? 'text-slate-500' : 'font-bold text-slate-800'}"><span class="w-2.5 h-2.5 rounded-full" style="background:${MC[k]}"></span>${k}</span><span><strong>${fmt(v.amount)}원</strong><span class="text-xs text-slate-400 ml-1">${v.count}건</span></span></div><div class="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v.amount / mt * 100)}%;background:${MC[k]}"></div></div></div>`).join('');
     const miss = (r.methods && r.methods.미입력) || { count: 0 };
-    $('rv-methods-note').textContent = miss.count ? `${miss.count}건은 브로제이에서도 결제 방법을 못 찾아 '미입력'이에요. 결제 목록이나 회원 이용권 '수정'에서 고를 수 있어요.` : '모든 결제에 방법이 들어가 있어요.';
+    $('rv-methods-note').textContent = miss.count ? `${miss.count}건은 결제 방법이 비어 있어 '미입력'이에요. 결제 목록이나 회원 이용권 '수정'에서 고를 수 있어요.` : '모든 결제에 방법이 들어가 있어요.';
     const tot = r.total || 1;
     $('rv-crew').onclick = crewSheet; $('rv-xlsx').onclick = ledgerSheet;
     chartOf('rv-mix', { type: 'doughnut', data: { labels: RV_G.map((x) => x[1]), datasets: [{ data: RV_G.map((x) => r.groups[x[0]]), backgroundColor: RV_G.map((x) => x[2]), borderColor: '#fff', borderWidth: 2 }] }, options: { cutout: '64%', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.label} ${fmt(c.raw)}원` } } } } });
@@ -2179,7 +2179,7 @@ async function loadRevenue() {
       options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${fmt(c.raw)}만` } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10, font: { size: 10 } } }, y: { beginAtZero: true, grid: { color: '#EEF1F6' }, border: { display: false } } } } });
     const route = (l, v, sub, cls) => `<div class="p-4 rounded-xl border ${cls}"><span class="text-xs font-extrabold">${l}</span><div class="mt-1 text-xl font-extrabold">${fmt(v)}</div><p class="text-[11px] text-slate-500 mt-0.5">${sub}</p></div>`;
     $('rv-routes').innerHTML = route('토스 자동결제', r.routes.토스자동결제.amount, `월구독 ${r.routes.토스자동결제.count}건 · 홈페이지 자동결제`, 'bg-blue-50 border-blue-200 text-blue-900') +
-      route('토스 일반결제', 0, '홈페이지 체험권 등 · 연결 전', 'bg-slate-50 border-slate-200') + route('인포 결제', r.routes.인포결제.amount, `기간권·PT·올엑세스 ${r.routes.인포결제.count}건 · 지금은 브로제이 입력`, 'bg-white border-slate-200');
+      route('토스 일반결제', 0, '홈페이지 체험권 등 · 연결 전', 'bg-slate-50 border-slate-200') + route('인포 결제', r.routes.인포결제.amount, `기간권·PT·올엑세스 ${r.routes.인포결제.count}건 · 990crm에서 입력`, 'bg-white border-slate-200');
   } catch (e) { $('rv-kpis').innerHTML = `<p class="text-sm text-rose-600 font-bold">${esc(e.message)}</p>`; }
 }
 const SG = [['헬스', '헬스 기간권', '#2B5FC7'], ['월구독', '월구독', '#8FAEEE'], ['GX', 'GX·올엑세스', '#1A2744'], ['러닝크루', '러닝크루', '#2EA99C'], ['기타', '락커·기타', '#C7CED9'], ['PT', 'PT', '#E5484D']];
@@ -2324,7 +2324,7 @@ function renderFunnel2() {
   $('rp2-funnel').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[440px] mx-auto block select-none"><ellipse cx="${W / 2}" cy="${top}" rx="${W / 2 - 20}" ry="12" fill="#EEF3FD"/>${layers}</svg>`;
   const PR = F.pendingReg || [];
   $('rp2-funnel-note').innerHTML = `처음 오신 분 <b>${F.regular}명</b> 중 체험 없이 바로 등록 <b>${Math.max(0, F.regular - F.trialConv)}명</b>${F.returned ? ` · 예전 회원 복귀 ${F.returned}명은 따로` : ''}`
-    + (PR.length ? `<span class="mt-3 block text-left rounded-xl bg-[#FFF4E5] border border-[#F2D3A6] px-3.5 py-2.5 text-[12.5px] text-[#7A4A10] leading-relaxed"><b>결제 확인 대기 ${PR.length}명</b> · 노션에는 '등록'인데 아직 결제 기록이 없어요 (브로제이 반영 전). 숫자에는 아직 안 들어갔어요.<br>${PR.map((x) => `<b>${esc(x.name)}</b> <span class="opacity-70">${md(x.day)} 문의${x.interest ? ` · ${esc(x.interest)}` : ''}</span>`).join(' · ')}</span>` : '');
+    + (PR.length ? `<span class="mt-3 block text-left rounded-xl bg-[#FFF4E5] border border-[#F2D3A6] px-3.5 py-2.5 text-[12.5px] text-[#7A4A10] leading-relaxed"><b>결제 확인 대기 ${PR.length}명</b> · 노션에는 '등록'인데 아직 990crm에 결제 입력 전이에요. 숫자에는 아직 안 들어갔어요.<br>${PR.map((x) => `<b>${esc(x.name)}</b> <span class="opacity-70">${md(x.day)} 문의${x.interest ? ` · ${esc(x.interest)}` : ''}</span>`).join(' · ')}</span>` : '');
   document.querySelectorAll('#rp2-funnel .fl').forEach((g) => g.onclick = () => { rpStage = g.dataset.k; renderFunnel2(); icons(); });
   const pc = (a, b) => (b ? Math.round(a / b * 100) : null);
   const tier = (v) => v == null ? ['기록 없음', 'bg-slate-100 text-slate-500'] : v >= 40 ? ['좋음', 'bg-blue-50 text-blue-700'] : v >= 30 ? ['보통', 'bg-slate-100 text-slate-700'] : v >= 20 ? ['주의', 'bg-[#FFF4E5] text-[#9A5B13]'] : ['경보', 'bg-rose-50 text-rose-700'];
@@ -2526,7 +2526,7 @@ function renderPT() {
   const NO = P.source === 'notion';
   renderSync('pt-sync', P.sync);
   if (NO) { const parts = []; if (P.unmatched) parts.push(`노션에는 연락처가 없어서 이름으로 회원을 찾아요. <b>${P.unmatched}명</b>은 같은 이름이 없거나 여러 명이라 회원 화면과 연결이 안 됐어요(목록에 '연결 확인' 표시). 노션 이름을 CRM 회원 이름과 똑같이 맞추면 다음 연동 때 연결돼요.`); if (P.stale) parts.push(`노션에서 90일 넘게 안 바뀐 <b>${P.stale}명</b>은 끝난 걸로 보고 뺐어요.`); if (parts.length) { nt.classList.remove('hidden'); nt.innerHTML = `<b class="text-blue-700">노션 PT회원관리 기준이에요.</b> ${parts.join(' ')}`; } else nt.classList.add('hidden'); }
-  else if (noTrainer || untouched > P.rows.length / 2) { nt.classList.remove('hidden'); nt.innerHTML = `<b class="text-blue-700">브로제이에는 PT 수업 횟수와 담당이 거의 안 남아 있었어요.</b> ${untouched}건은 남은 횟수가 처음 그대로이고, ${noTrainer}건은 담당 트레이너가 비어 있어요. 아래 목록에서 <b>담당 지정</b>과 <b>남은 횟수 맞추기</b>를 한 번씩 해두면, 그 다음부터 <b>수업 체크</b>로 소진이 자동으로 쌓여요.`; } else nt.classList.add('hidden');
+  else if (noTrainer || untouched > P.rows.length / 2) { nt.classList.remove('hidden'); nt.innerHTML = `<b class="text-blue-700">예전 기록에는 PT 수업 횟수와 담당이 거의 안 남아 있었어요.</b> ${untouched}건은 남은 횟수가 처음 그대로이고, ${noTrainer}건은 담당 트레이너가 비어 있어요. 아래 목록에서 <b>담당 지정</b>과 <b>남은 횟수 맞추기</b>를 한 번씩 해두면, 그 다음부터 <b>수업 체크</b>로 소진이 자동으로 쌓여요.`; } else nt.classList.add('hidden');
   const won0 = (n) => `${fmt(n)}원`;
   const kpi = (title, sub, a, b, money, label, cls, hl) => `<div class="rounded-2xl border p-5 shadow-card ${cls}">
     <div class="flex items-center justify-between"><span class="text-sm font-extrabold">${title}</span>${hl ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background:#EEF3FD;color:#2B5FC7">${hl}</span>` : ''}</div><p class="text-xs opacity-80 mt-0.5">${sub}</p>
@@ -2974,6 +2974,18 @@ function unitize() {
   });
 }
 let unitT; new MutationObserver(() => { clearTimeout(unitT); unitT = setTimeout(unitize, 60); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+// 990 말: 화면에 보이는 '홀딩'은 회원 앱처럼 '쉬어가기'로 (저장 값은 그대로, 알림톡·문자 문구 화면은 실제 보내는 글이라 그대로)
+const REST_SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/;
+function restWord(node) {
+  if (!node) return;
+  if (node.nodeType === 3) { const p = node.parentElement; if (node.nodeValue.indexOf('홀딩') < 0 || !p || REST_SKIP.test(p.tagName) || p.closest('#tab-auto,[contenteditable]')) return; node.nodeValue = node.nodeValue.replace(/홀딩/g, '쉬어가기'); return; }
+  if (node.nodeType !== 1 || REST_SKIP.test(node.tagName) || node.id === 'tab-auto') return;
+  if (!(node.textContent || '').includes('홀딩')) return;
+  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); const list = []; let n; while ((n = w.nextNode())) if (n.nodeValue.indexOf('홀딩') >= 0) list.push(n);
+  list.forEach(restWord);
+}
+new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') restWord(m.target); else m.addedNodes.forEach(restWord); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+restWord(document.body);
 // ── 회원 목록 ──
 const CHIPS = [['', '유효 회원', 'bg-slate-100 text-slate-700'], ['월구독', '월구독', 'bg-slate-100 text-slate-700'], ['체험', '체험', 'stc stc-tr'], ['신규', '신규', 'stc stc-nw'], ['정착', '정착', 'stc stc-st'], ['미출석', '2주 미출석', 'stc stc-ab'], ['만료 예정', '만료 예정', 'stc stc-red'], ['홀딩', '홀딩', 'bg-slate-100 text-slate-700'], ['만료·이탈', '만료·이탈', 'bg-slate-100 text-slate-600']];
 const SORT_LABEL = { reg: '등록일', name: '이름', status: '상태', pass: '이용권', left: '남은 기간', visits: '이번 달 출석', last: '마지막 출석' };
@@ -3257,7 +3269,7 @@ function renderDetail(r) {
   const pts = ptAll.filter((p) => ['사용 중', '예정', '홀딩'].includes(p.status) || (p.remaining_count || 0) > 0);
   const todayK = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const ptPastRefund = pts.some((p) => p.ends_on && p.ends_on < todayK);
-  // PT 이력: PT 이용권, 매출장의 PT 결제, 브로제이 이름 꼬리표(PT+헬스 등) 중 하나라도 있으면
+  // PT 이력: PT 이용권, 매출장의 PT 결제, 예전 이름 꼬리표(PT+헬스 등) 중 하나라도 있으면
   const ptEver = ptAll.length > 0 || !!m.pt_history || /PT/i.test(m.usage_tag || '') || r.payments.some((p) => /^PT/.test(p.item || ''));
   const ptLeft = pts.reduce((a, p) => a + (p.remaining_count || 0), 0), ptTotal = pts.reduce((a, p) => a + (p.total_count || 0), 0);
   const expired = m.stage === '만료·이탈';
@@ -3318,7 +3330,7 @@ function renderDetail(r) {
   const kd = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
   const passName = Object.fromEntries(r.passes.map((p) => [p.id, p.product_name]));
   const TL = [
-    ...r.payments.map((x) => ({ t: '결제', at: kd(x.paid_at), text: `${x.kind === '환불' ? '<span class="hchip bg-rose-50 text-rose-600">환불</span> ' : ''}${esc(passName[x.pass_id] || x.item || '결제')}${x.kind === '환불' && x.method_note ? ` <span class="text-slate-400">· ${esc(x.method_note)}</span>` : ''}${x.sales_excluded ? ' <span class="hchip bg-slate-100 text-slate-500">매출 제외</span>' : ''}`, right: `${x.amount < 0 ? '-' : ''}${fmt(Math.abs(x.amount))}원`, who: x.staff_name })),
+    ...r.payments.map((x) => ({ t: '결제', at: kd(x.paid_at), text: `${x.kind === '환불' ? '<span class="hchip bg-rose-50 text-rose-600">환불</span> ' : ''}${esc(passName[x.pass_id] || x.item || '결제')}${x.kind === '환불' && x.method_note ? ` <span class="text-slate-400">· ${esc(String(x.method_note).replace(/브로제이/g, '예전 기록'))}</span>` : ''}${x.sales_excluded ? ' <span class="hchip bg-slate-100 text-slate-500">매출 제외</span>' : ''}`, right: `${x.amount < 0 ? '-' : ''}${fmt(Math.abs(x.amount))}원`, who: x.staff_name })),
     ...(r.events || []).filter((e) => !(e.kind === '환불' && r.payments.some((x) => x.kind === '환불' && kd(x.paid_at).slice(0, 10) === kd(e.at).slice(0, 10)))).map((e) => ({ t: evGroup(e.kind), at: kd(e.at), text: esc(e.body), who: e.staff_name, id: e.kind !== '환불' ? e.id : null, raw: e.body, kind: e.kind, edit: EV_TEXT.includes(e.kind) })),
     ...r.inquiries.map((q) => ({ t: '문의', at: kd(q.inquired_at), text: `${esc(q.raw_note || '문의')}${q.result ? ` · ${esc(q.result)}` : ''}` })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -3367,7 +3379,7 @@ function renderDetail(r) {
     </div>
 
     <div class="mt-4">
-      <div class="flex items-baseline justify-between"><span class="text-sm font-extrabold">이용 이력</span><span class="text-xs text-slate-500">브로제이 + 990crm 등록</span></div>
+      <div class="flex items-baseline justify-between"><span class="text-sm font-extrabold">이용 이력</span><span class="text-xs text-slate-500">예전 기록 + 990crm 등록</span></div>
       <div class="mt-2 grid grid-cols-3 rounded-xl border border-slate-200 divide-x divide-slate-200 tabular-nums text-center">
         <div class="p-2.5"><div class="text-[11px] font-bold text-slate-500">처음 시작</div><div class="text-[15px] font-extrabold">${first ? first.slice(0, 7).replace('-', '.') : '-'}</div></div>
         <div class="p-2.5"><div class="text-[11px] font-bold text-slate-500">재등록</div><div class="text-[15px] font-extrabold ${renew ? 'text-purple-900' : 'text-slate-400'}">${renew}회</div></div>
@@ -3631,7 +3643,7 @@ function renderMemberAtt() {
   }
   $('ma-cal').innerHTML = cells;
   const keys = Object.keys(days).sort().reverse();
-  $('ma-list').innerHTML = keys.length ? keys.map((d) => `<div class="flex items-center gap-3 px-3 py-2 text-[13px] tabular-nums"><span class="w-20 shrink-0 font-bold text-slate-700">${+d.slice(5, 7)}.${+d.slice(8)} (${WEEK[new Date(d + 'T00:00:00').getDay()]})</span><span class="flex flex-wrap gap-1">${days[d].map((x) => `<button data-aid="${x.id}" data-d="${d}" data-t="${x.t}" class="ma-t px-2 py-0.5 rounded-md border border-slate-200 font-extrabold hover:border-rose-300 hover:bg-rose-50" title="눌러서 취소">${x.t}${x.via && x.via !== '태블릿' ? `<span class="ml-1 text-[10px] font-bold text-slate-400">${esc(x.via)}</span>` : ''}</button>`).join('')}</span>${days[d].length > 1 ? `<span class="text-[11px] font-bold text-slate-400">${days[d].length}번</span>` : ''}</div>`).join('')
+  $('ma-list').innerHTML = keys.length ? keys.map((d) => `<div class="flex items-center gap-3 px-3 py-2 text-[13px] tabular-nums"><span class="w-20 shrink-0 font-bold text-slate-700">${+d.slice(5, 7)}.${+d.slice(8)} (${WEEK[new Date(d + 'T00:00:00').getDay()]})</span><span class="flex flex-wrap gap-1">${days[d].map((x) => `<button data-aid="${x.id}" data-d="${d}" data-t="${x.t}" class="ma-t px-2 py-0.5 rounded-md border border-slate-200 font-extrabold hover:border-rose-300 hover:bg-rose-50" title="눌러서 취소">${x.t}${x.via && x.via !== '태블릿' && x.via !== 'broj' ? `<span class="ml-1 text-[10px] font-bold text-slate-400">${esc(x.via)}</span>` : ''}</button>`).join('')}</span>${days[d].length > 1 ? `<span class="text-[11px] font-bold text-slate-400">${days[d].length}번</span>` : ''}</div>`).join('')
     : '<p class="px-3 py-6 text-center text-sm text-slate-400">이 달에는 출석 기록이 없어요</p>';
   document.querySelectorAll('.ma-t').forEach((b) => b.onclick = () => attCancelSheet(+b.dataset.aid, b.dataset.d, b.dataset.t));
   $('ma-next').disabled = R.month >= today.slice(0, 7); $('ma-next').classList.toggle('opacity-30', $('ma-next').disabled);
@@ -3901,7 +3913,7 @@ function mpDrawAtt() {
   let cells = ''; for (let i = 0; i < first; i++) cells += '<div></div>';
   for (let d = 1; d <= dim; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`; cells += `<div><button class="mp-day tabular-nums${byDay[k] ? ' on' : ''}${k === today ? ' td' : ''}${MP.day === k ? ' sel' : ''}" data-d="${k}" ${k > today ? 'disabled' : ''}>${d}</button></div>`; }
   const sel = MP.day && MP.day.slice(0, 7) === ym ? MP.day : null, selRows = sel ? (byDay[sel] || []).slice().sort((p, q) => p.t.localeCompare(q.t)) : [];
-  const dayBox = sel ? `<div class="mp-daybox"><b style="font-weight:700">${+sel.slice(5, 7)}월 ${+sel.slice(8)}일</b> ${selRows.length ? `<span style="color:#6B7684">· 시간을 누르면 취소</span><div>${selRows.map((x) => `<button class="mp-chip mp-cancel tabular-nums" data-aid="${x.id}" data-t="${x.t}">${x.t}${x.via && x.via !== '태블릿' ? `<span style="font-size:10.5px;font-weight:600;color:#8B95A1">${esc(x.via)}</span>` : ''}</button>`).join('')}</div>` : '<span style="color:#6B7684">· 입실 기록이 없어요</span>'}<div style="margin-top:8px"><button class="mp-link" id="mp-day-add" style="padding:4px 0">＋ 이 날 입실 넣기</button></div></div>` : '';
+  const dayBox = sel ? `<div class="mp-daybox"><b style="font-weight:700">${+sel.slice(5, 7)}월 ${+sel.slice(8)}일</b> ${selRows.length ? `<span style="color:#6B7684">· 시간을 누르면 취소</span><div>${selRows.map((x) => `<button class="mp-chip mp-cancel tabular-nums" data-aid="${x.id}" data-t="${x.t}">${x.t}${x.via && x.via !== '태블릿' && x.via !== 'broj' ? `<span style="font-size:10.5px;font-weight:600;color:#8B95A1">${esc(x.via)}</span>` : ''}</button>`).join('')}</div>` : '<span style="color:#6B7684">· 입실 기록이 없어요</span>'}<div style="margin-top:8px"><button class="mp-link" id="mp-day-add" style="padding:4px 0">＋ 이 날 입실 넣기</button></div></div>` : '';
   const days = Object.keys(byDay).length, visits = (MP.r.visits || []).map(mpKst);
   let pat = ''; if (visits.length >= 4) { const dw = Array(7).fill(0), hr = { 오전: 0, 낮: 0, 저녁: 0 }; [...new Set(visits.map((v) => v.slice(0, 10)))].forEach((d) => dw[new Date(`${d}T00:00:00Z`).getUTCDay()]++); visits.forEach((v) => { const h = +v.slice(11, 13); hr[h < 12 ? '오전' : h < 17 ? '낮' : '저녁']++; });
     const top = dw.map((n, i) => [n, i]).filter((x) => x[0] >= 2).sort((p, q) => q[0] - p[0]).slice(0, 3).sort((p, q) => ((p[1] + 6) % 7) - ((q[1] + 6) % 7)).map((x) => '일월화수목금토'[x[1]]);
@@ -4115,7 +4127,7 @@ function renderPassEdit() {
   const pill = (on) => `px-3 py-2 rounded-xl text-xs font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-700'}`;
   $('pm-status').innerHTML = ['사용 중', '예정', '홀딩', '만료', '무효'].map((x) => `<button data-v="${x}" class="pms ${pill(PE.status === x)}">${x}</button>`).join('');
   $('pm-method').innerHTML = ['카드', '현금', '계좌이체'].map((x) => `<button data-v="${x}" class="pmm flex-1 ${pill(PE.method === x || (PE.method === PE.method0 && PE.method.split('+').includes(x)))}">${x}</button>`).join('');
-  const dt = $('pm-method-detail'); const showDt = PE.detail && PE.method === PE.method0; dt.textContent = showDt ? `브로제이 기록: ${PE.detail}` : ''; dt.classList.toggle('hidden', !showDt);
+  const dt = $('pm-method-detail'); const showDt = PE.detail && PE.method === PE.method0; dt.textContent = showDt ? `예전 기록: ${PE.detail}` : ''; dt.classList.toggle('hidden', !showDt);
   $('pm-quick').innerHTML = [['+7일', 7], ['+14일', 14], ['+1달', 'm1'], ['+3달', 'm3']].map(([l, n]) => `<button data-n="${n}" class="pmq px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">만료일 ${l}</button>`).join('');
   document.querySelectorAll('.pms').forEach((b) => b.onclick = () => { PE.status = b.dataset.v; renderPassEdit(); });
   document.querySelectorAll('.pmm').forEach((b) => b.onclick = () => { PE.method = PE.method === b.dataset.v ? '' : b.dataset.v; renderPassEdit(); });
@@ -4179,7 +4191,7 @@ function rgContinue() {
   const g = grpOf(RG.prod.name, RG.prod.category); if (g === 'PT') return null;
   const cls = (n) => (/락커/.test(n || '') ? 'L' : /운동복|수건/.test(n || '') ? 'W' : 'M'), mine = cls(RG.prod.name);
   const ends = RG.r.passes.filter((p) => ['사용 중', '예정', '홀딩'].includes(p.status) && p.ends_on && grpOf(p.product_name, p.category) === g && cls(p.product_name) === mine).map((p) => p.ends_on);
-  // 락커는 이용권 기록이 없어도(브로제이에서 넘어온 락커) 지금 쓰는 락커가 끝나는 날을 기준으로 이어 간다
+  // 락커는 이용권 기록이 없어도(예전 기록에서 넘어온 락커) 지금 쓰는 락커가 끝나는 날을 기준으로 이어 간다
   if (mine === 'L') (RG.r.lockers || []).filter((l) => l.billing !== '구독 애드온' && ['사용 중', '예정', '홀딩'].includes(l.status) && l.ends_on).forEach((l) => ends.push(l.ends_on));
   ends.sort();
   const last = ends[ends.length - 1];
@@ -4547,7 +4559,7 @@ const lockUnit = (p) => (p && p.list_price != null ? Math.round(p.list_price / (
 function subBox(m) {
   const sb = m.subscription;
   if (!sb && m.sub !== '구독 중') return `<div class="mt-4 flex items-center justify-between gap-2 text-[13px]"><span class="text-slate-500">홈페이지 월구독 없음</span><button id="sub-link" class="text-xs font-bold text-blue-600 hover:underline">가족 구독에 연결</button></div>`;
-  if (!sb) return `<div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13px]"><div class="font-extrabold text-amber-800">월구독 · 홈페이지 결제와 아직 연결 안 됨</div><p class="mt-1 text-slate-600">브로제이 구독권으로 월구독 중이라고 보고 있어요. 다른 사람(가족) 카드로 결제 중이면 연결해 주세요. 해지·결제 실패를 알 수 있어요.</p><button id="sub-link" class="mt-2 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-800">구독 연결하기</button></div>`;
+  if (!sb) return `<div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13px]"><div class="font-extrabold text-amber-800">월구독 · 홈페이지 결제와 아직 연결 안 됨</div><p class="mt-1 text-slate-600">구독권 기록으로 월구독 중이라고 보고 있어요. 다른 사람(가족) 카드로 결제 중이면 연결해 주세요. 해지·결제 실패를 알 수 있어요.</p><button id="sub-link" class="mt-2 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-800">구독 연결하기</button></div>`;
   const [st, cls] = SUB_ST[sb.status] || [sb.status, 'text-slate-600'];
   return `<div class="mt-4 p-3.5 rounded-xl bg-blue-50/60 border border-blue-100 text-[13px]">
     <div class="flex items-center justify-between gap-2"><span class="font-extrabold">홈페이지 월구독 · ${esc(sb.plan || '')}</span><span class="font-extrabold ${cls}">${st}</span></div>
