@@ -3884,7 +3884,7 @@ function mpRender(r) {
   if (!liveG.has('L') && lkOrph.some(lkOn)) liveBody += `<div class="mp-tr"><div style="min-width:0"><div class="t">개인락커 <span class="mp-tag mp-t-sl">이전 등록</span></div><div class="s">${lkOrph.filter(lkOn).map((l) => `${l.locker_no}번`).join(', ')}</div></div><div class="p tabular-nums">${lkOrph.filter(lkOn).map((l) => `${mpY(l.starts_on)} ~ ${l.ends_on ? mpY(l.ends_on) : ''}`).join('<br>')}</div><div class="e"></div></div>` + prevBlock('L').replace(/^<div class="mp-prev">/, '<div class="mp-prev">');
   const pastsLeft = pasts.filter((p) => !liveG.has(gk(p)));
   const nLive = lives.length + (!liveG.has('L') && lkOrph.some(lkOn) ? 1 : 0);
-  const passCard = `<section class="mp-card mp-pad mp-big"><div class="mp-h3"><h3>이용 중인 회원권 <span class="mp-cnt tabular-nums">${nLive}</span></h3>${pastsLeft.length ? `<button class="mp-link g" id="mp-past">${MP.past ? '지난 이용권 접기' : `지난 이용권 ${pastsLeft.length}개 보기`}</button>` : ''}</div>
+  const passCard = `<section class="mp-card mp-pad mp-big"><div class="mp-h3"><div class="flex items-center gap-2.5 flex-wrap min-w-0"><h3>이용 중인 회원권 <span class="mp-cnt tabular-nums">${nLive}</span></h3>${subMini(m)}</div>${pastsLeft.length ? `<button class="mp-link g" id="mp-past">${MP.past ? '지난 이용권 접기' : `지난 이용권 ${pastsLeft.length}개 보기`}</button>` : ''}</div>
     <div class="mp-th"><div>이용권 · 결제</div><div>이용 기간</div><div style="text-align:right">남음</div></div>
     ${liveBody || '<p class="mp-empty">지금 쓰는 이용권이 없어요</p>'}${MP.past ? pastsLeft.map((p) => row(p, true)).join('') : ''}</section>`;
   // 이력
@@ -4646,23 +4646,18 @@ $('sub-modal').addEventListener('click', (e) => { if (e.target.id === 'sub-modal
 // ── 락커 ──
 // ---------- 월구독 (보기만) ----------
 // 회원 창의 월구독 칸: 플랜·상태·다음 결제만 보여 주고, 바꾸는 건 관리자 페이지 링크로
-function subCardHtml(m, pc) {
+// 월구독: 상자 대신 작은 '구독 관리 ↗' 버튼 + 상태 표시 (정상이면 표시 없음, 결제 실패 빨강, 쉬어가기·해지 예정 노랑)
+function subMini(m) {
   const d = m.sub_detail; if (!d) return '';
-  const [bg, bd, fg] = d.status === '결제 실패' ? ['#FFF5F5', '#F5C2C7', '#C62828'] : d.status === '쉬어가기' || d.pause_from ? ['#F8F5FF', '#DDD0FB', '#6D28D9'] : d.status === '해지 신청' ? ['#F8FAFC', '#E2E8F0', '#475569'] : ['#F8FAFF', '#DCE6FB', '#2B5FC7'];
-  const kv = [];
-  kv.push(['상태', `<b style="color:${fg}">${esc(subStatusText(d) || d.status)}</b>`]);
-  if (d.status === '쉬어가기' && d.next) kv.push(['다시 시작 · 다음 결제', `<b>${mdy(d.next)}</b>${d.resume_msg_sent ? ' <span style="color:#94A3B8;font-weight:600">· 안내 문자 보냄</span>' : ''}`]);
-  else if (d.pause_from && d.next) kv.push(['쉬는 기간', `<b>${mdy(d.pause_from)} ~ ${mdy(addDays(d.next, -1))}</b>`]);
-  if (d.start) kv.push(['시작', `<b>${mdy(d.start)}</b>${(() => { const mo = Math.max(0, Math.floor(spanDays(d.start, addDaysISO(0)) / 30)); return mo ? ` <span style="color:#94A3B8;font-weight:600">· ${mo}개월째</span>` : ''; })()}`]);
-  if (d.addons && d.addons.length) kv.push(['추가 옵션', `<b>${d.addons.map(esc).join(' · ')}</b>`]);
-  if (d.promo) kv.push(['프로모션', `<b>${esc(d.promo)}</b>`]);
-  return `<section class="${pc ? 'mp-card' : 'mt-2'} tabular-nums" style="background:${bg};border:1px solid ${bd};border-radius:14px;padding:${pc ? '14px 16px' : '12px 14px'}">
-    <div class="flex items-center justify-between gap-2"><span class="text-[11.5px] font-extrabold" style="color:${fg}">월구독</span><span class="text-[11px] font-semibold text-slate-400">홈페이지 구독 · 보기만</span></div>
-    <div class="mt-0.5 font-extrabold" style="font-size:${pc ? '16px' : '15px'}">${esc(d.plan || '월구독')}${d.monthly_price ? ` <span class="font-bold text-slate-500" style="font-size:13px">· 월 ${won(d.monthly_price)}</span>` : ''}</div>
-    <div class="mt-1.5 text-[13px] text-slate-600" style="display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:3px">${kv.map(([k, v]) => `<span class="text-slate-500">${k}</span><span class="text-right">${v}</span>`).join('')}</div>
-    <a href="${adminLink(m)}" target="_blank" rel="noopener" class="mt-2.5 block text-center py-2 rounded-xl text-[13px] font-extrabold text-white" style="background:#191F28">관리자 페이지에서 열기 ↗</a>
-    <p class="mt-1.5 text-[11px] text-slate-400 leading-snug">재시작일·결제일·해지는 관리자 페이지에서 바꿔요.</p>
-  </section>`;
+  const tag = d.status === '결제 실패' ? ['결제 실패', '#FDECEC', '#C62828']
+    : d.status === '쉬어가기' ? [`쉬는 중${d.next ? ` · ${md(d.next)} 다시 시작` : ''}`, '#FFF4D6', '#8A5A00']
+    : d.pause_from ? [`${md(d.pause_from)}부터 쉬어가기`, '#FFF4D6', '#8A5A00']
+    : d.status === '해지 신청' ? [`해지 예정${d.next ? ` · ${md(d.next)}까지` : ''}`, '#FFF4D6', '#8A5A00'] : null;
+  return `<span class="inline-flex items-center gap-1.5 flex-wrap">${tag ? `<span style="background:${tag[1]};color:${tag[2]};font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap">${esc(tag[0])}</span>` : ''}<a href="${adminLink(m)}" target="_blank" rel="noopener" class="hover:opacity-90" style="background:#191F28;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap">구독 관리 ↗</a></span>`;
+}
+function subCardHtml(m, pc) {
+  if (pc || !m.sub_detail) return ''; // 넓은 화면은 '이용 중인 회원권' 제목 옆에 있음
+  return `<div class="mt-2 flex items-center justify-end">${subMini(m)}</div>`;
 }
 let subsLoaded = false, subsData = null, subsFilter = '전체';
 const digitsOf = (p) => String(p || '').replace(/\D/g, '');
