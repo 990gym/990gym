@@ -841,7 +841,9 @@ async function staffCareGet(b, c) {
     last_body: lastBody ? { day: lastBody.done_on, ...lastBody.body } : null,
     routine: L.routine?.days || [],
     pref: L.pref,
-    coaches: await coaches()
+    coaches: await coaches(),
+    today: kstDate(),
+    min_day: addDays(kstDate(), -365)
   }];
 }
 const num = (v) => {
@@ -856,7 +858,11 @@ async function staffCareSave(b, c) {
   const kind = b.kind === "\uC6D4\uAC04" ? "\uC6D4\uAC04" : "\uC628\uBCF4\uB529";
   const week = kind === "\uC628\uBCF4\uB529" ? Math.round(Number(b.week)) : null;
   if (kind === "\uC628\uBCF4\uB529" && !(week >= 1 && week <= 4)) return [400, { error: "\uC8FC\uCC28\uAC00 \uB9DE\uC9C0 \uC54A\uC544\uC694" }];
-  const month = kind === "\uC6D4\uAC04" ? /^\d{4}-\d{2}$/.test(String(b.month)) ? String(b.month) : kstDate().slice(0, 7) : null;
+  const today = kstDate();
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(b.done_on || "")) ? String(b.done_on) : today;
+  if (day > today) return [400, { error: "\uC55E\uB0A0\uC9DC\uB294 \uACE0\uB97C \uC218 \uC5C6\uC5B4\uC694" }];
+  if (day < addDays(today, -365)) return [400, { error: "1\uB144 \uC548\uC758 \uB0A0\uC9DC\uB9CC \uACE0\uB97C \uC218 \uC788\uC5B4\uC694" }];
+  const month = kind === "\uC6D4\uAC04" ? day.slice(0, 7) : null;
   const coach = clip(b.coach, 20);
   if (!coach) return [400, { error: "\uCCB4\uD06C\uD55C \uCF54\uCE58\uB97C \uACE8\uB77C \uC8FC\uC138\uC694" }];
   const ok = await db.from("crm_staff").select("id").eq("name", coach).eq("active", true).maybeSingle();
@@ -869,7 +875,7 @@ async function staffCareSave(b, c) {
     kind,
     week,
     month,
-    done_on: kstDate(),
+    done_on: day,
     coach,
     todo,
     comment: clip(b.comment, 300),
@@ -885,7 +891,7 @@ async function staffCareSave(b, c) {
   if (Array.isArray(b.routine)) {
     const days = b.routine.slice(0, 6).map((d) => ({ name: clip(d?.name, 20) || "\uB8E8\uD2F4", items: (Array.isArray(d?.items) ? d.items : []).slice(0, 15).map((x) => ({ ex: clip(x?.ex, 30), set: clip(x?.set, 30) || "", tip: clip(x?.tip, 60) || "" })).filter((x) => x.ex) })).filter((d) => d.items.length);
     if (days.length) {
-      const r = await db.from("care_routines").upsert({ member_id: m.id, days, coach, made_on: kstDate(), updated_at: (/* @__PURE__ */ new Date()).toISOString() });
+      const r = await db.from("care_routines").upsert({ member_id: m.id, days, coach, made_on: day, updated_at: (/* @__PURE__ */ new Date()).toISOString() });
       if (r.error) throw r.error;
     }
   }

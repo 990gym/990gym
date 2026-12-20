@@ -1603,7 +1603,7 @@ async function careSheet(x) {
   const F = G.fields, names = G.coaches.map((c) => c.name);
   const me = lastStaff.get();
   const st = { coach: names.includes(me) ? me : (G.pref && names.includes(G.pref) ? G.pref : null), todo: new Set(), pref: G.pref || '', rd: 0,
-    days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
+    day: G.today, days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
   const lb = G.last_body || {};
   const w = document.createElement('div'); w.className = 'cs-w';
   const routineHtml = () => {
@@ -1615,6 +1615,7 @@ async function careSheet(x) {
   };
   const draw = () => {
     w.innerHTML = `<div class="cs"><div class="flex items-start justify-between gap-2"><div><h3>${esc(G.name)}님 · ${esc(G.title)}</h3><div class="sub">${esc(G.sub)}${G.last ? ` · 지난 체크 ${+G.last.day.slice(5, 7)}월 ${+G.last.day.slice(8)}일 ${esc(G.last.coach)} 코치` : ''}</div></div><button class="t-14 t-g shrink-0 whitespace-nowrap" data-x>닫기</button></div>
+      <div class="lb">한 날 <span>· 예전에 한 걸 채울 땐 그날로 바꿔 주세요</span></div><input type="date" class="in" data-day value="${st.day}" max="${G.today}" min="${G.min_day}" style="padding:10px 12px">
       <div class="lb">누가 했나요</div><div>${names.map((n) => `<button class="chip ${st.coach === n ? 'on' : ''}" data-coach="${esc(n)}">${esc(n)}</button>`).join('')}</div>
       <div class="lb">할 일 <span>· 한 것만 눌러 주세요</span></div>${G.todo.map((t) => `<button class="todo ${st.todo.has(t) ? 'on' : ''}" data-todo="${esc(t)}"><i>${st.todo.has(t) ? '✓' : ''}</i>${esc(t)}</button>`).join('')}
       ${F.body ? `<div class="lb">인바디 <span>· 안 했으면 비워 두세요${lb.day ? ` · 지난번 ${+lb.day.slice(5, 7)}월 ${+lb.day.slice(8)}일` : ''}</span></div><div class="b3"><label><small>체중 kg</small><input data-b="w" inputmode="decimal" placeholder="${lb.w || ''}"></label><label><small>골격근 kg</small><input data-b="m" inputmode="decimal" placeholder="${lb.m || ''}"></label><label><small>체지방률 %</small><input data-b="f" inputmode="decimal" placeholder="${lb.f || ''}"></label></div>` : ''}
@@ -1650,12 +1651,14 @@ async function careSheet(x) {
     q('[data-add-ex]').forEach((b) => b.onclick = () => { rgrab(); st.days[st.rd].items.push({ ex: '', set: '', tip: '' }); redraw(); const ins = w.querySelectorAll('[data-ex]'); if (ins.length) ins[ins.length - 1].focus(); });
     q('[data-rm]').forEach((b) => b.onclick = () => { rgrab(); st.days[st.rd].items.splice(+b.dataset.rm, 1); redraw(); });
     q('[data-pref]').forEach((s) => s.onchange = () => { st.pref = s.value; });
+    q('[data-day]').forEach((s) => s.onchange = () => { st.day = s.value || G.today; });
     q('[data-save]').forEach((b) => b.onclick = async () => {
       const err = w.querySelector('[data-err]'), say = (m) => { err.textContent = m; err.classList.toggle('hidden', !m); };
       if (!st.coach) return say('체크한 코치를 골라 주세요');
       rgrab(); grab();
       const v = (k) => (keep[k] || '').trim();
-      const body = { kind: x.kind, week: x.week, month: x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
+      if (st.day > G.today) return say('앞날짜는 고를 수 없어요');
+      const body = { done_on: st.day, kind: x.kind, week: x.week, month: x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
         comment: v('comment'), posture: v('posture'), workout: v('workout'), goal: v('goal'), body: { w: v('bw'), m: v('bm'), f: v('bf') }, pref: st.pref || null };
       if (st.rOpen) body.routine = st.days.map((d) => ({ name: d.name, items: d.items.filter((i) => i.ex.trim()) })).filter((d) => d.items.length);
       if (!body.todo.length && !body.comment) return say('한 일을 하나 이상 누르거나 한마디를 적어 주세요');
