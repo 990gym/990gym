@@ -1,0 +1,721 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+const env = (k) => Deno.env.get(k) || "";
+const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+const PEPPER = env("MEMBER_PEPPER") || env("SUPABASE_SERVICE_ROLE_KEY");
+const SITE = "https://the990.co.kr";
+const PAGE = `${SITE}/mypage.html`;
+const ORIGINS = [SITE, "https://www.the990.co.kr"];
+const DAY = 864e5;
+const LINK_DAYS = 30;
+const DEVICE_DAYS = 90;
+const CODE_MIN = 3;
+const CODE_TRIES = 5;
+const LOCK_MIN = 10;
+const SENDS_PER_PHONE = 5;
+const SENDS_PER_IP = 20;
+const kstDate = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
+const digits = (s) => String(s ?? "").replace(/\D/g, "");
+const isPhone = (p) => /^01[016789]\d{7,8}$/.test(p);
+const phoneForms = (p) => [p, p.length === 11 ? `${p.slice(0, 3)}-${p.slice(3, 7)}-${p.slice(7)}` : `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}`];
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function sha(s) {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+}
+const keyHash = (k) => sha(`990-member|${PEPPER}|${k}`);
+const codeHash = (phone, code) => sha(`990-code|${PEPPER}|${phone}|${code}`);
+function newKey() {
+  const b = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function newCode() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1e6;
+  return String(n).padStart(6, "0");
+}
+function seoul() {
+  const r = env("SB_REGION");
+  return !r || r === "ap-northeast-2";
+}
+function bg(p) {
+  const done = Promise.resolve(p).catch((e) => console.error("member bg", e));
+  const rt = globalThis.EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") rt.waitUntil(done);
+}
+async function log(member_id, action, c, extra = {}) {
+  bg(db.from("member_access_log").insert({ member_id, action, ip: c.ip, ua: c.ua.slice(0, 200), ...extra }));
+}
+async function solapiAuth() {
+  const date = (/* @__PURE__ */ new Date()).toISOString();
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env("SOLAPI_API_SECRET")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(date + salt)));
+  return `HMAC-SHA256 apiKey=${env("SOLAPI_API_KEY")}, date=${date}, salt=${salt}, signature=${sig}`;
+}
+async function sendText(to, text) {
+  if (!seoul()) throw new Error("\uC11C\uC6B8 \uC11C\uBC84\uC5D0\uC11C\uB9CC \uBB38\uC790\uB97C \uBCF4\uB0BC \uC218 \uC788\uC5B4\uC694");
+  const from = digits(env("SOLAPI_FROM"));
+  const type = new TextEncoder().encode(text).length > 90 ? "LMS" : "SMS";
+  const msg = { to, from, text, type };
+  if (type === "LMS") msg.subject = "990\uC9D0";
+  const r = await fetch("https://api.solapi.com/messages/v4/send-many/fast", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: await solapiAuth() },
+    body: JSON.stringify({ messages: [msg] })
+  });
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    throw new Error(j.errorMessage || `\uBB38\uC790 \uBCF4\uB0B4\uAE30 \uC2E4\uD328 (${r.status})`);
+  }
+}
+let kakaoCfg = { at: 0, v: {} };
+async function kakao() {
+  if (Date.now() - kakaoCfg.at > 6e4) {
+    const { data } = await db.from("crm_settings").select("value").eq("key", "member_kakao").maybeSingle();
+    kakaoCfg = { at: Date.now(), v: data?.value || {} };
+  }
+  return kakaoCfg.v;
+}
+async function sendKakao(to, templateId, vars) {
+  if (!seoul()) throw new Error("\uC11C\uC6B8 \uC11C\uBC84\uC5D0\uC11C\uB9CC \uBCF4\uB0BC \uC218 \uC788\uC5B4\uC694");
+  const variables = {};
+  for (const [k, v] of Object.entries(vars)) variables[`#{${k}}`] = v;
+  const msg = { to, from: digits(env("SOLAPI_FROM")), kakaoOptions: { pfId: env("SOLAPI_PFID"), templateId, disableSms: true, variables } };
+  const r = await fetch("https://api.solapi.com/messages/v4/send-many/fast", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: await solapiAuth() },
+    body: JSON.stringify({ messages: [msg] })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.errorMessage || `\uCE74\uCE74\uC624 \uBCF4\uB0B4\uAE30 \uC2E4\uD328 (${r.status})`);
+  const fail = (j.failedMessageList || [])[0];
+  if (fail) throw new Error(fail.statusMessage || "\uCE74\uCE74\uC624 \uBCF4\uB0B4\uAE30 \uC2E4\uD328");
+}
+const NOT_YET = "\uCE74\uCE74\uC624 \uC2B9\uC778 \uC804\uC774\uB77C \uC544\uC9C1 \uBCF4\uB0BC \uC218 \uC5C6\uC5B4\uC694";
+async function makeKey(member_id, kind, by, days) {
+  const k = newKey();
+  const { data, error } = await db.from("member_keys").insert({
+    member_id,
+    kind,
+    key_hash: await keyHash(k),
+    created_by: by,
+    expires_at: new Date(Date.now() + days * DAY).toISOString()
+  }).select("id").single();
+  if (error) throw error;
+  return { key: k, id: data.id };
+}
+async function findKey(k, kind) {
+  if (!k || k.length < 20 || k.length > 64) return null;
+  let q = db.from("member_keys").select("id,member_id,kind,expires_at,revoked_at,use_count").eq("key_hash", await keyHash(k));
+  if (kind) q = q.eq("kind", kind);
+  const { data } = await q.maybeSingle();
+  if (!data || data.revoked_at || Date.parse(data.expires_at) < Date.now()) return null;
+  bg(db.from("member_keys").update({ last_used_at: (/* @__PURE__ */ new Date()).toISOString(), use_count: (data.use_count || 0) + 1 }).eq("id", data.id));
+  return data;
+}
+async function nameOf(id) {
+  const { data } = await db.from("crm_members").select("id,name").eq("id", id).maybeSingle();
+  return data ? { id: data.id, name: data.name } : null;
+}
+async function memberView(id) {
+  const today = kstDate();
+  const monthStart = `${today.slice(0, 7)}-01`;
+  const weekStart = addDays(today, -(((/* @__PURE__ */ new Date(today + "T00:00:00Z")).getUTCDay() + 6) % 7));
+  const since = addDays(weekStart, -7 * 7);
+  const from = since < monthStart ? since : monthStart;
+  const [m, passes, lockers, att, pays, past] = await Promise.all([
+    db.from("crm_members").select("id,name,phone,first_started_on,total_visits,holding,trainer,subscriber_id").eq("id", id).maybeSingle(),
+    db.from("crm_passes").select("product_name,category,status,starts_on,ends_on,remaining_count,total_count,trainer").eq("member_id", id).in("status", ["\uC0AC\uC6A9 \uC911", "\uC608\uC815", "\uD640\uB529"]).order("starts_on"),
+    db.from("crm_locker_assignments").select("locker_no,status,starts_on,ends_on,billing").eq("member_id", id).in("status", ["\uC0AC\uC6A9 \uC911", "\uC608\uC815", "\uD640\uB529"]).order("starts_on"),
+    db.from("crm_attendance").select("checked_at").eq("member_id", id).gte("checked_at", new Date(Date.parse(from + "T00:00:00+09:00")).toISOString()).order("checked_at"),
+    db.from("crm_payments").select("paid_at,item,amount,method").eq("member_id", id).not("sales_excluded", "is", true).order("paid_at", { ascending: false }).limit(12),
+    // 지난 이용권: 끝까지 쓴 것('만료')만. 무효·환불은 뺀다.
+    db.from("crm_passes").select("product_name,starts_on,ends_on,remaining_count,total_count").eq("member_id", id).eq("status", "\uB9CC\uB8CC").order("ends_on", { ascending: false, nullsFirst: false }).limit(30)
+  ]);
+  for (const r of [m, passes, lockers, att, pays, past]) if (r.error) throw r.error;
+  if (!m.data) return null;
+  let sub = null;
+  if (m.data.subscriber_id) {
+    const s = await db.from("subscribers").select("plan,addons,status,next_billing_date,monthly_price,paused_at,pause_from_date").eq("id", m.data.subscriber_id).maybeSingle();
+    if (s.data) {
+      const x = s.data;
+      const paused = x.status === "paused" || x.status === "active" && x.paused_at && (!x.pause_from_date || String(x.pause_from_date).slice(0, 10) <= today);
+      sub = {
+        plan: x.plan,
+        addons: Array.isArray(x.addons) ? x.addons : x.addons ? [x.addons] : [],
+        status: paused ? "\uC26C\uC5B4\uAC00\uAE30" : x.status === "active" ? "\uAD6C\uB3C5 \uC911" : x.status === "payment_failed" ? "\uACB0\uC81C \uD655\uC778 \uD544\uC694" : x.status === "cancelled" ? "\uD574\uC9C0 \uC2E0\uCCAD" : x.status,
+        next: x.next_billing_date,
+        price: x.monthly_price
+      };
+    }
+  }
+  const days = [...new Set((att.data || []).map((a) => kstDate(Date.parse(a.checked_at))))].sort();
+  const weeks = [];
+  for (let i = 7; i >= 0; i--) {
+    const s = addDays(weekStart, -7 * i), e = addDays(s, 6);
+    weeks.push({ from: s, n: days.filter((d) => d >= s && d <= e).length });
+  }
+  return {
+    today,
+    name: m.data.name,
+    phone_last4: digits(m.data.phone).slice(-4) || null,
+    since: m.data.first_started_on,
+    together_days: m.data.first_started_on ? Math.max(0, Math.round((Date.parse(today) - Date.parse(m.data.first_started_on)) / DAY) + 1) : null,
+    total_visits: m.data.total_visits || 0,
+    holding: !!m.data.holding,
+    trainer: m.data.trainer || null,
+    subscription: sub,
+    passes: (passes.data || []).map((p) => ({ name: p.product_name, status: p.status, starts_on: p.starts_on, ends_on: p.ends_on, left: p.remaining_count, total: p.total_count, trainer: p.trainer })),
+    lockers: Object.values(Object.fromEntries((lockers.data || []).map((l) => [l.locker_no, { no: l.locker_no, status: l.status, ends_on: l.ends_on, with_sub: /구독/.test(l.billing || "") }]))),
+    // 같은 락커가 연장으로 두 줄이면 늦게 끝나는 것 하나만
+    attendance: { month: days.filter((d) => d >= monthStart), week_days: days.filter((d) => d >= weekStart), this_week: weeks[7].n, weeks },
+    past: (past.data || []).map((p) => ({ name: p.product_name, starts_on: p.starts_on, ends_on: p.ends_on, left: p.remaining_count, total: p.total_count })),
+    payments: (pays.data || []).map((p) => ({ day: kstDate(Date.parse(p.paid_at)), item: p.item, amount: p.amount, method: p.method }))
+  };
+}
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b instanceof Uint8Array ? b : new Uint8Array(b)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg)));
+}
+function sameStr(a, b) {
+  if (a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+const QR_TTL = 45;
+const qrSig = async (body) => b64u((await hmac(`990-qr|${PEPPER}`, body)).slice(0, 16));
+async function makeQr(member_id) {
+  const body = `${member_id.replace(/-/g, "")}.${Math.floor(Date.now() / 1e3 + QR_TTL).toString(36)}`;
+  return `Q1.${body}.${await qrSig(body)}`;
+}
+async function readQr(q) {
+  const m = /^Q1\.([0-9a-f]{32})\.([0-9a-z]{4,10})\.([A-Za-z0-9_-]{22})$/.exec(String(q || "").trim());
+  if (!m) return { error: "990 \uC785\uC7A5 QR\uC774 \uC544\uB2C8\uC5D0\uC694" };
+  if (!sameStr(m[3], await qrSig(`${m[1]}.${m[2]}`))) return { error: "990 \uC785\uC7A5 QR\uC774 \uC544\uB2C8\uC5D0\uC694" };
+  if (parseInt(m[2], 36) * 1e3 < Date.now()) return { error: "\uC9C0\uB09C QR\uC774\uC5D0\uC694. \uD3F0 \uD654\uBA74\uC758 \uC0C8 QR\uC744 \uBCF4\uC5EC \uC8FC\uC138\uC694" };
+  const h = m[1];
+  return { id: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}` };
+}
+let kioskSecret = { at: 0, v: "" };
+async function isKiosk(t) {
+  if (typeof t !== "string" || !t.startsWith("k2.")) return false;
+  if (!kioskSecret.v || Date.now() - kioskSecret.at > 5 * 6e4) {
+    const { data } = await db.from("crm_settings").select("value").eq("key", "kiosk_secret").maybeSingle();
+    const v = data?.value?.s;
+    if (!v) return false;
+    kioskSecret = { at: Date.now(), v };
+  }
+  const [, p, sig] = t.split(".");
+  if (!p || !sig || !sameStr(sig, b64u(await hmac(kioskSecret.v, p)))) return false;
+  try {
+    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+    return j.scope === "kiosk" && j.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+async function qr(_b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  return [200, { q: await makeQr(k.member_id), ttl: 30 }];
+}
+async function qrFind(b, c) {
+  if (!await isKiosk(b._k)) return [401, { error: "\uC785\uC2E4 \uD0DC\uBE14\uB9BF \uB4F1\uB85D\uC774 \uD544\uC694\uD574\uC694" }];
+  const r = await readQr(b.q);
+  if (r.error) return [400, { error: r.error }];
+  const n = await nameOf(r.id);
+  if (!n) return [404, { error: "\uD68C\uC6D0\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694. \uC778\uD3EC\uC5D0 \uB9D0\uC500\uD574 \uC8FC\uC138\uC694" }];
+  await log(n.id, "qr_in", c);
+  return [200, { id: n.id, name: n.name }];
+}
+const GOOD_MONTH = 8;
+const STEPS = [
+  { key: "first", name: "\uCCAB\uAC78\uC74C", rule: "\uCC98\uC74C 8\uBC88 \uB098\uC624\uAE30", gift: "\uC624\uB9AC\uC5D4\uD14C\uC774\uC158 \uC218\uC5C5 1\uD68C", months: 0 },
+  { key: "habit", name: "\uC2B5\uAD00", rule: "\uB450 \uB2EC \uC5F0\uC18D \uC6D4 8\uBC88 \uC774\uC0C1", gift: "\uC778\uBC14\uB514 \uCE21\uC815\uACFC \uACB0\uACFC \uC0C1\uB2F4", months: 2 },
+  { key: "routine", name: "\uB8E8\uD2F4", rule: "\uC138 \uB2EC \uC5F0\uC18D \uC6D4 8\uBC88 \uC774\uC0C1", gift: "\uCF54\uCE58\uC640 30\uBD84 \uC6B4\uB3D9 \uC0C1\uB2F4", months: 3 },
+  { key: "990", name: "\uD300990", rule: "\uC5EC\uC12F \uB2EC \uC5F0\uC18D \uC6D4 8\uBC88 \uC774\uC0C1", gift: "\uAE08\uC0C9 \uD300990 \uBC30\uC9C0\uC640 \uCE5C\uAD6C 1\uC77C \uBB34\uB8CC \uC774\uC6A9\uAD8C 2\uC7A5", months: 6 }
+];
+const RECORD_FROM = "2026-01";
+const monthAdd = (m, n) => {
+  const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+};
+const monthEnd = (m) => addDays(`${monthAdd(m, 1)}-01`, -1);
+async function history(b, c, known) {
+  const k = known || await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const today = kstDate(), thisM = today.slice(0, 7);
+  const ask = /^\d{4}-\d{2}$/.test(String(b.month || "")) ? String(b.month) : thisM;
+  const month = ask > thisM ? thisM : ask < RECORD_FROM ? RECORD_FROM : ask;
+  const from = monthAdd(thisM, -12) < RECORD_FROM ? RECORD_FROM : monthAdd(thisM, -12);
+  const start = month < from ? month : from;
+  const [m, att, passes] = await Promise.all([
+    db.from("crm_members").select("total_visits,first_started_on").eq("id", k.member_id).maybeSingle(),
+    db.from("crm_attendance").select("checked_at").eq("member_id", k.member_id).gte("checked_at", new Date(Date.parse(`${start}-01T00:00:00+09:00`)).toISOString()).order("checked_at").limit(2e3),
+    db.from("crm_passes").select("id").eq("member_id", k.member_id)
+  ]);
+  for (const r of [m, att, passes]) if (r.error) throw r.error;
+  const ids = (passes.data || []).map((p) => p.id);
+  const holds = ids.length ? await db.from("crm_holds").select("starts_on,ends_on").in("pass_id", ids).gte("ends_on", `${from}-01`) : { data: [], error: null };
+  if (holds.error) throw holds.error;
+  const days = [...new Set((att.data || []).map((a) => kstDate(Date.parse(a.checked_at))))].sort();
+  const months = [];
+  for (let x = from; x <= thisM; x = monthAdd(x, 1)) {
+    const s = `${x}-01`, e = monthEnd(x);
+    const rest = (holds.data || []).reduce((t, h) => {
+      const a = h.starts_on > s ? h.starts_on : s, z = h.ends_on < e ? h.ends_on : e;
+      return a <= z ? t + Math.round((Date.parse(z) - Date.parse(a)) / DAY) + 1 : t;
+    }, 0);
+    months.push({ month: x, n: days.filter((d) => d.startsWith(x)).length, rest: rest >= 7 });
+  }
+  let streak = 0;
+  for (let i = months.length - 2; i >= 0; i--) {
+    const x = months[i];
+    if (x.rest && x.n < GOOD_MONTH) continue;
+    if (x.n >= GOOD_MONTH) streak++;
+    else break;
+  }
+  const cur = months[months.length - 1];
+  const nowStreak = streak + (cur.n >= GOOD_MONTH ? 1 : 0);
+  const firstDone = (m.data?.total_visits || 0) >= GOOD_MONTH || days.length >= GOOD_MONTH;
+  let level = -1;
+  STEPS.forEach((st, i) => {
+    if (st.months === 0 ? firstDone : nowStreak >= st.months) level = i;
+  });
+  const next = STEPS[level + 1] || null;
+  let need = null;
+  if (next) {
+    if (next.months === 0) need = { days: Math.max(0, GOOD_MONTH - (m.data?.total_visits || 0)), months: 0 };
+    else need = { days: Math.max(0, GOOD_MONTH - cur.n), months: Math.max(1, next.months - streak - (cur.n >= GOOD_MONTH ? 1 : 0)) };
+  }
+  const monthDays = days.filter((d) => d.startsWith(month));
+  const times = {};
+  let lastT = 0;
+  for (const a of att.data || []) {
+    const t = Date.parse(a.checked_at), d = kstDate(t);
+    if (!d.startsWith(month)) continue;
+    if (t - lastT < 5 * 6e4) continue;
+    lastT = t;
+    (times[d] ||= []).push(new Date(t + 9 * 36e5).toISOString().slice(11, 16));
+  }
+  const prev = months.find((x) => x.month === monthAdd(month, -1));
+  const weekStart = addDays(today, -(((/* @__PURE__ */ new Date(today + "T00:00:00Z")).getUTCDay() + 6) % 7));
+  let goodWeeks = 0;
+  for (let i = 0; i < 52; i++) {
+    const s = addDays(weekStart, -7 * i), e = addDays(s, 6);
+    const n = days.filter((d) => d >= s && d <= e).length;
+    if (n >= 2) goodWeeks++;
+    else if (i > 0) break;
+  }
+  if (!known) await log(k.member_id, "history", c, { key_id: k.id });
+  return [200, {
+    today,
+    month,
+    record_from: RECORD_FROM,
+    days: monthDays,
+    times,
+    prev_n: prev ? prev.n : null,
+    months,
+    good_weeks: goodWeeks,
+    streak: nowStreak,
+    steps: STEPS.map((st, i) => ({ name: st.name, rule: st.rule, gift: st.gift, state: i <= level ? "done" : i === level + 1 ? "next" : "later" })),
+    level: level >= 0 ? STEPS[level].name : null,
+    next: next ? next.name : null,
+    need
+  }];
+}
+const HOLD_MIN = 7, HOLD_MAX = 90, HOLD_PER_YEAR = 2, HOLD_AHEAD = 30;
+async function holdState(member_id) {
+  const today = kstDate(), year = today.slice(0, 4);
+  const [m, passes, reqs] = await Promise.all([
+    db.from("crm_members").select("id,name,holding,subscriber_id").eq("id", member_id).maybeSingle(),
+    db.from("crm_passes").select("id,product_name,category,status").eq("member_id", member_id),
+    db.from("member_hold_requests").select("id,kind,starts_on,days,reason,status,created_at,decided_at,note").eq("member_id", member_id).order("created_at", { ascending: false }).limit(10)
+  ]);
+  for (const r of [m, passes, reqs]) if (r.error) throw r.error;
+  if (!m.data) return null;
+  const all = passes.data || [];
+  const ids = all.map((p) => p.id);
+  const holds = ids.length ? await db.from("crm_holds").select("starts_on").in("pass_id", ids).gte("starts_on", `${year}-01-01`).lte("starts_on", `${year}-12-31`) : { data: [], error: null };
+  if (holds.error) throw holds.error;
+  let sub = null;
+  if (m.data.subscriber_id) {
+    const s = await db.from("subscribers").select("status,paused_at,pause_from_date").eq("id", m.data.subscriber_id).maybeSingle();
+    sub = s.data;
+  }
+  const subActive = sub && sub.status === "active" && !(sub.paused_at && (!sub.pause_from_date || String(sub.pause_from_date).slice(0, 10) <= today));
+  const usable = all.filter((p) => ["\uC0AC\uC6A9 \uC911", "\uC608\uC815"].includes(p.status) && !/PT/i.test(p.product_name || "") && p.category !== "PT");
+  const subPaused = !!sub && (sub.status === "paused" || sub.status === "active" && !subActive);
+  const kind = subActive || subPaused ? "\uC6D4\uAD6C\uB3C5" : null;
+  const used = new Set((holds.data || []).map((h) => h.starts_on));
+  (reqs.data || []).filter((r) => ["\uB300\uAE30", "\uC2B9\uC778"].includes(r.status) && String(r.starts_on).startsWith(year)).forEach((r) => used.add(r.starts_on));
+  const pending = (reqs.data || []).find((r) => r.status === "\uB300\uAE30") || null;
+  let why = null;
+  if (subPaused || kind && m.data.holding) why = "\uC9C0\uAE08 \uC26C\uC5B4\uAC00\uB294 \uC911\uC774\uC5D0\uC694";
+  else if (!kind) why = usable.length ? "\uAE30\uAC04\uAD8C\uC740 \uD640\uB529\uC744 \uC13C\uD130\uC5D0 \uB530\uB85C \uB9D0\uC500\uD574 \uC8FC\uC138\uC694. \uC571 \uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD\uC740 \uC6D4\uAD6C\uB3C5 \uD68C\uC6D0\uB9CC \uD560 \uC218 \uC788\uC5B4\uC694." : "\uC571 \uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD\uC740 \uC6D4\uAD6C\uB3C5 \uD68C\uC6D0\uB9CC \uD560 \uC218 \uC788\uC5B4\uC694.";
+  else if (pending) why = "\uC2E0\uCCAD\uD55C \uC26C\uC5B4\uAC00\uAE30\uB97C \uC13C\uD130\uC5D0\uC11C \uD655\uC778\uD558\uACE0 \uC788\uC5B4\uC694";
+  else if (used.size >= HOLD_PER_YEAR) why = `\uC62C\uD574 \uC26C\uC5B4\uAC00\uAE30 ${HOLD_PER_YEAR}\uBC88\uC744 \uB2E4 \uC37C\uC5B4\uC694. \uC13C\uD130\uC5D0 \uB9D0\uC500\uD574 \uC8FC\uC138\uC694`;
+  return { m: m.data, kind, used: used.size, pending, why, list: reqs.data || [], today };
+}
+async function holdInfo(_b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const st = await holdState(k.member_id);
+  if (!st) return [404, { error: "\uD68C\uC6D0 \uC815\uBCF4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  return [200, { kind: st.kind, can: !st.why, why: st.why, used: st.used, per_year: HOLD_PER_YEAR, min: HOLD_MIN, max: HOLD_MAX, first: addDays(st.today, 1), last: addDays(st.today, HOLD_AHEAD), list: st.list.map((r) => ({ id: r.id, kind: r.kind, starts_on: r.starts_on, days: r.days, reason: r.reason, status: r.status, note: r.note })) }];
+}
+async function holdRequest(b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const st = await holdState(k.member_id);
+  if (!st) return [404, { error: "\uD68C\uC6D0 \uC815\uBCF4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  if (st.why) return [400, { error: st.why }];
+  const days = Math.round(Number(b.days));
+  if (!(days >= HOLD_MIN && days <= HOLD_MAX)) return [400, { error: `\uC26C\uC5B4\uAC00\uAE30\uB294 ${HOLD_MIN}\uC77C\uBD80\uD130 ${HOLD_MAX}\uC77C\uAE4C\uC9C0\uC608\uC694` }];
+  const start = String(b.starts_on || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || start < addDays(st.today, 1) || start > addDays(st.today, HOLD_AHEAD)) return [400, { error: `\uC2DC\uC791\uC77C\uC740 \uB0B4\uC77C\uBD80\uD130 ${HOLD_AHEAD}\uC77C \uC548\uC5D0\uC11C \uACE8\uB77C \uC8FC\uC138\uC694` }];
+  const reason = String(b.reason || "").trim().slice(0, 100) || null;
+  const { data, error } = await db.from("member_hold_requests").insert({ member_id: k.member_id, kind: st.kind, starts_on: start, days, reason }).select("id").single();
+  if (error) throw error;
+  const end = addDays(start, days - 1);
+  await db.from("crm_events").insert({ member_id: k.member_id, kind: "\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD", body: `\uD68C\uC6D0 \uC571\uC5D0\uC11C \uC2E0\uCCAD \xB7 ${start.slice(5).replace("-", ".")} ~ ${end.slice(5).replace("-", ".")} (${days}\uC77C, ${st.kind})${reason ? ` \xB7 ${reason}` : ""}`, staff_name: "\uD68C\uC6D0 \uC571" });
+  await log(k.member_id, "hold_request", c, { key_id: k.id });
+  return [200, { ok: true, id: data.id }];
+}
+async function holdCancel(b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const { data, error } = await db.from("member_hold_requests").update({ status: "\uCDE8\uC18C", decided_at: (/* @__PURE__ */ new Date()).toISOString(), decided_by: "\uD68C\uC6D0" }).eq("id", b.id).eq("member_id", k.member_id).eq("status", "\uB300\uAE30").select("id");
+  if (error) throw error;
+  if (!data || !data.length) return [400, { error: "\uC774\uBBF8 \uC13C\uD130\uC5D0\uC11C \uCC98\uB9AC\uD588\uC5B4\uC694" }];
+  await db.from("crm_events").insert({ member_id: k.member_id, kind: "\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD", body: "\uD68C\uC6D0\uC774 \uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD\uC744 \uCDE8\uC18C\uD588\uC5B4\uC694", staff_name: "\uD68C\uC6D0 \uC571" });
+  await log(k.member_id, "hold_cancel", c, { key_id: k.id });
+  return [200, { ok: true }];
+}
+async function linkLogin(b, c) {
+  const k = await findKey(String(b.k || ""), "link");
+  if (!k) return [401, { error: "\uB9C1\uD06C\uAC00 \uC624\uB798\uB410\uAC70\uB098 \uB04A\uACBC\uC5B4\uC694. \uD734\uB300\uD3F0 \uBC88\uD638\uB85C \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694." }];
+  const d = await makeKey(k.member_id, "device", "link", DEVICE_DAYS);
+  await log(k.member_id, "login_link", c, { key_id: d.id });
+  return [200, { accounts: [{ ...await nameOf(k.member_id), token: d.key }] }];
+}
+async function sendCode(b, c) {
+  const phone = digits(b.phone);
+  if (!isPhone(phone)) return [400, { error: "\uD734\uB300\uD3F0 \uBC88\uD638\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694" }];
+  const dayAgo = new Date(Date.now() - DAY).toISOString();
+  const [byPhone, byIp, recent] = await Promise.all([
+    db.from("member_codes").select("id", { count: "exact", head: true }).eq("phone", phone).gte("created_at", dayAgo),
+    db.from("member_codes").select("id", { count: "exact", head: true }).eq("ip", c.ip).gte("created_at", dayAgo),
+    db.from("member_codes").select("created_at,tries").eq("phone", phone).order("created_at", { ascending: false }).limit(1).maybeSingle()
+  ]);
+  if ((byPhone.count || 0) >= SENDS_PER_PHONE || (byIp.count || 0) >= SENDS_PER_IP) return [429, { error: "\uC624\uB298\uC740 \uC778\uC99D \uBB38\uC790\uB97C \uB354 \uBCF4\uB0BC \uC218 \uC5C6\uC5B4\uC694. \uC13C\uD130\uC5D0 \uB9D0\uC500\uD574 \uC8FC\uC138\uC694." }];
+  if (recent.data) {
+    const ago = Date.now() - Date.parse(recent.data.created_at);
+    if (ago < 3e4) return [429, { error: "\uC7A0\uC2DC \uB4A4\uC5D0 \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694" }];
+    if (recent.data.tries >= CODE_TRIES && ago < LOCK_MIN * 6e4) return [429, { error: `${LOCK_MIN}\uBD84 \uB4A4\uC5D0 \uB2E4\uC2DC \uD574 \uC8FC\uC138\uC694` }];
+  }
+  const { data: ms } = await db.from("crm_members").select("id").in("phone", phoneForms(phone)).limit(1);
+  const code = newCode();
+  const row = { phone, code_hash: await codeHash(phone, code), ip: c.ip, expires_at: new Date(Date.now() + CODE_MIN * 6e4).toISOString() };
+  if (!ms || !ms.length) {
+    await db.from("member_codes").insert({ ...row, code_hash: await codeHash(phone, newCode() + "x"), expires_at: (/* @__PURE__ */ new Date()).toISOString() });
+    return [404, { error: "\uB4F1\uB85D\uB41C \uBC88\uD638\uAC00 \uC544\uB2C8\uC5D0\uC694. 990\uC5D0 \uB4F1\uB85D\uD55C \uD734\uB300\uD3F0 \uBC88\uD638\uB97C \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694." }];
+  }
+  const tplCode = (await kakao()).code;
+  if (!tplCode) return [503, { error: `${NOT_YET}. \uC13C\uD130\uC5D0\uC11C \uB9C1\uD06C\uB97C \uBC1B\uC544 \uC8FC\uC138\uC694.` }];
+  await db.from("member_codes").insert(row);
+  await sendKakao(phone, tplCode, { "\uC778\uC99D\uBC88\uD638": code });
+  return [200, { ok: true }];
+}
+async function verifyCode(b, c) {
+  const phone = digits(b.phone), code = digits(b.code);
+  if (!isPhone(phone) || code.length !== 6) return [400, { error: "\uC778\uC99D\uBC88\uD638 6\uC790\uB9AC\uB97C \uB123\uC5B4 \uC8FC\uC138\uC694" }];
+  const { data: row } = await db.from("member_codes").select("id,code_hash,expires_at,tries,used_at,created_at").eq("phone", phone).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!row || row.used_at || Date.parse(row.expires_at) < Date.now()) return [400, { error: "\uC778\uC99D\uBC88\uD638\uAC00 \uC9C0\uB0AC\uC5B4\uC694. \uB2E4\uC2DC \uBC1B\uC544 \uC8FC\uC138\uC694." }];
+  if (row.tries >= CODE_TRIES) return [429, { error: `${LOCK_MIN}\uBD84 \uB4A4\uC5D0 \uB2E4\uC2DC \uD574 \uC8FC\uC138\uC694` }];
+  if (row.code_hash !== await codeHash(phone, code)) {
+    await db.from("member_codes").update({ tries: row.tries + 1 }).eq("id", row.id);
+    const left = CODE_TRIES - row.tries - 1;
+    return [400, { error: left > 0 ? `\uC778\uC99D\uBC88\uD638\uAC00 \uB9DE\uC9C0 \uC54A\uC544\uC694 (${left}\uBC88 \uB0A8\uC74C)` : `${LOCK_MIN}\uBD84 \uB4A4\uC5D0 \uB2E4\uC2DC \uD574 \uC8FC\uC138\uC694` }];
+  }
+  await db.from("member_codes").update({ used_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", row.id);
+  const { data: ms } = await db.from("crm_members").select("id,name,stage").in("phone", phoneForms(phone)).order("created_at");
+  if (!ms || !ms.length) return [404, { error: "\uC774 \uBC88\uD638\uB85C \uB4F1\uB85D\uB41C \uD68C\uC6D0\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694. \uC13C\uD130\uC5D0 \uB9D0\uC500\uD574 \uC8FC\uC138\uC694." }];
+  const accounts = [];
+  for (const m of ms) {
+    const d = await makeKey(m.id, "device", "sms", DEVICE_DAYS);
+    await log(m.id, "login_sms", c, { key_id: d.id });
+    accounts.push({ id: m.id, name: m.name, token: d.key });
+  }
+  return [200, { accounts }];
+}
+async function me(_b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const v = await memberView(k.member_id);
+  if (!v) return [404, { error: "\uD68C\uC6D0 \uC815\uBCF4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  await log(k.member_id, "open", c, { key_id: k.id });
+  return [200, v];
+}
+async function home(b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const [v, h] = await Promise.all([memberView(k.member_id), history(b, c, k)]);
+  if (!v) return [404, { error: "\uD68C\uC6D0 \uC815\uBCF4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  await log(k.member_id, "open", c, { key_id: k.id });
+  return [200, { ...v, history: h[0] === 200 ? h[1] : null }];
+}
+async function lockerCode(b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "\uB2E4\uC2DC \uB4E4\uC5B4\uC640 \uC8FC\uC138\uC694" }];
+  const no = Number(b.no);
+  const { data: a } = await db.from("crm_locker_assignments").select("locker_no,lock_code").eq("member_id", k.member_id).eq("locker_no", no).in("status", ["\uC0AC\uC6A9 \uC911", "\uC608\uC815", "\uD640\uB529"]).order("starts_on").limit(1).maybeSingle();
+  if (!a) return [404, { error: "\uB77D\uCEE4 \uC815\uBCF4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  let code = a.lock_code;
+  if (!code) {
+    const { data: l } = await db.from("crm_lockers").select("lock_code").eq("number", no).maybeSingle();
+    code = l?.lock_code || null;
+  }
+  await log(k.member_id, "locker_code", c, { key_id: k.id });
+  return [200, { no, code: code || null }];
+}
+async function logout(_b, c) {
+  const k = await findKey(c.auth, "device");
+  if (k) {
+    await db.from("member_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", k.id);
+    await log(k.member_id, "logout", c, { key_id: k.id });
+  }
+  return [200, { ok: true }];
+}
+async function staffOf(c) {
+  if (!c.auth) return null;
+  const r = await fetch(`${env("SUPABASE_URL")}/functions/v1/crm`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${c.auth}` },
+    body: JSON.stringify({ action: "viewMe" })
+  }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => null);
+  if (!j || j.view) return null;
+  return { name: (b) => String(b.staff || j.name || "\uC9C1\uC6D0").slice(0, 20) };
+}
+async function staffLink(b, c) {
+  const s = await staffOf(c);
+  if (!s) return [401, { error: "990crm \uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694" }];
+  const { data: m } = await db.from("crm_members").select("id,name,phone").eq("id", b.member_id).maybeSingle();
+  if (!m) return [404, { error: "\uD68C\uC6D0\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
+  const by = s.name(b);
+  await db.from("member_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("member_id", m.id).eq("kind", "link").is("revoked_at", null);
+  const k = await makeKey(m.id, "link", by, LINK_DAYS);
+  const url = `${PAGE}#k=${k.key}`;
+  await log(m.id, "link_made", c, { key_id: k.id, by_staff: by });
+  if (b.send) {
+    const phone = digits(m.phone);
+    if (!isPhone(phone)) return [400, { error: "\uC774 \uD68C\uC6D0\uC758 \uD734\uB300\uD3F0 \uBC88\uD638\uAC00 \uC5C6\uC5B4\uC694", url }];
+    const tpl = (await kakao()).link;
+    if (!tpl) return [503, { error: `${NOT_YET}. \uB9C1\uD06C\uB97C \uBCF5\uC0AC\uD574\uC11C \uBCF4\uB0B4 \uC8FC\uC138\uC694.`, url }];
+    await sendKakao(phone, tpl, { "\uC774\uB984": m.name, "\uC5F4\uC1E0": k.key });
+    await log(m.id, "link_sent", c, { key_id: k.id, by_staff: by });
+  }
+  return [200, { url, sent: !!b.send, expires_in_days: LINK_DAYS }];
+}
+async function staffRevoke(b, c) {
+  const s = await staffOf(c);
+  if (!s) return [401, { error: "990crm \uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694" }];
+  const { data, error } = await db.from("member_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("member_id", b.member_id).is("revoked_at", null).select("id");
+  if (error) throw error;
+  await log(b.member_id, "revoked", c, { by_staff: s.name(b) });
+  return [200, { revoked: (data || []).length }];
+}
+async function staffLog(b, c) {
+  const s = await staffOf(c);
+  if (!s) return [401, { error: "990crm \uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694" }];
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const [logs, keys] = await Promise.all([
+    db.from("member_access_log").select("action,at,by_staff,ua").eq("member_id", b.member_id).order("at", { ascending: false }).limit(20),
+    db.from("member_keys").select("kind,created_at,expires_at,last_used_at,created_by").eq("member_id", b.member_id).is("revoked_at", null).gt("expires_at", now)
+  ]);
+  if (logs.error) throw logs.error;
+  const word = { open: "\uC5F4\uC5B4 \uBD04", login_link: "\uB9C1\uD06C\uB85C \uB4E4\uC5B4\uC634", login_sms: "\uBB38\uC790 \uC778\uC99D\uC73C\uB85C \uB4E4\uC5B4\uC634", locker_code: "\uB77D\uCEE4 \uBE44\uBC00\uBC88\uD638 \uBD04", logout: "\uB85C\uADF8\uC544\uC6C3", link_made: "\uB9C1\uD06C \uB9CC\uB4E6", link_sent: "\uB9C1\uD06C \uCE74\uD1A1 \uBCF4\uB0C4", revoked: "\uBAA8\uB4E0 \uC5F0\uACB0 \uB04A\uC74C", qr_in: "QR\uB85C \uC785\uC7A5", history: "\uCD9C\uC11D \uAE30\uB85D \uBD04", hold_request: "\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD", hold_cancel: "\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD \uCDE8\uC18C", hold_ok: "\uC26C\uC5B4\uAC00\uAE30 \uD655\uC778", hold_no: "\uC26C\uC5B4\uAC00\uAE30 \uAC70\uC808" };
+  return [200, {
+    open_links: (keys.data || []).filter((k) => k.kind === "link").length,
+    open_devices: (keys.data || []).filter((k) => k.kind === "device").length,
+    log: (logs.data || []).map((l) => ({ at: l.at, what: word[l.action] || l.action, by: l.by_staff || null, phone_app: /iPhone|Android/i.test(l.ua || "") }))
+  }];
+}
+async function staffHolds(_b, c) {
+  const s = await staffOf(c);
+  if (!s) return [401, { error: "990crm \uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694" }];
+  const { data, error } = await db.from("member_hold_requests").select("id,member_id,kind,starts_on,days,reason,created_at").eq("status", "\uB300\uAE30").order("created_at").limit(50);
+  if (error) throw error;
+  const ids = [...new Set((data || []).map((r) => r.member_id))];
+  const ms = ids.length ? await db.from("crm_members").select("id,name,phone").in("id", ids) : { data: [] };
+  const by = Object.fromEntries((ms.data || []).map((m) => [m.id, m]));
+  return [200, { list: (data || []).map((r) => ({ ...r, name: by[r.member_id]?.name || "?", phone: by[r.member_id]?.phone || null })) }];
+}
+async function staffHoldDecide(b, c) {
+  const s = await staffOf(c);
+  if (!s) return [401, { error: "990crm \uB85C\uADF8\uC778\uC774 \uD544\uC694\uD574\uC694" }];
+  const ok = !!b.ok, by = s.name(b), note = String(b.note || "").trim().slice(0, 100) || null;
+  const { data, error } = await db.from("member_hold_requests").update({ status: ok ? "\uC2B9\uC778" : "\uAC70\uC808", decided_at: (/* @__PURE__ */ new Date()).toISOString(), decided_by: by, note }).eq("id", b.id).eq("status", "\uB300\uAE30").select("member_id,starts_on,days");
+  if (error) throw error;
+  if (!data || !data.length) return [400, { error: "\uC774\uBBF8 \uCC98\uB9AC\uB41C \uC2E0\uCCAD\uC774\uC5D0\uC694" }];
+  const r = data[0];
+  await db.from("crm_events").insert({ member_id: r.member_id, kind: "\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD", body: ok ? `\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD \uD655\uC778 (${r.days}\uC77C)` : `\uC26C\uC5B4\uAC00\uAE30 \uC2E0\uCCAD \uAC70\uC808${note ? ` \xB7 ${note}` : ""}`, staff_name: by });
+  await log(r.member_id, ok ? "hold_ok" : "hold_no", c, { by_staff: by });
+  return [200, { ok: true }];
+}
+const AUTO_BACK = 3;
+const AUTO_MAX = 20;
+const OPEN_MIN = 6 * 60, CLOSE_MIN = 23 * 60 + 30;
+function dueAt(createdIso) {
+  const t = Date.parse(createdIso);
+  const k = new Date(t + 9 * 36e5);
+  const min = k.getUTCHours() * 60 + k.getUTCMinutes();
+  if (min >= OPEN_MIN && min < CLOSE_MIN) return t;
+  const day = k.toISOString().slice(0, 10);
+  const d = min < OPEN_MIN ? day : addDays(day, 1);
+  return Date.parse(d + "T09:00:00+09:00");
+}
+async function cronOk(key) {
+  const { data } = await db.from("admin_settings").select("value").eq("key", "cron_secret").maybeSingle();
+  const want = data?.value ? String(data.value.k || data.value) : "";
+  return !!want && typeof key === "string" && sameStr(want, key);
+}
+const BACK_GAP = 14;
+const RETURN_BACK = ["\uC5B4\uB4DC\uBBFC \uBCF5\uAD6C", "\uD648\uD398\uC774\uC9C0 \uC7AC\uAC00\uC785"];
+const RETURN_SKIP = ["\uACB0\uC81C\uC2E4\uD328 \uD6C4 \uC7AC\uAC1C", "\uC26C\uC5B4\uAC00\uAE30 \uD6C4 \uC7AC\uC2DC\uC791"];
+async function autoTargets(today, startFrom) {
+  const since = addDays(today, -AUTO_BACK);
+  const backTo = new Date(Date.parse(since + "T00:00:00+09:00")).toISOString();
+  const from = startFrom && startFrom > backTo ? startFrom : backTo;
+  const { data: ps, error } = await db.from("crm_passes").select("id,member_id,category,product_name,status,starts_on,registered_on,created_at").gte("created_at", from).gte("registered_on", since).lte("registered_on", today).in("status", ["\uC0AC\uC6A9 \uC911", "\uC608\uC815", "\uD640\uB529"]).not("category", "in", '("\uBD80\uAC00","\uCCB4\uD5D8","\uC774\uC804 \uC0C1\uD488")');
+  if (error) throw error;
+  const fresh = (ps || []).filter((p) => !/체험/.test(p.product_name || ""));
+  const ids = [...new Set(fresh.map((p) => p.member_id))];
+  if (!ids.length) return [];
+  const evFrom = new Date(Date.parse(from) - DAY).toISOString();
+  const [ms, olds, sent, evs] = await Promise.all([
+    db.from("crm_members").select("id,name,phone").in("id", ids),
+    db.from("crm_passes").select("id,member_id,category,product_name,ends_on,created_at").in("member_id", ids).not("category", "in", '("\uBD80\uAC00","\uCCB4\uD5D8")'),
+    db.from("member_access_log").select("member_id").in("member_id", ids).eq("action", "link_sent").gte("at", new Date(Date.now() - LINK_DAYS * DAY).toISOString()),
+    db.from("subscription_events").select("subscriber_id,note,occurred_at").eq("event_type", "return").gte("occurred_at", evFrom)
+  ]);
+  for (const r of [ms, olds, sent, evs]) if (r.error) throw r.error;
+  const subIds = [...new Set((evs.data || []).map((e) => e.subscriber_id))];
+  const subs = subIds.length ? await db.from("subscribers").select("id,phone").in("id", subIds) : { data: [], error: null };
+  if (subs.error) throw subs.error;
+  const subPhone = new Map((subs.data || []).map((x) => [String(x.id), digits(x.phone)]));
+  const got = new Set((sent.data || []).map((x) => x.member_id));
+  const out = [];
+  for (const m of ms.data || []) {
+    if (got.has(m.id) || !isPhone(digits(m.phone))) continue;
+    const mine = fresh.filter((p) => p.member_id === m.id);
+    const firstAt = mine.map((p) => p.created_at).sort()[0];
+    const firstDay = mine.map((p) => p.registered_on || p.starts_on).sort()[0];
+    const t0 = Date.parse(firstAt);
+    const ev = (evs.data || []).filter((e) => subPhone.get(String(e.subscriber_id)) === digits(m.phone) && Math.abs(Date.parse(e.occurred_at) - t0) < DAY).map((e) => e.note || "");
+    if (ev.some((n) => RETURN_SKIP.includes(n)) && !ev.some((n) => RETURN_BACK.includes(n))) continue;
+    let kind = "link";
+    if (ev.some((n) => RETURN_BACK.includes(n))) kind = "back";
+    else {
+      const freshIds = new Set(mine.map((p) => p.id));
+      const before = (olds.data || []).filter((o) => o.member_id === m.id && !freshIds.has(o.id) && o.created_at < firstAt && !/체험/.test(o.product_name || ""));
+      const lastEnd = before.map((o) => o.ends_on).filter(Boolean).sort().pop();
+      if (lastEnd) {
+        const onlySub = mine.every((p) => p.category === "\uC6D4\uAD6C\uB3C5");
+        const firstStart = mine.map((p) => p.starts_on).sort()[0];
+        const renew = onlySub && before.some((o) => o.category === "\uC6D4\uAD6C\uB3C5" && o.ends_on && o.ends_on >= addDays(firstStart, -14) && o.ends_on < firstStart);
+        if (renew) continue;
+        if (lastEnd < addDays(firstDay, -BACK_GAP)) kind = "back";
+      }
+    }
+    if (dueAt(firstAt) > Date.now()) continue;
+    out.push({ ...m, kind });
+  }
+  return out.slice(0, AUTO_MAX);
+}
+async function cron(b, c) {
+  if (!await cronOk(b.key)) return [401, { error: "unauthorized" }];
+  if (b.job !== "tick") return [400, { error: "\uC54C \uC218 \uC5C6\uB294 \uC791\uC5C5" }];
+  const cfg = await kakao();
+  if (!cfg.auto || !cfg.link || !cfg.auto_from) return [200, { skipped: "\uAEBC\uC9D0" }];
+  if (!seoul()) return [200, { skipped: "\uC11C\uC6B8 \uC11C\uBC84 \uC544\uB2D8" }];
+  const k = new Date(Date.now() + 9 * 36e5);
+  const nowMin = k.getUTCHours() * 60 + k.getUTCMinutes();
+  if (nowMin < OPEN_MIN || nowMin >= CLOSE_MIN + 15) return [200, { skipped: "\uBCF4\uB0B4\uB294 \uC2DC\uAC04 \uC544\uB2D8" }];
+  const list = await autoTargets(kstDate(), new Date(cfg.auto_from).toISOString());
+  let sent = 0;
+  const fail = [];
+  for (const m of list) {
+    try {
+      await db.from("member_keys").update({ revoked_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("member_id", m.id).eq("kind", "link").is("revoked_at", null);
+      const k2 = await makeKey(m.id, "link", "\uC790\uB3D9", LINK_DAYS);
+      const tpl = m.kind === "back" && cfg.back ? cfg.back : cfg.link;
+      await sendKakao(digits(m.phone), tpl, { "\uC774\uB984": m.name, "\uC5F4\uC1E0": k2.key });
+      await log(m.id, "link_sent", c, { key_id: k2.id, by_staff: m.kind === "back" ? "\uC790\uB3D9(\uBCF5\uADC0)" : "\uC790\uB3D9(\uB4F1\uB85D)" });
+      sent++;
+    } catch (e) {
+      console.error("member auto", m.id, e);
+      fail.push(m.id);
+    }
+  }
+  return [200, { checked: list.length, sent, fail: fail.length }];
+}
+const ACTIONS = {
+  linkLogin,
+  sendCode,
+  verifyCode,
+  me,
+  lockerCode,
+  logout,
+  staffLink,
+  staffRevoke,
+  staffLog,
+  home,
+  qr,
+  qrFind,
+  history,
+  holdInfo,
+  holdRequest,
+  holdCancel,
+  staffHolds,
+  staffHoldDecide,
+  cron
+};
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") || "";
+  const h = new Headers({
+    "Access-Control-Allow-Origin": ORIGINS.includes(origin) ? origin : ORIGINS[0],
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-region",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
+    "Content-Type": "application/json; charset=utf-8"
+  });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (req.method !== "POST") return new Response(JSON.stringify({ error: "POST\uB9CC \uBC1B\uC544\uC694" }), { status: 405, headers: h });
+  let b = {};
+  try {
+    b = await req.json();
+  } catch {
+  }
+  const fn = ACTIONS[b.action];
+  if (!fn) return new Response(JSON.stringify({ error: "\uC54C \uC218 \uC5C6\uB294 \uC694\uCCAD" }), { status: 400, headers: h });
+  const a = req.headers.get("authorization") || "";
+  const c = {
+    ip: (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?",
+    ua: req.headers.get("user-agent") || "",
+    // 회원 화면은 열쇠를 본문(_t)에 담아 보낸다: 그래야 브라우저가 매번 사전 확인 요청을 안 보낸다
+    auth: a.startsWith("Bearer ") ? a.slice(7) : typeof b._t === "string" && b._t ? b._t : null
+  };
+  try {
+    const [status, body] = await fn(b, c);
+    return new Response(JSON.stringify(body), { status, headers: h });
+  } catch (e) {
+    console.error("member", b.action, e);
+    return new Response(JSON.stringify({ error: "\uC7A0\uC2DC \uB4A4\uC5D0 \uB2E4\uC2DC \uD574 \uC8FC\uC138\uC694" }), { status: 500, headers: h });
+  }
+});

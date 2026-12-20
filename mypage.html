@@ -168,6 +168,48 @@ details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::
 .st{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;background:#F3F4F7;color:#4A505B;white-space:nowrap}
 .st.wait{background:#FFF1EB;color:#D9531E}.st.ok{background:#EEF3FD;color:#2B5FC7}
 .load{text-align:center;color:#8A909B;padding:80px 0;font-size:15px}
+
+/* ── 스탠다드 케어 ── */
+.care{cursor:pointer}
+.care .ch{display:flex;align-items:center;gap:8px}
+.cbadge{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:#FFF1EB;color:#C2410C;font-size:12px;font-weight:800}
+.care .wk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.care .w{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px 10px;border-radius:16px;background:#F5F6F8}
+.care .w i{font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E6E9EE;color:#A4A9B3;font-size:13px;font-weight:800}
+.care .w b{font-size:13px;font-weight:700;color:#8A909B}
+.care .w small{font-size:11.5px;color:#A4A9B3;font-weight:600}
+.care .w.done{background:#FFF4EF}.care .w.done i{background:#FF6A3D;color:#fff}.care .w.done b{color:#0E1116}.care .w.done small{color:#C2410C}
+.care .w.now{background:#fff;box-shadow:inset 0 0 0 2px #FF6A3D}.care .w.now i{background:#fff;color:#FF6A3D;box-shadow:inset 0 0 0 2px #FF6A3D}.care .w.now b{color:#0E1116}.care .w.now small{color:#FF6A3D}
+.cmt{display:flex;gap:10px;margin-top:14px;padding:13px 14px;border-radius:16px;background:#FFF8F5}
+.cmt .av{flex:none;width:30px;height:30px;border-radius:50%;background:#FF6A3D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.cmt b{font-size:13px;font-weight:700;color:#7A808C}.cmt p{margin:3px 0 0;font-size:14.5px;line-height:1.55;color:#0E1116}
+.cfoot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:13px;border-top:1px solid #F0F1F4;font-size:14px;color:#4A505B;font-weight:600}
+.goal{margin-top:6px;font-size:20px;font-weight:800;letter-spacing:-0.5px;line-height:1.4}
+.goal:before{content:'“';color:#FF6A3D}.goal:after{content:'”';color:#FF6A3D}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.cbtns button{height:46px;border:0;border-radius:14px;background:#F3F4F7;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;font-size:15px;font-weight:700;color:#4A505B;padding:6px 2px;cursor:pointer;margin-bottom:6px}
+.rtabs{display:flex;gap:6px;margin-bottom:6px}
+.rtabs button{flex:1;height:40px;border:0;border-radius:12px;background:#F3F4F7;font-size:14px;font-weight:700;color:#7A808C;cursor:pointer}
+.rtabs button.on{background:#0E1116;color:#fff}
+.rx{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-bottom:1px solid #F0F1F4;font-size:15px}
+.rx:last-child{border-bottom:0}.rx b{font-weight:700}.rx small{display:block;font-size:12.5px;color:#8A909B;margin-top:2px}
+.rx span{font-size:14px;font-weight:700;color:#2B5FC7;white-space:nowrap}
+.body3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.body3 div{background:#F5F6F8;border-radius:16px;padding:12px}
+.body3 span{font-size:12px;color:#7A808C;font-weight:500}.body3 b{display:block;font-size:18px;font-weight:800;margin-top:3px;letter-spacing:-0.3px}
+.body3 em{font-style:normal;font-size:12px;font-weight:700}.body3 em.dn{color:#2B5FC7}.body3 em.up{color:#1F8A55}
+.kv{margin-top:14px}.kv .k{font-size:13px;color:#7A808C;font-weight:600}.kv p{margin:4px 0 0;font-size:15px;line-height:1.6;white-space:pre-line}
+.goalbox{margin-top:16px;padding:14px 16px;border-radius:16px;background:#FFF4EF}
+.goalbox .k{font-size:12.5px;font-weight:800;color:#C2410C}.goalbox p{margin:4px 0 0;font-size:17px;font-weight:800;line-height:1.45}
+.hist .li{align-items:flex-start;padding:13px 0}.hist .li p{margin:4px 0 0;font-size:14px;line-height:1.55;color:#4A505B}
+/* 달력: 코치 체크한 날 */
+.cal i{position:relative}
+.cal i.ck:after{content:'';position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#FF6A3D;box-shadow:0 0 0 2px #fff}
+.legend{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:12px;color:#7A808C;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ckline{margin-top:10px;padding:12px 14px;border-radius:14px;background:#FFF4EF;font-size:14px;line-height:1.55;color:#0E1116}
+.ckline .k{font-size:12.5px;font-weight:800;color:#C2410C}
 </style>
 </head>
 <body>
@@ -375,6 +417,7 @@ function render(v, a) {
 
   // ── 홈 ──
   let h = `<div class="pass slim" data-go="pass"><div class="wm">990</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div><div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div></div><svg class="ico" width="22" height="22" viewBox="0 0 24 24" style="opacity:.8;flex:none"><path d="M9 6l6 6-6 6"/></svg></div>`;
+  h += careCard(v);
   const ws = v.attendance.weeks[7].from, names = ['월', '화', '수', '목', '금', '토', '일'];
   const set = new Set(v.attendance.week_days || []);
   const daysHtml = names.map((n, i) => {
@@ -383,7 +426,7 @@ function render(v, a) {
   }).join('');
   h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><div class="lab">이번 주</div><div class="big">${v.attendance.this_week}번 왔어요</div></div><span class="lab">이번 달 ${v.attendance.month.length}번</span></div>
     <div class="days">${daysHtml}</div></div>`;
-  h += `<div class="sec"><h2>출석 기록</h2><span>파란 날을 누르면 온 시각</span></div><div id="rec"><div class="load">불러오는 중…</div></div>`;
+  h += `<div class="sec"><h2>출석 기록</h2><span>${v.care ? '날짜를 누르면 온 시각·코치 한마디' : '파란 날을 누르면 온 시각'}</span></div><div id="rec"><div class="load">불러오는 중…</div></div>`;
   h += `<div class="note" id="a2hs">${/iPhone|iPad/.test(navigator.userAgent) ? 'Safari 아래 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.' : '브라우저 메뉴 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.'}</div>`;
 
   // ── 이용권 ──
@@ -441,7 +484,7 @@ function render(v, a) {
   m += `<div class="li" data-logout style="cursor:pointer;color:#E5484D"><b>이 휴대폰에서 로그아웃</b></div></div>`;
   m += `<p class="hint" style="text-align:center">바꾸고 싶은 내용은 센터에 말씀해 주세요.</p>`;
 
-  $('home').innerHTML = `<div data-panel="home">${h}</div><div data-panel="tog" class="hide"><div class="ttl">같이 운동<span class="soon">준비 중</span></div><div class="card tog"><div class="o"><svg class="ico" width="26" height="26" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg></div><p>990 회원끼리 시간대를 맞춰 같이 운동하는 곳이에요. 지금 만들고 있어요.</p><ul><li>오늘 갈 시간대와 운동 부위 올리기<small>같은 시간대에 올린 분들과 묶여요</small></li><li>다른 회원 모임에 같이하기<small>회원끼리 모이는 건 무료예요</small></li><li>센터가 한가한 시간 보기<small>실제 출석 기록으로 보여 드려요</small></li></ul></div></div><div data-panel="pass" class="hide">${p}</div><div data-panel="my" class="hide">${m}</div>`;
+  $('home').innerHTML = `<div data-panel="home">${h}</div><div data-panel="tog" class="hide"><div class="ttl">같이 운동<span class="soon">준비 중</span></div><div class="card tog"><div class="o"><svg class="ico" width="26" height="26" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.6c2.6.2 4.5 2.2 4.5 5"/></svg></div><p>990 회원끼리 시간대를 맞춰 같이 운동하는 곳이에요. 지금 만들고 있어요.</p><ul><li>오늘 갈 시간대와 운동 부위 올리기<small>같은 시간대에 올린 분들과 묶여요</small></li><li>다른 회원 모임에 같이하기<small>회원끼리 모이는 건 무료예요</small></li><li>센터가 한가한 시간 보기<small>실제 출석 기록으로 보여 드려요</small></li></ul></div></div><div data-panel="pass" class="hide">${p}</div><div data-panel="care" class="hide">${carePage(v)}</div><div data-panel="my" class="hide">${m}</div>`;
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('a2hs').classList.add('hide');
 
   const home = $('home');
@@ -451,6 +494,7 @@ function render(v, a) {
     // MY의 '다음 단계' → 홈의 꾸준함 단계를 펼쳐서 보여 준다
     tab('home'); const d = document.querySelector('details.stepd'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
   });
+  careBind(home);
   home.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => { S.cur = b.dataset.acc; save(S); openHome(); });
   home.querySelector('[data-logout]').onclick = () => $('logout-btn').click();
   const ac = $('addr-copy'); if (ac) ac.onclick = async () => { try { await navigator.clipboard.writeText('경기도 고양시 덕양구 권율대로 900 7층'); ac.textContent = '복사했어요'; } catch (e) { ac.textContent = '길게 눌러 복사'; } };
@@ -464,18 +508,81 @@ function render(v, a) {
   if (v.history) { H = HM = v.history; drawHistory(); } else loadHistory();
 }
 
+// ── 스탠다드 케어 (첫 달 4주 온보딩 + 월간 운동체크). 코치가 990crm에서 적은 걸 보기만 한다 ──
+const ARR = '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3;flex:none"><path d="M9 6l6 6-6 6"/></svg>';
+function careCard(v) {
+  const c = v.care; if (!c) return '';
+  const who = c.coach ? ` · ${esc(c.coach)} 코치` : ' · 그날 있는 코치가 봐 드려요';
+  const head = `<div class="ch"><span class="cbadge">스탠다드</span><span class="lab">${c.stage === 'onboarding' ? '첫 달 온보딩' : '월간 운동체크'}${c.active ? who : ''}</span></div>`;
+  if (c.stage === 'onboarding') {
+    const nowW = c.weeks.find((w) => !w.done);
+    const cells = c.weeks.map((w) => {
+      const st = w.done ? 'done' : w === nowW && w.from <= v.today ? 'now' : '';
+      const late = st === 'now' && addD(w.from, 6) < v.today;
+      return `<div class="w ${st}"><i>${w.done ? CHECK : w.n}</i><b>${w.n}주차</b><small>${w.done ? dot(w.done) : st === 'now' ? (late ? '오시면 해요' : '이번 주') : dot(w.from) + '~'}</small></div>`;
+    }).join('');
+    const last = c.last;
+    const go = nowW && nowW.from <= v.today;
+    return `<div class="card care" data-go="care">${head}
+      <div class="big" style="margin-top:8px">${go ? `${nowW.n}주차 차례예요` : nowW ? `${nowW.n}주차는 ${md(nowW.from)}부터예요` : '4주 온보딩을 마쳤어요'}</div>${nowW ? `<div class="lab" style="margin-top:3px">${esc(nowW.title)}${go ? ' · 오시면 코치가 먼저 찾아가요' : ''}</div>` : ''}
+      <div class="wk">${cells}</div>
+      ${last && last.comment ? `<div class="cmt"><div class="av">${esc((last.coach || '').slice(0, 1))}</div><div><b>${esc(last.coach)} 코치 · ${md(last.day)}</b><p>${esc(last.comment)}</p></div></div>` : ''}
+      <div class="cfoot"><span>${c.routine ? '내 루틴표 보기' : '1주차에 내 루틴표를 만들어 드려요'}</span><span class="lab" style="display:flex;align-items:center;gap:2px">주 1회 20분${c.until ? ` · ${md(c.until)}까지` : ''}${ARR}</span></div></div>`;
+  }
+  const m = c.month, g = c.goal, nm = +c.next_month.slice(5);
+  const foot = m && m.this ? `${md(m.day)} 체크했어요 · 다음 체크는 ${nm}월` : c.month_due ? `${+v.today.slice(5, 7)}월 체크 전이에요 · 오시면 코치가 먼저 찾아가요` : c.active ? '' : '지난 기록이에요';
+  return `<div class="card care" data-go="care">${head}
+    ${g ? `<div class="lab" style="margin-top:14px">내 목표 한 줄 · ${md(g.day)}</div><div class="goal">${esc(g.text)}</div>` : `<div class="big" style="margin-top:8px">코치와 정한 기록이 여기 쌓여요</div>`}
+    <div class="cbtns"><button data-go="care">내 루틴표</button><button data-go="care">체크 기록</button></div>
+    ${foot ? `<div class="cfoot"><span>${esc(foot)}</span></div>` : ''}</div>`;
+}
+let RDAY = 0;
+function carePage(v) {
+  const c = v.care; if (!c) return '';
+  let h = `<button class="back" data-go="home"><svg class="ico" width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>홈</button><div class="ttl">스탠다드 케어</div>`;
+  const r = c.routine;
+  if (r) {
+    if (RDAY >= r.days.length) RDAY = 0;
+    h += `<div class="sec" style="margin-top:4px"><h2>내 루틴표</h2><span>${md(r.made)}${r.coach ? ' · ' + esc(r.coach) + ' 코치' : ''}</span></div><div class="card">${r.days.length > 1 ? `<div class="rtabs">${r.days.map((d, i) => `<button data-rd="${i}" class="${i === RDAY ? 'on' : ''}">${esc(d.name)}</button>`).join('')}</div>` : ''}`;
+    h += r.days[RDAY].items.map((x) => `<div class="rx"><div><b>${esc(x.ex)}</b>${x.tip ? `<small>${esc(x.tip)}</small>` : ''}</div><span>${esc(x.set)}</span></div>`).join('') + `</div>`;
+  } else h += `<div class="card"><div class="lab">내 루틴표</div><div style="font-size:15px;font-weight:700;margin-top:4px">1주차 온보딩 때 코치와 같이 만들어요</div></div>`;
+  const m = c.month, b = c.body;
+  if (m || b || c.goal) {
+    const ch = (x) => x.diff == null ? '' : `<em class="${x.diff < 0 ? 'dn' : 'up'}">${x.diff > 0 ? '+' : ''}${x.diff}</em>`;
+    const cell = (lab, x, unit) => x ? `<div><span>${lab}</span><b>${x.v}${unit}</b>${ch(x)}</div>` : `<div><span>${lab}</span><b style="color:#C9CDD4">-</b></div>`;
+    h += `<div class="sec"><h2>${m ? `${+m.month.slice(5)}월 체크` : '내 기록'}</h2><span>${m ? `${md(m.day)} · ${esc(m.coach)} 코치` : ''}</span></div><div class="card">
+      ${b ? `<div class="lab">인바디 · ${md(b.day)} <span style="font-size:12px">(지난번보다)</span></div><div class="body3">${cell('체중', b.w, 'kg')}${cell('골격근', b.m, 'kg')}${cell('체지방률', b.f, '%')}</div>` : ''}
+      ${m && m.posture ? `<div class="kv"><div class="k">자세</div><p>${esc(m.posture)}</p></div>` : ''}
+      ${m && m.workout ? `<div class="kv"><div class="k">운동</div><p>${esc(m.workout)}</p></div>` : ''}
+      ${c.goal ? `<div class="goalbox"><div class="k">내 목표 한 줄</div><p>${esc(c.goal.text)}</p></div>` : ''}</div>`;
+  }
+  if (c.history && c.history.length) {
+    h += `<div class="sec"><h2>체크 기록</h2><span>${c.history.length}개</span></div><div class="card hist" style="padding:4px 20px">`;
+    h += c.history.map((x) => `<div class="li"><div style="flex:1"><b>${esc(x.label)}</b><small>${md(x.day)} · ${esc(x.coach)} 코치</small>${x.comment ? `<p>${esc(x.comment)}</p>` : ''}</div></div>`).join('') + `</div>`;
+  }
+  h += `<p class="hint" style="text-align:center">기록은 코치가 적어요. 바꾸고 싶은 내용은 코치에게 말씀해 주세요.</p>`;
+  return h;
+}
+function careBind(root) {
+  root.querySelectorAll('[data-rd]').forEach((b) => b.onclick = (e) => {
+    e.stopPropagation(); RDAY = +b.dataset.rd;
+    const pn = document.querySelector('[data-panel="care"]'); if (!pn || !V) return;
+    pn.innerHTML = carePage(V); pn.querySelectorAll('[data-go]').forEach((g) => g.onclick = () => tab(g.dataset.go)); careBind(pn);
+  });
+}
+
 // ── 아래 메뉴 ──
 function tab(t, sv) {
   TAB = t;
   document.querySelectorAll('[data-panel]').forEach((x) => x.classList.toggle('hide', x.dataset.panel !== t));
-  document.querySelectorAll('#tb [data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === t));
+  document.querySelectorAll('#tb [data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === (t === 'care' ? 'home' : t)));
   scrollTo(0, 0);
   if (t === 'pass') loadHold();
   if (sv) viewRestore(sv); else viewSave();
 }
 // ── 새로고침해도 보던 화면 그대로 (탭·기록 달·펼친 칸·스크롤 위치를 이 창에만 기억) ──
 const VIEW = 'my990-view'; let viewBusy = false, viewT = 0;
-function viewGet(a) { try { const v = JSON.parse(sessionStorage.getItem(VIEW) || 'null'); if (!v || !a || v.id !== a.id) return null; if (v.tab === 'rec') { v.tab = 'home'; v.y = 0; } return ['home', 'tog', 'pass', 'my'].includes(v.tab) ? v : null; } catch (e) { return null; } }
+function viewGet(a) { try { const v = JSON.parse(sessionStorage.getItem(VIEW) || 'null'); if (!v || !a || v.id !== a.id) return null; if (v.tab === 'rec') { v.tab = 'home'; v.y = 0; } return ['home', 'tog', 'pass', 'my', 'care'].includes(v.tab) ? v : null; } catch (e) { return null; } }
 function viewSave() {
   if (viewBusy || !A || $('s-home').classList.contains('hide')) return;
   try { sessionStorage.setItem(VIEW, JSON.stringify({ id: A.id, tab: TAB, month: HM && H && HM.month !== H.month ? HM.month : null, y: Math.round(scrollY), past: [...document.querySelectorAll('details.past')].map((d) => d.open), steps: !!document.querySelector('details.stepd[open]') })); } catch (e) { /* 저장 못 해도 화면은 그대로 */ }
@@ -539,13 +646,13 @@ function drawHistory() {
   for (let d = 1; d <= last; d++) {
     const day = `${r.month}-${String(d).padStart(2, '0')}`;
     const tm = (r.times || {})[day] || [];
-    cal += `<div><i class="${set.has(day) ? 'on' : ''}${day > r.today ? ' fut' : ''}${day === r.today ? ' today' : ''}"${set.has(day) ? ` data-day="${day}"` : ''}>${d}</i><small>${tm.length ? tm[0] : ''}</small></div>`;
+    cal += `<div><i class="${set.has(day) ? 'on' : ''}${(r.checks || {})[day] ? ' ck' : ''}${day > r.today ? ' fut' : ''}${day === r.today ? ' today' : ''}"${set.has(day) || (r.checks || {})[day] ? ` data-day="${day}"` : ''}>${d}</i><small>${tm.length ? tm[0] : ''}</small></div>`;
   }
   const diff = r.prev_n == null ? null : r.days.length - r.prev_n;
   const so = document.querySelector('details.stepd'); if (so) STEPO = so.open;
   let html = `
     <div class="card"><div class="mnav"><button id="m-prev" aria-label="이전 달"${r.month <= r.record_from ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>${r.month.slice(0, 4)}년 ${+r.month.slice(5)}월</b><button id="m-next" aria-label="다음 달"${r.month >= thisM ? ' disabled' : ''}><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-      <div class="cal">${cal}</div>${r.times ? '<div class="dayline" id="dayline"></div>' : ''}</div>`;
+      <div class="cal">${cal}</div>${r.checks && Object.keys(r.checks).length ? '<div class="legend"><span><i style="background:#2B5FC7"></i>온 날</span><span><i style="background:#FF6A3D"></i>코치 체크한 날</span></div>' : ''}${r.times ? '<div class="dayline" id="dayline"></div>' : ''}</div>`;
   if (top) {
     html += `<details class="stepd"${STEPO ? ' open' : ''}><summary class="card mini">${lvIco(top.level)}<div style="flex:1"><div class="lab">꾸준함 단계${top.level ? ' · ' + esc(top.level) : ''}</div><div style="font-size:15px;font-weight:700;margin-top:3px;line-height:1.45">${esc(needLine(top))}</div></div><svg class="ico" width="18" height="18" viewBox="0 0 24 24" style="color:#A4A9B3"><path d="M9 6l6 6-6 6"/></svg></summary><div class="card">`;
     top.steps.forEach((s, i) => {
@@ -565,10 +672,11 @@ function drawHistory() {
       el.classList.add('pick');
       const t = r.times[day] || [];
       const wd = '일월화수목금토'[new Date(day + 'T00:00:00Z').getUTCDay()];
-      $('dayline').innerHTML = `<b>${+day.slice(5, 7)}월 ${+day.slice(8)}일 ${wd}요일</b> · ${t.length ? t.map(ampm).join(', ') + '에 왔어요' : '왔어요'}`;
+      $('dayline').innerHTML = `<b>${+day.slice(5, 7)}월 ${+day.slice(8)}일 ${wd}요일</b> · ${t.length ? t.map(ampm).join(', ') + '에 왔어요' : set.has(day) ? '왔어요' : '코치 체크'}`;
+      const ck = (r.checks || {})[day]; if (ck) $('dayline').innerHTML += `<div class="ckline"><div class="k">${esc(ck.label)} · ${esc(ck.coach)} 코치</div>${ck.comment ? esc(ck.comment) : ''}</div>`;
     };
     document.querySelectorAll('#rec .cal i[data-day]').forEach((x) => { x.onclick = () => pick(x.dataset.day); });
-    pick(r.days[r.days.length - 1]);
+    const ckd = Object.keys(r.checks || {}).sort().pop(); pick(ckd && r.month === thisM ? ckd : r.days[r.days.length - 1]);
   }
 }
 function ampm(hm) {

@@ -330,6 +330,36 @@
   @media (max-width: 1340px) { .mp-kpis { grid-template-columns: repeat(2, 1fr); } .mp-grid { grid-template-columns: minmax(0, 1fr) 296px; } .mp-low { grid-template-columns: 1fr; } }
   @media (max-width: 1180px) { #mpage { padding: 14px; } }
 </style>
+<style>
+/* 스탠다드 케어 ('오늘' 탭) */
+.ck-box{border-radius:20px;background:#fff;box-shadow:0 0 0 1px #F6D9CC;overflow:hidden}
+.ck-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px;background:#FFF6F2;border-bottom:1px solid #F8E2D8}
+.ck-hd b{font-size:15px;font-weight:700;color:#191F28}.ck-hd b i{font-style:normal;color:#E8590C;margin-left:4px}
+.ck-row{padding:16px 18px;border-top:1px solid #F2F4F6}.ck-row:first-child{border-top:0}
+.ck-act{color:#E8590C}
+.ck-btn{height:44px;padding:0 18px;border-radius:12px;background:#191F28;color:#fff;font-size:14px;font-weight:600}
+.ck-bar{display:flex;gap:3px;margin-top:8px;max-width:220px}.ck-bar span{flex:1;height:5px;border-radius:9px;background:#EEF0F3}.ck-bar span.d{background:#FF6A3D}.ck-bar span.n{background:#FFC4AE}
+.cs-w{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.cs-w{align-items:center;padding:16px}}
+.cs{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px max(24px,env(safe-area-inset-bottom))}
+@media (min-width:640px){.cs{border-radius:20px}}
+.cs h3{font-size:19px;font-weight:700;color:#191F28;letter-spacing:-.4px}.cs .sub{font-size:13px;color:#8B95A1;margin-top:3px}
+.cs .lb{margin-top:18px;font-size:12px;font-weight:700;color:#64748B}.cs .lb span{font-weight:500;color:#A0AAB8}
+.cs .chip{display:inline-flex;align-items:center;padding:8px 13px;border-radius:12px;font-size:13px;font-weight:600;border:1px solid #E2E8F0;background:#fff;color:#334155;margin:6px 6px 0 0}
+.cs .chip.on{background:#191F28;border-color:#191F28;color:#fff}
+.cs .in{width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:1px solid #E2E8F0;font-size:15px;color:#191F28;background:#fff;line-height:1.5;outline:none}.cs .in:focus{border-color:#2B5FC7}
+.cs .b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cs .b3 label{margin-top:6px;padding:8px 11px;border-radius:12px;border:1px solid #E2E8F0;display:block}.cs .b3 small{display:block;font-size:11px;color:#8B95A1;font-weight:600}.cs .b3 input{width:100%;border:0;outline:none;font-size:16px;font-weight:700;padding:2px 0;background:none}
+.cs .todo{display:flex;align-items:flex-start;gap:10px;margin-top:8px;padding:12px 13px;border-radius:12px;background:#F8FAFC;font-size:14px;color:#334155;line-height:1.45;cursor:pointer;width:100%;text-align:left}
+.cs .todo i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #CBD5E1;display:flex;align-items:center;justify-content:center;margin-top:1px;color:#fff;font-style:normal;font-size:13px;font-weight:800}
+.cs .todo.on i{background:#FF6A3D;border-color:#FF6A3D}
+.cs .rtab{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.cs .rtab button{flex:1;min-width:60px;padding:9px 0;border-radius:10px;font-size:13px;font-weight:700;background:#F1F5F9;color:#64748B}.cs .rtab button.on{background:#191F28;color:#fff}
+.cs .rr{display:grid;grid-template-columns:1.3fr 1fr 28px;gap:6px;margin-top:6px}.cs .rr input{padding:10px 11px;border-radius:10px;border:1px solid #E2E8F0;font-size:14px;outline:none;min-width:0}.cs .rr button{color:#B0B8C1;font-size:18px}
+.cs .add{margin-top:8px;font-size:13px;font-weight:700;color:#2B5FC7}
+.cs .save{margin-top:22px;width:100%;height:52px;border-radius:14px;background:#191F28;color:#fff;font-size:16px;font-weight:700}.cs .save:disabled{opacity:.5}
+.cs .later{margin-top:6px;width:100%;height:44px;font-size:14px;font-weight:600;color:#8B95A1}
+.cs .seen{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF4EF;font-size:12.5px;color:#9A3412;font-weight:600}
+.cs .err{margin-top:8px;font-size:13px;font-weight:700;color:#E5484D}
+</style>
 </head>
 <body class="font-sans text-slate-900 antialiased">
 
@@ -404,6 +434,7 @@
       <div id="td-head"></div>
       <div id="td-pri" class="mt-8 grid grid-cols-3 gap-2 sm:gap-3"></div>
       <div id="td-hold" class="hidden mt-6"></div>
+      <div id="td-care" class="hidden mt-6"></div>
       <div id="td-list" class="mt-2"></div>
       <div id="td-foot" class="mt-6"></div>
     </section>
@@ -1533,6 +1564,111 @@ async function holdQueueNo(r, b) {
 }
 const _loadTodayHQ = loadToday;
 loadToday = async function () { await _loadTodayHQ(); holdQueue(); };
+// ── 스탠다드 케어 ('오늘' 탭): 첫 달 4주 온보딩 + 월간 운동체크 ──
+// 대표님 결정(12/20): 예약 없이 오시는 날 그날 있는 코치가 20분. 원하는 코치가 있으면 그 코치. 적은 내용은 회원 앱에 그대로 보인다.
+// 서버는 회원 앱 창구(member)의 staffCare* 를 990crm 로그인 그대로 부른다. 결제 서버는 안 건드린다.
+let CQ = null;
+async function careQueue() {
+  const box = $('td-care'); if (!box) return;
+  try { CQ = await my990('staffCareList'); } catch (e) { CQ = null; }
+  if (!CQ || (!CQ.items.length && !CQ.done.length)) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  const PH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+  const md2 = (d) => d ? `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일` : '';
+  const row = (x) => {
+    const who = x.coach ? `${esc(x.coach)} 코치 원하심` : '그날 있는 코치';
+    const when = x.kind === '월간' ? `월 1회 20분 · ${who}${x.left <= 10 ? ` · 이번 달 ${x.left}일 남음` : ''}` : `${md2(x.from)}~${+x.to.slice(8)}일 · 20분 · ${who} · ${md2(x.until)}까지`;
+    const tag = x.late ? `<span class="t-12 t-btn" style="color:#E5484D">${x.late}일 밀렸어요</span>` : '';
+    const gym = x.in_gym ? `<span class="t-12 t-btn" style="color:#2B5FC7">센터에 계세요 ${esc(x.in_gym)}</span>` : '';
+    const bar = x.kind === '온보딩' ? `<div class="ck-bar">${[0, 1, 2, 3].map((i) => `<span class="${i < x.bar ? 'd' : i === x.bar ? 'n' : ''}"></span>`).join('')}</div>` : '';
+    return `<div class="ck-row flex flex-col gap-3"><div class="flex items-start gap-3"><button class="td-av" data-ck-open="${esc(x.member_id)}">${avatar(x)}</button><div class="flex-1 min-w-0">
+      <div class="flex items-center gap-2 flex-wrap"><button class="t-17 t-b t-k hover:text-blue-600" data-ck-open="${esc(x.member_id)}">${esc(x.name)}</button>${gym}${tag}</div>
+      <div class="mt-1 t-14 t-btn ck-act">${esc(x.title)}</div><div class="mt-0.5 t-12 t-g leading-snug">${when}</div>${bar}</div></div>
+      <div class="flex items-center gap-2">${x.phone ? `<a href="tel:${esc(x.phone)}" class="h-11 px-3.5 rounded-xl flex items-center gap-1.5 t-14 t-btn" style="background:#F2F4F6">${PH}전화</a>` : ''}${VIEW || CQ.view ? '' : `<button class="ck-btn ml-auto" data-ck-do="${esc(x.member_id)}">기록하기</button>`}</div></div>`;
+  };
+  const doneRow = (d) => `<div class="ck-row flex items-center gap-3 text-slate-400" style="padding:12px 18px"><span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="flex-1 min-w-0 truncate t-14"><b class="text-slate-600">${esc(d.name)}</b> · ${esc(d.title)} <span class="font-bold" style="color:#E8590C">· 앱에 보임</span></div><span class="text-[11px] font-bold whitespace-nowrap">${esc(d.coach)} ${esc(d.at)}</span>${VIEW || CQ.view ? '' : `<button data-ck-undo="${esc(d.id)}" class="text-[11px] font-bold text-slate-400 hover:text-slate-700 underline underline-offset-2">되돌리기</button>`}</div>`;
+  box.innerHTML = `<div class="ck-box"><div class="ck-hd"><b>스탠다드 케어${CQ.items.length ? `<i>${CQ.items.length}명</i>` : ''}</b><span class="t-12 t-g">적은 내용은 회원 앱에 보여요</span></div>
+    <div>${CQ.items.map(row).join('')}${CQ.done.map(doneRow).join('')}</div></div>`;
+  box.querySelectorAll('[data-ck-open]').forEach((b) => b.onclick = () => openMember(b.dataset.ckOpen));
+  box.querySelectorAll('[data-ck-do]').forEach((b) => b.onclick = () => careSheet(CQ.items.find((x) => x.member_id === b.dataset.ckDo)));
+  box.querySelectorAll('[data-ck-undo]').forEach((b) => b.onclick = async () => {
+    if (!confirm('오늘 적은 이 기록을 지울까요? 회원 앱에서도 사라져요.')) return;
+    b.disabled = true; try { await my990('staffCareUndo', { id: b.dataset.ckUndo }); toast('되돌렸어요'); careQueue(); } catch (e) { b.disabled = false; toast(e.message); }
+  });
+}
+async function careSheet(x) {
+  if (!x) return;
+  let G;
+  try { G = await my990('staffCareGet', { member_id: x.member_id, kind: x.kind, week: x.week, month: x.month }); } catch (e) { toast(e.message); return; }
+  const F = G.fields, names = G.coaches.map((c) => c.name);
+  const me = lastStaff.get();
+  const st = { coach: names.includes(me) ? me : (G.pref && names.includes(G.pref) ? G.pref : null), todo: new Set(), pref: G.pref || '', rd: 0,
+    days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
+  const lb = G.last_body || {};
+  const w = document.createElement('div'); w.className = 'cs-w';
+  const routineHtml = () => {
+    const d = st.days[st.rd];
+    return `<div class="rtab">${st.days.map((dd, i) => `<button data-rd="${i}" class="${i === st.rd ? 'on' : ''}">${esc(dd.name || '루틴')}</button>`).join('')}<button data-rd-add style="flex:.4;min-width:44px">+</button></div>
+      <input class="in" data-rname value="${esc(d.name)}" maxlength="20" placeholder="이 날 이름 (예: A 하체)" style="padding:9px 12px;font-size:14px">
+      ${d.items.map((it, i) => `<div class="rr"><input data-ex="${i}" value="${esc(it.ex)}" maxlength="30" placeholder="운동"><input data-set="${i}" value="${esc(it.set)}" maxlength="30" placeholder="무게·횟수"><button data-rm="${i}" aria-label="빼기">×</button></div>`).join('')}
+      <button class="add" data-add-ex>+ 운동 추가</button>`;
+  };
+  const draw = () => {
+    w.innerHTML = `<div class="cs"><div class="flex items-start justify-between gap-2"><div><h3>${esc(G.name)}님 · ${esc(G.title)}</h3><div class="sub">${esc(G.sub)}${G.last ? ` · 지난 체크 ${+G.last.day.slice(5, 7)}월 ${+G.last.day.slice(8)}일 ${esc(G.last.coach)} 코치` : ''}</div></div><button class="t-14 t-g shrink-0 whitespace-nowrap" data-x>닫기</button></div>
+      <div class="lb">누가 했나요</div><div>${names.map((n) => `<button class="chip ${st.coach === n ? 'on' : ''}" data-coach="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <div class="lb">할 일 <span>· 한 것만 눌러 주세요</span></div>${G.todo.map((t) => `<button class="todo ${st.todo.has(t) ? 'on' : ''}" data-todo="${esc(t)}"><i>${st.todo.has(t) ? '✓' : ''}</i>${esc(t)}</button>`).join('')}
+      ${F.body ? `<div class="lb">인바디 <span>· 안 했으면 비워 두세요${lb.day ? ` · 지난번 ${+lb.day.slice(5, 7)}월 ${+lb.day.slice(8)}일` : ''}</span></div><div class="b3"><label><small>체중 kg</small><input data-b="w" inputmode="decimal" placeholder="${lb.w || ''}"></label><label><small>골격근 kg</small><input data-b="m" inputmode="decimal" placeholder="${lb.m || ''}"></label><label><small>체지방률 %</small><input data-b="f" inputmode="decimal" placeholder="${lb.f || ''}"></label></div>` : ''}
+      ${F.posture ? `<div class="lb">자세</div><textarea class="in" data-posture rows="2" maxlength="300" placeholder="예: 왼쪽 골반이 조금 높아요"></textarea>` : ''}
+      ${F.workout ? `<div class="lb">운동 <span>· 무게·횟수 바뀐 것</span></div><textarea class="in" data-workout rows="2" maxlength="500" placeholder="예: 벤치 50kg → 55kg 8개 3세트"></textarea>` : ''}
+      ${F.goal ? `<div class="lb">${x.kind === '월간' ? '이번 달' : '다음 달'} 목표 한 줄 <span>· 회원 앱 맨 위에 크게 보여요</span></div><input class="in" data-goal maxlength="60" style="font-weight:700" placeholder="예: 스쿼트 50kg 10개, 주 3번">` : ''}
+      ${F.routine ? (st.rOpen ? `<div class="lb">내 루틴표 <span>· 회원 앱에 그대로 보여요</span></div><div data-routine>${routineHtml()}</div>` : `<button class="add" style="margin-top:16px" data-ropen>루틴표 ${G.routine && G.routine.length ? '고치기' : '만들기'} ›</button>`) : ''}
+      <div class="lb">회원에게 한마디 <span>· 출석 달력에서 이날 누르면 보여요</span></div><textarea class="in" data-comment rows="3" maxlength="300" placeholder="예: 스쿼트 자세 많이 좋아졌어요!"></textarea>
+      <div class="lb">원하는 코치 <span>· 정해 두면 오늘 탭에 이름이 떠요</span></div><select class="in" data-pref style="padding:10px 12px"><option value="">없음 (그날 있는 코치)</option>${names.map((n) => `<option ${st.pref === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <p class="err hidden" data-err></p>
+      <button class="save" data-save>저장하고 했어요</button><div class="seen">저장하면 회원 앱 달력에 주황 점이 찍히고 한마디가 보여요</div><button class="later" data-x>오늘은 못 했어요 (할 일은 그대로 남아요)</button></div>`;
+    bind();
+  };
+  // 그리기 전에 적던 글을 붙잡아 둔다 (칩·탭을 눌러도 안 지워지게)
+  const keep = {};
+  const grab = () => { w.querySelectorAll('[data-b],[data-posture],[data-workout],[data-goal],[data-comment]').forEach((el) => { keep[el.dataset.b ? 'b' + el.dataset.b : Object.keys(el.dataset)[0]] = el.value; }); };
+  const put = () => { w.querySelectorAll('[data-b],[data-posture],[data-workout],[data-goal],[data-comment]').forEach((el) => { const k = el.dataset.b ? 'b' + el.dataset.b : Object.keys(el.dataset)[0]; if (keep[k] != null) el.value = keep[k]; }); };
+  const redraw = () => { grab(); draw(); put(); };
+  const rgrab = () => {
+    const r = w.querySelector('[data-routine]'); if (!r) return;
+    const d = st.days[st.rd]; const nm = r.querySelector('[data-rname]'); if (nm) d.name = nm.value.trim();
+    r.querySelectorAll('[data-ex]').forEach((el) => { d.items[+el.dataset.ex].ex = el.value; });
+    r.querySelectorAll('[data-set]').forEach((el) => { d.items[+el.dataset.set].set = el.value; });
+  };
+  function bind() {
+    const q = (s) => w.querySelectorAll(s);
+    q('[data-x]').forEach((b) => b.onclick = () => w.remove());
+    q('[data-coach]').forEach((b) => b.onclick = () => { st.coach = b.dataset.coach; rgrab(); redraw(); });
+    q('[data-todo]').forEach((b) => b.onclick = () => { const t = b.dataset.todo; st.todo.has(t) ? st.todo.delete(t) : st.todo.add(t); rgrab(); redraw(); });
+    q('[data-ropen]').forEach((b) => b.onclick = () => { st.rOpen = true; redraw(); });
+    q('[data-rd]').forEach((b) => b.onclick = () => { rgrab(); st.rd = +b.dataset.rd; redraw(); });
+    q('[data-rd-add]').forEach((b) => b.onclick = () => { rgrab(); st.days.push({ name: 'ABCDEF'[st.days.length] || '루틴', items: [] }); st.rd = st.days.length - 1; redraw(); });
+    q('[data-add-ex]').forEach((b) => b.onclick = () => { rgrab(); st.days[st.rd].items.push({ ex: '', set: '', tip: '' }); redraw(); const ins = w.querySelectorAll('[data-ex]'); if (ins.length) ins[ins.length - 1].focus(); });
+    q('[data-rm]').forEach((b) => b.onclick = () => { rgrab(); st.days[st.rd].items.splice(+b.dataset.rm, 1); redraw(); });
+    q('[data-pref]').forEach((s) => s.onchange = () => { st.pref = s.value; });
+    q('[data-save]').forEach((b) => b.onclick = async () => {
+      const err = w.querySelector('[data-err]'), say = (m) => { err.textContent = m; err.classList.toggle('hidden', !m); };
+      if (!st.coach) return say('체크한 코치를 골라 주세요');
+      rgrab(); grab();
+      const v = (k) => (keep[k] || '').trim();
+      const body = { kind: x.kind, week: x.week, month: x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
+        comment: v('comment'), posture: v('posture'), workout: v('workout'), goal: v('goal'), body: { w: v('bw'), m: v('bm'), f: v('bf') }, pref: st.pref || null };
+      if (st.rOpen) body.routine = st.days.map((d) => ({ name: d.name, items: d.items.filter((i) => i.ex.trim()) })).filter((d) => d.items.length);
+      if (!body.todo.length && !body.comment) return say('한 일을 하나 이상 누르거나 한마디를 적어 주세요');
+      b.disabled = true; b.textContent = '저장 중…'; say('');
+      try { await my990('staffCareSave', body); w.remove(); toast(`${G.name}님 ${G.title}를 적었어요`); careQueue(); }
+      catch (e) { b.disabled = false; b.textContent = '저장하고 했어요'; say(e.message); }
+    });
+  }
+  draw(); document.body.appendChild(w);
+}
+const _loadTodayCQ = loadToday;
+loadToday = async function () { await _loadTodayCQ(); careQueue(); };
+
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const VERB = { call: ['phone', '전화'], text: ['message-circle', '문자'], meet: ['hand', '인사'] };
 // 전화·문자 둘 다 누를 수 있다. 문자는 그 상황에 맞는 문구가 채워진 채로 열린다. 마지막에 누른 쪽이 '방법'으로 남는다
