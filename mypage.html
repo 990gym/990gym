@@ -221,6 +221,40 @@ details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::
 .hico{flex:none;width:36px;height:36px;border-radius:12px;background:#FFF4EF;color:#E8590C;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .hwk{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:#FF6A3D;margin-bottom:2px;letter-spacing:-0.2px}
 .card,.hint,.note,.cmt p,.ckline,.dayline,.goal{word-break:keep-all;overflow-wrap:break-word}
+
+/* 앱에서 월구독 시작 (회원권 없는 분) */
+.jp{padding:0}
+.jp .tile{border:1.5px solid #E3E6EC;border-radius:18px;padding:14px 14px 12px;margin-bottom:10px;background:#fff;cursor:pointer}
+.jp .tile.best{border:2px solid #2B5FC7;background:#F5F8FF;box-shadow:0 6px 18px rgba(43,95,199,.12)}
+.jp .tile .top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:auto;margin:0}
+.jp .tile .nm{font-size:18px;font-weight:800;letter-spacing:-0.4px;margin:0}
+.jp .tile .best-b{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:#2B5FC7;border-radius:99px;padding:3px 8px;vertical-align:3px}
+.jp .tile .pr{font-size:19px;font-weight:800;white-space:nowrap}.jp .tile .pr small{font-size:13px;font-weight:600;color:#7A808C;margin-left:2px}
+.jp .tile ul{margin:8px 0 10px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
+.jp .tile li{font-size:12.5px;font-weight:600;color:#4A505C;background:#F3F4F7;border-radius:8px;padding:4px 8px;line-height:1.3;white-space:nowrap}
+
+.jp .tile.best li{background:#E3EBFC;color:#1E4AA8}
+.jp .tile button{width:100%;height:40px;border:0;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;background:#EEF3FD;color:#2B5FC7}
+.jp .tile.best button{background:#2B5FC7;color:#fff}
+.jp .tile.per{background:#F7F8FA;border-style:dashed;cursor:default}
+.jp .tile .two{display:flex;gap:8px}.jp .tile .two>*{flex:1}
+.jp .tile .b2{display:flex;align-items:center;justify-content:center;height:40px;border-radius:14px;font-size:15px;font-weight:700;background:#fff;color:#111318;border:1.5px solid #E3E6EC;text-decoration:none}
+.jp .tile.per button{background:#111318;color:#fff}
+.jp .tile.prem{border-color:var(--pk-b);background:var(--pk-bg)}
+.jp .tile.prem li{background:var(--pk-chip);color:var(--pk-t)}
+.jp .tile.prem button{background:var(--pk-chip);color:var(--pk-t)}
+.jp .tile.prem .pm-b{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:var(--pk);border-radius:99px;padding:3px 8px;vertical-align:3px}
+.jp{--pk:#E5487A;--pk-t:#C02D60;--pk-b:#F5B8CC;--pk-bg:#FFF6F9;--pk-chip:#FDE6EE}
+.jp .foot{font-size:13px;color:#7A808C;line-height:1.6;margin:4px 4px 0;word-break:keep-all}
+.jp .foot a{color:#2B5FC7;font-weight:700;text-decoration:none;white-space:nowrap}
+.jf label.t{display:block;font-size:13px;color:#7A808C;font-weight:600;margin:14px 2px 6px}
+.jf .ad{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid #E3E6EC;border-radius:14px;margin-top:8px;font-size:15px;font-weight:600}
+.jf .ad input{width:20px;height:20px;accent-color:#2B5FC7}
+.jf .ad em{margin-left:auto;font-style:normal;color:#7A808C;font-size:14px}
+.jf .sum{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 14px;font-size:15px}
+.jf .sum b{font-size:22px;font-weight:800}
+.jf .err{color:#E5484D;font-size:14px;margin:10px 2px 0;min-height:0}
+.jf .small{font-size:12.5px;color:#8A909B;line-height:1.6;margin:12px 2px 0;text-align:center}
 </style>
 </head>
 <body>
@@ -298,6 +332,11 @@ details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::
   <div id="hold-box" style="width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)"></div>
 </div>
 
+<!-- 앱에서 월구독 시작 -->
+<div id="join" class="hide" style="position:fixed;inset:0;background:rgba(14,17,22,.35);display:flex;align-items:flex-end;justify-content:center;z-index:15">
+  <div id="join-box" class="jf" style="width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)"></div>
+</div>
+
 <!-- 메뉴: 가족 바꿔 보기 · 로그아웃 -->
 <div id="sheet" class="hide" style="position:fixed;inset:0;background:rgba(14,17,22,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9">
   <div style="width:100%;max-width:480px;background:#F3F4F7;border-radius:26px 26px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px)">
@@ -307,7 +346,8 @@ details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::
 </div>
 
 <script>
-// 내 990: 보기 전용. 서버는 Supabase 'member' 함수 하나만 부른다. 결제 서버(토스·미국 Vercel)는 부르지 않는다.
+// 내 990: 서버는 Supabase 'member' 함수를 부른다. 단, 회원권 없는 분의 월구독 시작은 홈페이지(index.html)와 똑같이
+// 토스 카드 등록창 → 기존 결제 서버(project-ps3ps /api/billing-confirm)를 그대로 부른다. 결제 서버는 고치지 않는다.
 const API = 'https://twwpxtveupsqwenkprdw.supabase.co/functions/v1/member';
 const STORE = 'my990';
 const SEND_ACTIONS = ['sendCode']; // 문자는 서울 서버에서만 나간다
@@ -399,7 +439,7 @@ function passTitle(v) {
   const today = v.today, sub = v.subscription;
   const main = v.passes.find((p) => !/PT/i.test(p.name) && p.status === '사용 중') || v.passes.find((p) => !/PT/i.test(p.name)) || null;
   const dLeft = (d) => d ? Math.round((Date.parse(d) - Date.parse(today)) / 864e5) : null;
-  let title = '이용 중인 회원권이 없어요', line = '센터에 말씀해 주시면 바로 도와드릴게요';
+  let title = '이용 중인 회원권이 없어요', line = '눌러서 월구독을 바로 시작해요';
   if (sub && (sub.status !== '해지 신청' || !main)) {
     title = `${sub.plan || ''} 월구독`.trim();
     line = sub.status === '쉬어가기' ? `쉬어가는 중 · ${md(sub.next)}부터 다시 시작`
@@ -427,7 +467,7 @@ function render(v, a) {
   const ptLeft = pts.reduce((s, p) => s + (p.left || 0), 0);
 
   // ── 홈 ──
-  let h = `<div class="pass slim" data-go="pass"><div class="wm">990</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div><div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div></div><svg class="ico" width="22" height="22" viewBox="0 0 24 24" style="opacity:.8;flex:none"><path d="M9 6l6 6-6 6"/></svg></div>`;
+  let h = `<div class="pass slim" ${noPass(v) ? 'data-join=""' : 'data-go="pass"'}><div class="wm">990</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div><div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div></div><svg class="ico" width="22" height="22" viewBox="0 0 24 24" style="opacity:.8;flex:none"><path d="M9 6l6 6-6 6"/></svg></div>`;
   h += careCard(v);
   const ws = v.attendance.weeks[7].from, names = ['월', '화', '수', '목', '금', '토', '일'];
   const set = new Set(v.attendance.week_days || []);
@@ -450,6 +490,7 @@ function render(v, a) {
   });
   if (!sub && !v.passes.length) p += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
   p += `</div>`;
+  if (noPass(v)) p += joinBlock();
   p += `<div class="sec"><h2>쉬어가기</h2><span id="hold-used"></span></div><div class="card" id="hold-card"><span class="lab">불러오는 중…</span></div>`;
   if (v.past && v.past.length) {
     const ymd = (d) => d ? `${d.slice(2, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '';
@@ -827,8 +868,159 @@ $('logout-btn').onclick = async () => {
   S.accounts.length ? openHome() : show('s-phone');
 };
 
+
+// ── 앱에서 월구독 시작 (회원권 없는 분만) ──
+// 결제는 홈페이지(index.html)와 똑같은 길: 토스 카드 등록창(requestBillingAuth) → 기존 결제 서버 billing-confirm.
+// 금액은 결제 서버가 다시 계산한다(_pricing.js). 아래 가격은 보여 주기용 — 홈페이지 가격 바꿀 때 같이 바꿀 것.
+const TOSS_KEY = 'live_ck_ma60RZblrqzd2wpjj05M8wzYWBn1';
+const BILL_URL = 'https://project-ps3ps.vercel.app/api/billing-confirm';
+const CENTER_TEL = '02-371-2684';
+const PLANS = [
+  { name: '베이직', price: 39000, pts: '웨이트·유산소·샤워실 · 첫 방문 오리엔테이션', li: ['웨이트·유산소·스트레칭', '샤워실·공용락커', '첫 방문 OT 1회'] },
+  { name: '스탠다드', price: 69000, pts: '베이직 + 첫 달 4주 온보딩 · 매월 운동체크 · 운동복·수건', li: ['베이직 전부', '첫 달 4주 온보딩', '매월 운동체크', '운동복·수건', '런990크루 체험 1회'], best: true },
+  { name: '프리미엄', price: 99000, pts: '베이직 + GX·스피닝 무제한 · 운동복·수건', li: ['베이직 전부', 'GX 무제한', '스피닝 무제한', '운동복·수건', '지인 초대 월 1회'], prem: true },
+];
+const JADD = { locker: { name: '개인락커', price: 10000 }, wear: { name: '운동복·수건 대여', price: 10000 } };
+const JPLAN_ADD = { '베이직': ['locker', 'wear'], '스탠다드': ['locker'], '프리미엄': ['locker'] };
+const JOIN_KEY = 'my990join';
+
+function noPass(v) {
+  const sub = v.subscription;
+  const main = v.passes.find((p) => !/PT/i.test(p.name));
+  return !main && !sub; // 위 카드에 '이용 중인 회원권이 없어요'가 뜨는 경우와 같게
+}
+function joinBlock() {
+  return `<div class="sec"><h2>월구독 시작하기</h2><span>약정 없음 · 언제든 해지</span></div><div class="jp">${planRows()}</div>`;
+}
+function planRows() {
+  return `${PLANS.map((p) => `<div class="tile${p.best ? ' best' : ''}${p.prem ? ' prem' : ''}" data-join="${p.name}"><div class="top"><div class="nm">${p.name}${p.best ? '<span class="best-b">BEST</span>' : ''}${p.prem ? '<span class="pm-b">ALL-IN</span>' : ''}</div><div class="pr">${(p.price).toLocaleString('ko-KR')}원<small>/월</small></div></div>
+    <ul>${p.li.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button>${p.name} 구독하기</button></div>`).join('')}
+    <div class="tile per"><div class="top"><div class="nm">기간권</div><div class="pr" style="font-size:15px">센터 문의</div></div>
+      <div class="lab" style="margin:6px 0 10px;line-height:1.5">몇 개월씩 이용하는 회원권은 센터에서 안내해 드려요</div>
+      <div class="two"><a class="b2" href="tel:${CENTER_TEL}">전화하기</a><button data-join="기간권">상담 요청</button></div></div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-join]'); if (b) openJoin(b.dataset.join); });
+
+let J = null;
+const JX = '<button class="icb" id="jf-x" aria-label="닫기" style="box-shadow:none;background:#F3F4F7"><svg class="ico" width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+function joinOpen() {
+  $('jf-x').onclick = () => $('join').classList.add('hide');
+  $('join').onclick = (e) => { if (e.target.id === 'join') $('join').classList.add('hide'); };
+  $('join').classList.remove('hide');
+  loadToss();
+}
+function openJoin(name) {
+  if (!V) return;
+  if (!name) { // 파란 카드 누르면: 플랜 고르기부터
+    $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">월구독 시작하기</div>${JX}</div>
+      <div class="lab" style="margin:6px 2px 16px">약정 없음 · 언제든 해지할 수 있어요</div><div class="jp" style="padding:0">${planRows()}</div>`;
+    return joinOpen();
+  }
+  if (name === '기간권') return openConsult();
+  const plan = PLANS.find((p) => p.name === name); if (!plan) return;
+  J = { plan, adds: [] };
+  const keys = JPLAN_ADD[plan.name] || [];
+  $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">${plan.name} 월구독</div>${JX}</div>
+    <div class="lab" style="margin:6px 2px 0">${esc(plan.pts)}</div>
+    ${keys.length ? `<label class="t">추가 옵션 (매달 같이 결제 · 언제든 빼기)</label>${keys.map((k) => `<label class="ad"><input type="checkbox" value="${k}">${JADD[k].name}<em>+${won(JADD[k].price)}</em></label>`).join('')}` : ''}
+    <label class="t">이름</label><input class="inp2" id="jf-name" value="${esc(V.name)}" autocomplete="name">
+    <label class="t">휴대폰 번호 (센터에 등록된 번호)</label><input class="inp2" id="jf-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13">
+    <label class="t">이메일 (결제 영수증 받을 곳)</label><input class="inp2" id="jf-email" type="email" placeholder="example@email.com" autocomplete="email">
+    <div class="err" id="jf-err"></div>
+    <div class="sum"><span>매달 결제 금액</span><b id="jf-total">${won(plan.price)}</b></div>
+    <button class="btn" id="jf-go">카드 등록하고 구독 시작</button>
+    <p class="small">카드 정보는 토스페이먼츠가 보관해요. 첫 결제는 카드 등록 바로 뒤에 되고, 그다음부터 매달 같은 날 자동으로 결제돼요. 해지는 언제든 센터에 말씀해 주세요.</p>`;
+  const sumUp = () => { J.adds = [...$('join-box').querySelectorAll('.ad input:checked')].map((x) => x.value); $('jf-total').textContent = won(J.plan.price + J.adds.reduce((s, k) => s + JADD[k].price, 0)); };
+  $('join-box').querySelectorAll('.ad input').forEach((x) => x.onchange = sumUp);
+  $('jf-phone').oninput = (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
+  $('jf-go').onclick = startJoin;
+  joinOpen();
+}
+// 기간권 상담 요청: 홈페이지 '상담 신청'과 같은 곳(inquiries)에 남김 → 990crm 문의 목록
+const INQ_URL = 'https://twwpxtveupsqwenkprdw.supabase.co/rest/v1/inquiries';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3d3B4dHZldXBzcXdlbmtwcmR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NTcyNjYsImV4cCI6MjA4OTIzMzI2Nn0.uoDrUFNiLhDVTHDeGOWPBeQCeI5kzTOP678r9rLbioM';
+function openConsult() {
+  $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">기간권 상담 요청</div>${JX}</div>
+    <div class="lab" style="margin:6px 2px 0;line-height:1.5">번호를 남겨 주시면 센터에서 전화로 안내해 드려요</div>
+    <label class="t">이름</label><input class="inp2" id="jc-name" value="${esc(V.name)}" autocomplete="name">
+    <label class="t">휴대폰 번호</label><input class="inp2" id="jc-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13">
+    <label class="ad" style="align-items:flex-start;font-size:13.5px;font-weight:500;line-height:1.5"><input type="checkbox" id="jc-ok" style="flex:none;margin-top:1px"><span><b>[필수]</b> 상담 연락을 위해 이름·연락처를 수집하고, 상담이 끝난 뒤 1년간 보관하는 데 동의합니다.</span></label>
+    <div class="err" id="jc-err"></div>
+    <button class="btn" id="jc-go" style="margin-top:16px">상담 요청 보내기</button>
+    <p class="small">바로 통화하고 싶으시면 <a href="tel:${CENTER_TEL}" style="color:#2B5FC7;font-weight:700;text-decoration:none">${CENTER_TEL}</a></p>`;
+  $('jc-phone').oninput = (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
+  $('jc-go').onclick = async () => {
+    const err = (m) => { $('jc-err').textContent = m; };
+    const name = $('jc-name').value.trim(), phone = $('jc-phone').value.trim();
+    if (!name) return err('이름을 적어 주세요');
+    if (!/^01\d{8,9}$/.test(phone.replace(/\D/g, ''))) return err('휴대폰 번호를 다시 확인해 주세요');
+    if (!$('jc-ok').checked) return err('연락을 위해 [필수] 동의에 체크해 주세요');
+    const b = $('jc-go'); b.disabled = true; b.textContent = '보내는 중…';
+    try {
+      const r = await fetch(INQ_URL, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ name, phone, privacy_agreed: true, marketing_consent: false, consent_at: new Date().toISOString() }) });
+      if (!r.ok) throw new Error();
+      $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">상담 요청을 보냈어요</div>${JX}</div><p class="hint" style="margin:10px 2px 6px">센터에서 확인하고 전화드릴게요.</p>`;
+      $('jf-x').onclick = () => $('join').classList.add('hide');
+    } catch (e) { err('보내지 못했어요. 잠시 뒤에 다시 해 주세요'); b.disabled = false; b.textContent = '상담 요청 보내기'; }
+  };
+  joinOpen();
+}
+function loadToss() {
+  if (window.TossPayments || document.getElementById('toss-sdk')) return;
+  const t = document.createElement('script'); t.id = 'toss-sdk'; t.src = 'https://js.tosspayments.com/v1/payment'; document.head.appendChild(t);
+}
+async function startJoin() {
+  const err = (m) => { $('jf-err').textContent = m; };
+  const name = $('jf-name').value.trim(), phone = $('jf-phone').value.trim(), email = $('jf-email').value.trim(), d = phone.replace(/\D/g, '');
+  if (!name) return err('이름을 적어 주세요');
+  if (!/^01\d{8,9}$/.test(d)) return err('휴대폰 번호를 다시 확인해 주세요');
+  if (V.phone_last4 && d.slice(-4) !== String(V.phone_last4)) return err('센터에 등록된 번호로 적어 주세요 (끝자리가 달라요)');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('이메일을 다시 확인해 주세요');
+  err('');
+  for (let i = 0; i < 30 && !window.TossPayments; i++) await new Promise((r) => setTimeout(r, 100));
+  if (!window.TossPayments) return err('카드 등록창을 못 열었어요. 잠시 뒤에 다시 해 주세요');
+  const btn = $('jf-go'); btn.disabled = true; btn.textContent = '카드 등록창 여는 중…';
+  const customerKey = 'cust-' + Date.now() + '-' + Math.random().toString(36).slice(2, 11);
+  const pend = { plan: J.plan.name, name, phone, email, customerKey, addons: J.adds, at: Date.now() };
+  try { localStorage.setItem(JOIN_KEY, JSON.stringify(pend)); } catch (e) {}
+  const back = location.origin + location.pathname;
+  try {
+    await TossPayments(TOSS_KEY).requestBillingAuth('카드', {
+      customerKey,
+      successUrl: back + '?join=ok',
+      failUrl: back + '?join=fail',
+      customerName: name, customerEmail: email, customerMobilePhone: d,
+    });
+  } catch (e) {
+    if (e && e.code !== 'USER_CANCEL') err('카드 등록창에서 문제가 생겼어요: ' + (e.message || ''));
+    btn.disabled = false; btn.textContent = '카드 등록하고 구독 시작';
+  }
+}
+// 토스 카드 등록창에서 돌아왔을 때
+async function joinReturn() {
+  const q = new URLSearchParams(location.search), st = q.get('join');
+  if (!st) return false;
+  const authKey = q.get('authKey'), ck = q.get('customerKey');
+  history.replaceState(null, '', location.pathname); // 같은 열쇠로 두 번 결제 안 되게 주소 바로 지움
+  let pend = null; try { pend = JSON.parse(localStorage.getItem(JOIN_KEY) || 'null'); localStorage.removeItem(JOIN_KEY); } catch (e) {}
+  if (st !== 'ok' || !authKey || !pend || (ck && ck !== pend.customerKey)) {
+    alert('카드 등록이 끝나지 않았어요.' + (q.get('message') ? '\n' + q.get('message') : '') + '\n다시 해 주세요.');
+    return false;
+  }
+  show('s-load'); $('s-load').textContent = '구독 처리 중이에요. 화면을 닫지 마세요…';
+  try {
+    const r = await fetch(BILL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ authKey, customerKey: pend.customerKey, plan: pend.plan, name: pend.name, phone: pend.phone, email: pend.email, addons: pend.addons || [] }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.success) alert(`${pend.plan} 월구독이 시작됐어요! 환영해요.\n이용권 화면에는 몇 분 뒤에 보여요.`);
+    else alert('구독이 안 됐어요: ' + (j.error || j.message || '센터에 말씀해 주세요'));
+  } catch (e) { alert('결제 확인 중 연결이 끊겼어요. 카드 결제가 됐는지 센터(' + CENTER_TEL + ')에서 확인해 드릴게요.'); }
+  return false;
+}
+
 // ── 시작 ──
 (async () => {
+  await joinReturn();
   // 문자 링크는 #k=, 알림톡 버튼은 ?k= 로 온다 (카카오 버튼 주소에 # 를 못 써서)
   const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]{20,64})/) || location.search.match(/[?&]k=([A-Za-z0-9_-]{20,64})/);
   if (m) {
