@@ -20,7 +20,16 @@
   body:not(.owner) .own{filter:blur(12px) saturate(.3);opacity:.55;user-select:none;pointer-events:none}
   .own-wrap{position:relative}.own-lock{display:none}
   body:not(.owner) .own-wrap>.own-lock{display:flex;position:absolute;inset:0;z-index:5;align-items:center;justify-content:center}
-  body:not(.owner) .own-wrap>.own{filter:blur(18px) saturate(.2);opacity:.45}</style>
+  body:not(.owner) .own-wrap>.own{filter:blur(18px) saturate(.2);opacity:.45}
+  /* 숫자 > 현황: 위 숫자 3칸 + 입체 깔때기 */
+  .k3g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}@media(min-width:640px){.k3g{gap:1rem}}
+  .k3{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;background:#fff;border:1px solid #E2E8F0;border-radius:1rem;padding:.75rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}@media(min-width:640px){.k3{padding:1.1rem 1.25rem}}
+  button.k3:hover{border-color:#8FAEEE}.k3.k3b{background:#2B5FC7;border-color:#2B5FC7;color:#fff;box-shadow:0 12px 28px -10px rgba(43,95,199,.65)}
+  .k3 .k3l{display:flex;align-items:center;gap:.35rem;font-size:12px;font-weight:600;color:#64748B;white-space:nowrap}.k3b .k3l{color:#DCE6FB}@media(min-width:640px){.k3 .k3l{font-size:14px}}
+  .k3 .k3v{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin-top:.25rem;white-space:nowrap}@media(min-width:640px){.k3 .k3v{font-size:34px}}.k3 .k3v small{font-size:.5em;font-weight:300;color:#94A3B8;margin-left:1px}
+  .k3 .k3s{font-size:11px;font-weight:600;color:#94A3B8;margin-top:.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.k3b .k3s{color:#DCE6FB}.k3 .k3neg{color:#E5484D}@media(min-width:640px){.k3 .k3s{font-size:12px}}
+  .k3dot{width:.5rem;height:.5rem;border-radius:9999px;background:#6EE7B7;flex-shrink:0}
+  .f3{cursor:pointer;transition:filter .2s}.f3:hover{filter:brightness(1.07)}</style>
 <style>
   /* 단계 배지: 대시보드 '회원 흐름'과 같은 색 */
   /* 폰: 옆으로 밀리지 않게 + 입력칸을 누를 때 화면이 확대되지 않게 (아이폰은 16px보다 작은 글자 칸을 누르면 확대한다) */
@@ -412,102 +421,15 @@
         <a href="checkin.html" target="_blank" rel="noopener" class="lg:hidden self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700"><i data-lucide="tablet-smartphone" class="w-3.5 h-3.5"></i>입실 체크 태블릿</a>
       </div>
       <div id="work-miss" class="hidden"></div>
+      <div class="k3g tabular-nums">
+        <div class="k3 k3b"><span class="k3l"><span id="k-gym-dot" class="k3dot animate-pulse"></span>지금 센터</span><button id="k-gym" class="k3v text-2xl" title="출석부 보기">-</button><span id="k-gym-badge" class="k3s"></span></div>
+        <button id="k-members-card" class="k3"><span class="k3l">유효 회원</span><span id="k-members" class="k3v text-2xl">-</span><span id="k-members-badge" class="k3s"></span></button>
+        <button id="k-sales-card" class="k3"><span class="k3l">이번 달 매출</span><span class="k3v"><span id="k-sales">-</span><small>만</small></span><span class="own k3s"><span id="k-sales-badge"></span><span id="k-sales-pct" class="hidden"></span></span></button>
+      </div>
       <div id="loop" class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 tabular-nums"></div>
 
-      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 tabular-nums">
-        <div class="col-span-2 xl:col-span-1 rounded-2xl p-5 bg-blue-600 text-white shadow-[0_12px_28px_-10px_rgba(43,95,199,0.65)] flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <span class="text-sm font-bold text-blue-100">오늘 할 일</span>
-            <button id="k-todo-btn" class="mt-1 block text-left rounded-lg hover:opacity-80 active:scale-[.98] transition" title="할 일 전체 보기"><span id="k-todo" class="text-5xl font-extrabold tracking-tight whitespace-nowrap">-</span></button>
-            <div class="mt-3 flex flex-wrap gap-1.5">
-              <button id="k-urgent" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-rose-600"></button>
-              <span id="k-done" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/15 text-white"></span>
-            </div>
-          </div>
-          <div class="relative w-24 h-24 shrink-0">
-            <canvas id="ring-todo"></canvas>
-            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span id="ring-pct" class="text-xl font-extrabold leading-none">0%</span>
-              <span class="text-[11px] text-blue-100 mt-0.5">처리율</span>
-            </div>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-sm text-slate-500 flex items-center gap-2"><span id="k-gym-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>지금 센터</span>
-            <span id="k-gym-badge" class="hidden sm:inline text-xs font-bold px-2 py-0.5 rounded-md"></span>
-          </div>
-          <div class="flex items-baseline gap-2"><button id="k-gym" class="text-3xl sm:text-4xl font-extrabold tracking-tight hover:text-blue-600 transition" title="출석부 보기">-</button><span id="k-gym-sub" class="hidden sm:inline text-sm text-slate-500"></span></div>
-          <div class="relative h-14 -mx-1"><canvas id="spark-gym"></canvas><p id="spark-gym-empty" class="hidden absolute inset-0 flex items-center text-xs text-slate-400 px-1">입실 체크 태블릿을 쓰면 채워져요</p></div>
-        </div>
-        <button id="k-members-card" class="text-left bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card flex flex-col gap-1.5 hover:border-blue-300">
-          <div class="w-full flex items-center justify-between">
-            <span class="text-sm text-slate-500">유효 회원</span>
-            <span id="k-members-badge" class="hidden sm:inline text-xs font-bold px-2 py-0.5 rounded-md"></span>
-          </div>
-          <div class="flex items-baseline gap-2"><span id="k-members" class="text-3xl sm:text-4xl font-extrabold tracking-tight">-</span><span id="k-members-sub" class="hidden sm:inline text-sm text-slate-500"></span></div>
-          <div class="relative h-14 w-full -mx-1"><canvas id="spark-members"></canvas></div>
-        </button>
-        <button id="k-sales-card" class="col-span-2 xl:col-span-1 text-left bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-card flex flex-col gap-1.5 hover:border-blue-300">
-          <div class="w-full flex items-center justify-between">
-            <span class="text-sm text-slate-500">이번 달 매출</span>
-            <span class="own"><span id="k-sales-badge" class="text-xs font-bold px-2 py-0.5 rounded-md"></span></span>
-          </div>
-          <div class="flex items-baseline gap-2"><span class="text-3xl sm:text-4xl font-extrabold tracking-tight"><span id="k-sales">-</span><span class="text-lg text-slate-500 font-light">만</span></span><span class="own text-sm text-slate-500">목표의 <b id="k-sales-pct" class="text-blue-600"></b></span></div>
-          <div class="relative h-14 w-full -mx-1"><canvas id="spark-sales"></canvas></div>
-        </button>
-      </div>
-
       <div id="td-map" class="bg-white rounded-2xl border border-slate-200 shadow-card p-5 flex flex-col"></div>
-      <div id="ingym-banner" class="hidden bg-blue-50/80 border border-blue-200/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"></div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
-        <div class="flex items-center justify-between gap-2 mb-3.5">
-          <div class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span><h2 id="fm-title" class="text-base font-extrabold">이번 달 흐름</h2></div>
-          <button id="fm-more" class="text-xs font-bold text-blue-600 hover:underline shrink-0">보고서 자세히 →</button>
-        </div>
-        <div id="flow-month" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 tabular-nums"><div class="col-span-2 lg:col-span-4 h-[92px] rounded-xl bg-slate-50 animate-pulse"></div></div>
-      </div>
-
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-          <div class="flex items-center gap-2"><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span><h2 class="text-base font-extrabold">지금 회원 상태 <span class="text-xs font-semibold text-slate-400">· 오늘 기준</span></h2>
-            <span class="hidden lg:inline text-xs text-slate-400">단계를 누르면 아래 할 일이 그 단계만 보여요</span></div>
-          <div id="flow-stats" class="grid grid-cols-2 sm:flex sm:items-center gap-x-3 gap-y-1 w-full sm:w-auto text-[12px] font-semibold text-slate-500 tabular-nums whitespace-nowrap"></div>
-        </div>
-        <div id="funnel" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5 tabular-nums"></div>
-      </div>
-
-      <div id="todo-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-8 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-extrabold">오늘 할 일 <span id="todo-count" class="text-blue-600 tabular-nums"></span></h2>
-              <button id="todo-reset" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold"><span id="todo-filter-label"></span><span>×</span></button>
-            </div>
-            <span class="hidden sm:inline text-xs text-slate-400">버튼을 누르고 처리한 직원을 고르면 완료돼요</span>
-          </div>
-          <div id="todo-list" class="space-y-5"></div>
-        </div>
-        <div class="lg:col-span-4 space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-extrabold">회원 구성</h3>
-              <button data-tab="members" class="text-xs font-bold text-blue-600 hover:underline">회원 보기 →</button>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <div class="relative w-32 h-32 mx-auto"><canvas id="donut-members"></canvas><div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span id="donut-members-n" class="text-xl font-extrabold"></span><span class="text-[11px] text-slate-500">유효 회원</span></div></div>
-                <div id="legend-members" class="mt-3 space-y-1.5 text-xs"></div>
-              </div>
-              <div>
-                <div class="relative w-32 h-32 mx-auto"><canvas id="donut-pt"></canvas><div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span id="donut-pt-n" class="text-xl font-extrabold"></span><span class="text-[11px] text-slate-500">PT 회원</span></div></div>
-                <div id="legend-pt" class="mt-3 space-y-1.5 text-xs"></div>
-              </div>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-100">PT 쉬는 중 = 남은 횟수가 있는데 2주째 센터에 안 오심</p>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums">
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-extrabold">오늘 출석 추이</h3>
               <span id="att-total" class="text-xs font-bold text-blue-600"></span>
@@ -518,31 +440,6 @@
             </div>
             <div class="relative h-44"><canvas id="chart-att"></canvas></div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-extrabold">직원별 처리</h3>
-              <button data-tab="settings" class="text-xs font-bold text-blue-600 hover:underline">직원 명단 →</button>
-            </div>
-            <div id="staff-box"></div>
-          </div>
-          <div class="own-wrap bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums"><button class="own-lock" onclick="ownerSheet()"><span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/85 text-white text-xs font-extrabold shadow-lg"><i data-lucide="lock" class="w-3.5 h-3.5"></i>권한이 없어요</span></button><div class="own">
-            <div class="flex items-center justify-between mb-1">
-              <h3 class="text-sm font-extrabold">이번 달 매출 페이스</h3>
-              <button data-tab="sales" class="text-xs font-bold text-blue-600 hover:underline">매출 보기 →</button>
-            </div>
-            <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-2">
-              <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-blue-600"></span>실제 누적</span>
-              <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-slate-500"></span><span id="pace-label">목표 페이스</span></span>
-            </div>
-            <div class="relative h-40"><canvas id="chart-pace"></canvas></div>
-            <div id="pace-note" class="mt-2 text-[11px] text-slate-500 leading-relaxed"></div>
-          </div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums">
-            <h3 class="text-sm font-extrabold mb-3">오늘 체크</h3>
-            <div id="today-box" class="space-y-2.5 text-xs"></div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- 회원 -->
@@ -792,6 +689,17 @@
         <div class="flex items-center gap-1.5 flex-wrap"><div id="rv-chips" class="flex gap-1.5"></div><button id="rv-xlsx" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-slate-400 flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>매출장 엑셀</button></div>
       </div>
       <div id="rv-kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div class="own-wrap bg-white rounded-2xl border border-slate-200 p-5 shadow-card tabular-nums"><button class="own-lock" onclick="ownerSheet()"><span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/85 text-white text-xs font-extrabold shadow-lg"><i data-lucide="lock" class="w-3.5 h-3.5"></i>권한이 없어요</span></button><div class="own">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-extrabold">이번 달 매출 페이스</h3>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-2">
+              <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-blue-600"></span>실제 누적</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-slate-500"></span><span id="pace-label">목표 페이스</span></span>
+            </div>
+            <div class="relative h-40"><canvas id="chart-pace"></canvas></div>
+            <div id="pace-note" class="mt-2 text-[11px] text-slate-500 leading-relaxed"></div>
+          </div></div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-card">
         <div class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold">날짜별 등록 내역</h3><span class="text-xs text-slate-400">최신 날짜부터 · 이름을 누르면 회원 정보</span></div>
           <div class="flex items-center gap-1.5 flex-wrap"><div id="sd-chips" class="flex flex-wrap gap-1"></div><input id="sd-date" type="date" title="이 날짜부터 보기" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold bg-white"></div></div>
@@ -880,7 +788,7 @@
             <div id="rp2-rates" class="lg:col-span-6 space-y-3"></div>
           </div>
           <div id="rp2-list" class="mt-6 pt-5 border-t border-slate-100"></div>
-          <p class="mt-5 pt-4 border-t border-slate-100 text-[11px] leading-relaxed text-slate-400">참고 기준 · 문의 전환 40% · 체험 전환 50% · 재등록 50%<br>도형 폭은 단계를 나누려는 모양이고 숫자 크기와는 상관없어요.</p>
+          <p class="mt-5 pt-4 border-t border-slate-100 text-[11px] leading-relaxed text-slate-400">참고 기준 · 문의 전환 40% · 체험 전환 50% · 재등록 50%<br>깔때기 폭은 단계 순서만 보여 주는 모양이고 숫자 크기와는 상관없어요.</p>
         </div>
       </div>
 
@@ -1322,6 +1230,7 @@ function go(tab, fromHistory) {
   if (tab === 'subs' && !subsLoaded) loadSubs();
   if (tab === 'members' && !listLoaded) loadList(); else if (tab === 'members') fitList();
   if (tab === 'sales' && !salesLoaded) loadSales();
+  if (tab === 'sales') (D ? Promise.resolve() : crm('dashboard').then((r) => { D = D || r; })).then(() => D && D.sales && renderDash()).catch(() => {});
   if (tab === 'settings' && !setLoaded) loadSettings();
   if (tab === 'report' && !rpLoaded) loadReport();
   if (tab === 'inquiry' && !inqLoaded) loadInquiries();
@@ -1379,9 +1288,10 @@ const stageLabel = (c, txt) => `<span class="inline-flex items-center gap-1.5 te
 let FM = null, fmAt = 0;
 async function loadFlowMonth() {
   if (FM && Date.now() - fmAt < 60000) return renderFlowMonth();
-  try { FM = await crm('reportV2', {}); fmAt = Date.now(); renderFlowMonth(); } catch (e) { $('flow-month').innerHTML = '<p class="col-span-2 lg:col-span-4 text-xs text-slate-400">이번 달 흐름을 못 불러왔어요</p>'; }
+  try { FM = await crm('reportV2', {}); fmAt = Date.now(); renderFlowMonth(); } catch (e) { if ($('flow-month')) $('flow-month').innerHTML = '<p class="col-span-2 lg:col-span-4 text-xs text-slate-400">이번 달 흐름을 못 불러왔어요</p>'; }
 }
 function renderFlowMonth() {
+  if (!$('flow-month')) return renderLoop();
   const F = FM.funnel, P = FM.period;
   const pc = (a, b) => (b ? Math.round(a / b * 100) : null);
   const tier = (v, good) => v == null ? ['기록 없음', 'bg-slate-100 text-slate-500'] : v >= good ? ['좋음', 'bg-blue-50 text-blue-700'] : v >= good * 0.75 ? ['보통', 'bg-slate-100 text-slate-700'] : v >= good * 0.5 ? ['주의', 'bg-[#FFF4E5] text-[#9A5B13]'] : ['경보', 'bg-rose-50 text-rose-700'];
@@ -1396,7 +1306,6 @@ function renderFlowMonth() {
     card('처음 오신 분', F.regular, '명', F.returned ? `예전 회원 복귀 ${F.returned}명은 따로` : '정규 등록 (PT 포함)', null, STAGE_C['신규']) +
     card('재등록률', rr, '%', F.ended ? `만료 ${F.ended}명 → 재등록 ${F.renewed}명` : '이번 달 만료 없음', tier(rr, 50), STAGE_C['정착']);
 }
-$('fm-more').addEventListener('click', () => go('report'));
 
 function greetWord(h) { return h < 6 ? '늦은 밤이에요' : h < 11 ? '좋은 아침이에요' : h < 17 ? '좋은 오후예요' : '좋은 저녁이에요'; }
 
@@ -1422,39 +1331,22 @@ function renderDash() {
     $('work-miss-go').onclick = () => go('work');
   }
 
-  // ① 오늘 할 일
-  const doneN = D.doneToday, all = open.length + doneN, pct = all ? Math.round(doneN / all * 100) : 0;
-  $('k-todo').textContent = `${open.length}건`;
-  $('k-urgent').textContent = `지금 바로 ${urgent.length}`;
-  $('k-done').textContent = `완료 ${doneN}`;
-  $('ring-pct').textContent = `${pct}%`;
-  chartOf('ring-todo', { type: 'doughnut', data: { datasets: [{ data: [doneN, Math.max(all - doneN, all ? 0 : 1)], backgroundColor: ['#FFFFFF', 'rgba(255,255,255,.22)'], borderWidth: 0 }] },
-    options: { cutout: '74%', plugins: { legend: { display: false }, tooltip: { enabled: false } }, maintainAspectRatio: false, animation: { duration: 400 } } });
-
   // ② 지금 센터
   $('k-gym').textContent = `${A.now}명`;
   { const ta = $('td-att-t'); if (ta) ta.textContent = tdAttText(); }
   if (AT && AT.date === AT.today && !$('att-modal').classList.contains('hidden')) { const sc = $('at-list').scrollTop; renderAttendance(); icons(); $('at-list').scrollTop = sc; } // 열려 있는 출석부의 '챙길 일'도 같이 새로
-  $('k-gym-sub').textContent = `오늘 누적 ${A.today}명`;
   const nowH = now.getHours();
   const usualNow = A.usual.slice(Math.max(0, nowH - 1), nowH + 1).reduce((a, b) => a + b, 0);
   const diff = Math.round(A.now - usualNow);
   const gb = $('k-gym-badge');
-  gb.className = `hidden sm:inline text-xs font-bold px-2 py-0.5 rounded-md ${A.hasUsual ? (diff >= 0 ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 bg-slate-100') : 'text-slate-500 bg-slate-100'}`;
+  gb.className = 'k3s';
   gb.textContent = A.hasUsual ? `평소보다 ${diff >= 0 ? '+' : ''}${diff}` : '태블릿 기록 쌓는 중';
   $('k-gym-dot').classList.toggle('animate-pulse', A.now > 0);
   const hrs = Array.from({ length: Math.max(1, nowH - 5) }, (_, i) => i + 6);
-  $('spark-gym-empty').classList.toggle('hidden', A.today > 0);
-  chartOf('spark-gym', { type: 'line', data: { labels: hrs, datasets: [{ data: hrs.map((h) => A.hours[h]), borderColor: '#2B5FC7', backgroundColor: 'rgba(43,95,199,.1)', fill: true, tension: .4, borderWidth: 2, pointRadius: (c) => c.dataIndex === hrs.length - 1 ? 3 : 0 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: NO_AXES } });
-
   // ③ 유효 회원
   const tr = D.trend, delta = tr.length > 1 ? tr[tr.length - 1].count - tr[tr.length - 2].count : 0;
   $('k-members').textContent = `${fmt(t.active)}명`;
-  $('k-members-sub').textContent = `구독 ${t.subscribers} 포함`;
-  const mb = $('k-members-badge'); mb.textContent = `지난달보다 ${delta >= 0 ? '+' : ''}${delta}`; mb.className = `hidden sm:inline text-xs font-bold px-2 py-0.5 rounded-md ${delta >= 0 ? 'text-blue-700 bg-blue-50' : 'text-rose-700 bg-rose-50'}`;
-  chartOf('spark-members', { type: 'bar', data: { labels: tr.map((x) => `${+x.month.slice(5)}월`), datasets: [{ data: tr.map((x) => x.count), backgroundColor: tr.map((_, i) => i === tr.length - 1 ? '#2B5FC7' : '#DCE6FB'), borderRadius: 4, barPercentage: .6 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: (c) => c[0].label, label: (c) => `${fmt(c.raw)}명` } } }, scales: { x: { display: false }, y: { display: false, min: Math.max(0, Math.min(...tr.map((x) => x.count)) - 40) } } } });
+  const mb = $('k-members-badge'); mb.textContent = `지난달보다 ${delta >= 0 ? '+' : ''}${delta}`; mb.className = `k3s ${delta >= 0 ? '' : 'k3neg'}`;
   $('k-members-card').onclick = () => openList('');
 
   // ④ 이번 달 매출
@@ -1467,64 +1359,13 @@ function renderDash() {
   $('k-sales-pct').textContent = `${goalPct}%`;
   const sb = $('k-sales-badge'), ahead = S.total >= pace;
   sb.textContent = ahead ? '목표 속도 ✓' : `목표보다 ${man(pace - S.total)}만 느려요`;
-  sb.className = `text-xs font-bold px-2 py-0.5 rounded-md ${ahead ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50'}`;
+  sb.className = ahead ? '' : 'k3neg';
   const labels = Array.from({ length: S.days }, (_, i) => i + 1);
   const actual = labels.map((d, i) => d <= dataDay ? Math.round(cum[i] / 10000) : null);
   const goal = labels.map((d) => Math.round(S.target * d / S.days / 10000));
-  chartOf('spark-sales', { type: 'line', data: { labels, datasets: [
-    { data: actual, borderColor: '#2B5FC7', backgroundColor: 'rgba(43,95,199,.1)', fill: true, tension: .3, borderWidth: 2, pointRadius: 0 },
-    ...(isOwner() ? [{ data: goal, borderColor: '#94A3B8', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, fill: false }] : [])] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: NO_AXES } });
   $('k-sales-card').onclick = () => go('sales');
 
-  // 지금 센터에 계신 챙길 분
-  const bn = $('ingym-banner');
-  if (inGymTasks.length) {
-    bn.classList.remove('hidden');
-    bn.innerHTML = `<div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5"></i></span>
-      <p class="text-slate-800 leading-relaxed"><strong class="text-blue-700 font-bold">지금 센터에 챙길 분 ${inGymTasks.length}명:</strong> ${inGymTasks.slice(0, 4).map((x) => `<span class="font-bold">${esc(x.name)}</span>(${esc(x.stage)} ${esc(x.tag)})`).join(' · ')} — <span class="text-slate-600">운동 끝나기 전에 직접 말씀드리세요!</span></p></div>
-      <button id="bn-urgent" class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 text-xs font-bold shrink-0 self-start sm:self-auto">지금 바로 ${urgent.length}건만 보기</button>`;
-    $('bn-urgent').onclick = () => setTodoFilter('urgent');
-  } else bn.classList.add('hidden');
-  $('k-urgent').onclick = () => setTodoFilter('urgent');
-  $('k-todo-btn').onclick = () => { todoFilter = 'all'; Object.keys(todoExpand).forEach((g) => { todoExpand[g] = true; }); ['지금 바로', '오늘 안에', '이번 주 안에'].forEach((g) => { todoExpand[g] = true; }); renderDash(); $('todo-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-
-  // 회원 흐름
-  const FLOW = [
-    ['유입', t.inquiries30, '최근 30일 문의', '#B9CDF6'],
-    ['체험', s['체험'] || 0, '체험권만 가진 분', '#A78BFA'],
-    ['신규', s['신규'] || 0, '정규 등록 4주 안', '#2B5FC7'],
-    ['정착', s['정착'], '잘 나오는 정규 회원', '#1A2744'],
-    ['미출석', s['미출석'], '2주 넘게 안 오심', '#F4A5A7'],
-    ['만료 예정', s['만료 예정'], `14일 안 · 구독 해지 ${t.subCancel}${t.subFail ? ` · 결제 실패 ${t.subFail}` : ''}`, '#E5484D'],
-    ['만료·이탈', t.lapsedThisMonth, '이번 달 만료', '#C7CED9'],
-  ];
-  const absPct = t.active ? Math.round(s['미출석'] / t.active * 100) : 0;
-  $('flow-stats').innerHTML = `<span>정규 미출석 <strong class="text-rose-600">${absPct}%</strong></span><span class="hidden sm:inline text-slate-300">|</span><span>홀딩 <strong class="text-slate-800">${t.holding}명</strong></span><span class="hidden sm:inline text-slate-300">|</span><span>PT 회원 <strong class="text-slate-800">${t.ptMembers}명</strong></span><span class="hidden sm:inline text-slate-300">|</span><span>이번 달 만료 <strong class="text-slate-800">${t.lapsedThisMonth}명</strong></span>`;
-  const TONE_B = { '유입': 'bg-blue-50 text-blue-700', '체험': 'bg-[#EDE4FB] text-[#5B21B6]', '신규': 'bg-blue-50 text-blue-600', '미출석': 'bg-purple-50 text-purple-700', '만료 예정': 'bg-rose-50 text-rose-600', '만료·이탈': 'bg-slate-200/70 text-slate-700' };
-  $('funnel').innerHTML = FLOW.map(([k, v, sub, col], i) => {
-    const n = open.filter((x) => x.stage === k).length, calm = k === '정착', c = STAGE_C[k] || col;
-    return `<button data-stage="${k}" class="fstep min-w-0 text-left p-3.5 pt-0 rounded-2xl border overflow-hidden transition-all hover:-translate-y-px" style="${stageCardStyle(c, todoFilter === k)}">
-      ${stageBar(c)}
-      <div class="flex items-center justify-between gap-1">${stageLabel(c, k)}
-      ${calm ? `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md" style="background:${tone(c, 12)};color:${tone(c, 70, '#0F172A')}">할 일 없음</span>` : n ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md" style="background:${k === '만료 예정' ? c : tone(c, 16)};color:${k === '만료 예정' ? '#fff' : tone(c, 82, '#0F172A')}">할 일 ${n}</span>` : ''}</div>
-      <div class="text-[26px] leading-tight font-extrabold mt-1 tracking-tight" style="color:${tone(c, 55, '#0F172A')}">${fmt(v)}<span class="text-xs text-slate-400 font-normal">명</span></div>
-      <div class="text-[12px] text-slate-500 mt-1">${sub}</div></button>`;
-  }).join('');
-  document.querySelectorAll('.fstep').forEach((b) => b.onclick = () => setTodoFilter(b.dataset.stage === '정착' ? 'all' : b.dataset.stage));
   loadFlowMonth();
-
-  renderTodos();
-
-  // 회원 구성 · PT
-  const C1 = [['기간권', '#2B5FC7'], ['월구독', '#1A2744'], ['올엑세스', '#8FAEEE']];
-  const C2 = [['진행 중', '#2B5FC7'], ['쉬는 중', '#E5484D'], ['곧 끝남', '#1A2744'], ['체험 PT', '#8FAEEE']];
-  const donut = (id, set, src) => chartOf(id, { type: 'doughnut', data: { labels: set.map((x) => x[0]), datasets: [{ data: set.map((x) => src[x[0]] || 0), backgroundColor: set.map((x) => x[1]), borderColor: '#fff', borderWidth: 2 }] },
-    options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { display: false } } } });
-  donut('donut-members', C1, D.comp); donut('donut-pt', C2, D.pt);
-  $('donut-members-n').textContent = fmt(t.active); $('donut-pt-n').textContent = fmt(t.ptMembers);
-  const leg = (set, src) => set.map(([k, c]) => `<div class="flex items-center justify-between"><span class="flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-full" style="background:${c}"></span>${k}</span><strong class="${k === '쉬는 중' && src[k] ? 'text-rose-600' : ''}">${fmt(src[k] || 0)}</strong></div>`).join('');
-  $('legend-members').innerHTML = leg(C1, D.comp); $('legend-pt').innerHTML = leg(C2, D.pt);
 
   // 오늘 출석 추이
   const H = Array.from({ length: 17 }, (_, i) => i + 6);
@@ -1535,12 +1376,11 @@ function renderDash() {
     { type: 'line', data: H.map((h) => A.hasUsual ? A.usual[h] : null), borderColor: '#64748B', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, tension: .35, order: 1 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: 6, maxRotation: 0, font: { size: 11 } } }, y: { beginAtZero: true, grid: { color: '#EEF1F6' }, border: { display: false }, ticks: { precision: 0, font: { size: 11 } } } } } });
 
-  // 직원별 처리
-  const st = D.staff;
-  $('staff-box').innerHTML = st.length ? `<div class="space-y-2">${st.map((x) => { const mx = Math.max(1, ...st.map((y) => y.today)); return `<div class="flex items-center gap-2 text-xs"><span class="w-16 shrink-0 font-bold truncate">${esc(x.name)}</span>${x.role ? `<span class="hidden sm:inline-flex w-14 shrink-0">${roleChip(x.role, 'truncate')}</span>` : '<span class="hidden sm:inline-block w-14 shrink-0"></span>'}<div class="flex-1 h-5 rounded-md bg-slate-100 overflow-hidden"><div class="h-full rounded-md" style="width:${x.today / mx * 100}%;background:${x.role ? roleColorOf(x.role)[0] : '#2B5FC7'}"></div></div><span class="w-20 shrink-0 text-right"><b>${x.today}</b><span class="text-slate-400"> · 이번 달 ${x.month}</span></span></div>`; }).join('')}</div>`
-    : '<p class="text-xs text-slate-500">설정에서 직원 명단을 넣으면 누가 몇 건 처리했는지 보여요.</p>';
-
-  // 매출 페이스
+  renderPace(labels, actual, goal, dataDay, day);
+  icons();
+}
+function renderPace(labels, actual, goal, dataDay, day) {
+  const S = D.sales;
   $('pace-label').textContent = `목표 페이스 (${man(S.target)}만)`;
   chartOf('chart-pace', { type: 'line', data: { labels, datasets: [
     { data: actual, borderColor: '#2B5FC7', backgroundColor: 'rgba(43,95,199,.08)', fill: true, tension: .25, borderWidth: 2, pointRadius: 0 },
@@ -1550,9 +1390,6 @@ function renderDash() {
   $('pace-note').innerHTML = `회원권 <b>${man(S.membership)}만</b> · PT <b>${man(S.pt)}만</b> · 목표 = 고정비 ${man(S.floor)}만 + PT 강사비 ${man(S.ptPay)}만 + 순이익 ${man(S.profit)}만` +
     (D.lastPayDay && dataDay < day ? `<br><span class="text-rose-600 font-bold">결제 기록이 ${md(D.lastPayDay)}까지라 그 뒤 매출은 아직 안 들어와 있어요.</span>` : '');
 
-  // 오늘 체크
-  const row = (l, r, hot) => `<div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0"><span class="text-slate-500">${l}</span><strong class="${hot ? 'text-rose-600' : ''}">${r}</strong></div>`;
-  $('today-box').innerHTML = row('오늘 끝나는 회원권', `${t.endingToday}명`, t.endingToday) + row('7일 안에 끝나는 락커', `${t.lockerSoon}칸`, t.lockerSoon) + row('PT 남은 회차', `${fmt(t.ptSessionsLeft)}회 · ${t.ptMembers}명`) + row('락커 사용', `${t.lockersUsed} / ${t.lockers}칸`);
   icons();
 }
 
@@ -1568,6 +1405,33 @@ function trimDash() {
   const ib = $('ingym-banner'); if (ib) ib.style.display = 'none';
   const left = $('todo-list') && $('todo-list').closest('.lg\\:col-span-8'); if (left) left.classList.add('hidden');
   const right = $('todo-section') && $('todo-section').querySelector('.lg\\:col-span-4'); if (right) right.className = 'lg:col-span-12 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start';
+}
+// ── 입체 깔때기: steps [{k, label, n, unit, on}], rates [{i, pct, word, loss}] (i = 그 칸과 아래 칸 사이). 폭은 순서만 보여 주는 모양 ──
+let F3N = 0;
+function funnel3d(steps, rates, cls = 'lp') {
+  const g = `f3${++F3N}`, side = rates.length > 0, RX = [118, 100, 83, 66, 50, 38], H0 = 68, GAP = 10, top = 22, ER = 0.17;
+  const W = side ? 342 : 2 * RX[0] + 24, cx = side ? 124 : W / 2;
+  const C = [['#C9D8F8', '#A9C1F2', '#6F93DE', '#1E3A8A'], ['#8FAEEE', '#6F93DE', '#3F6ED0', '#fff'], ['#2B5FC7', '#3D70D8', '#1F4FAE', '#fff'], ['#1F3F86', '#2A4E9E', '#16306A', '#fff'], ['#B6BFCC', '#CBD2DC', '#8C97A8', '#fff']];
+  const leak = rates.map((r) => (r.pct == null ? -1 : r.loss ? r.pct : 100 - r.pct)), worst = leak.length ? leak.indexOf(Math.max(...leak)) : -1;
+  let defs = '', body = '';
+  steps.forEach((s, i) => { const [c1, c2, c3] = C[i]; defs += `<linearGradient id="${g}b${i}" x1="0" x2="1"><stop offset="0" stop-color="${c3}"/><stop offset=".28" stop-color="${c1}"/><stop offset=".45" stop-color="${c2}"/><stop offset=".7" stop-color="${c1}"/><stop offset="1" stop-color="${c3}"/></linearGradient><linearGradient id="${g}c${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c3}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`; });
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const s = steps[i], y0 = top + i * (H0 + GAP), y1 = y0 + H0, a = RX[i], b = RX[i + 1], ra = a * ER, rb = b * ER, tc = C[i][3];
+    body += `<g class="f3 ${cls}" data-st="${s.k}" data-k="${s.k}"><ellipse cx="${cx}" cy="${y1}" rx="${b}" ry="${rb}" fill="rgba(15,23,42,.10)" transform="translate(0,6)"/>
+      <path d="M${cx - a},${y0} L${cx - b},${y1} A${b},${rb} 0 0 0 ${cx + b},${y1} L${cx + a},${y0} Z" fill="url(#${g}b${i})" ${s.on ? 'stroke="#1A2744" stroke-width="3"' : ''}/>
+      <ellipse cx="${cx}" cy="${y0}" rx="${a}" ry="${ra}" fill="url(#${g}c${i})" stroke="${s.on ? '#1A2744' : 'rgba(255,255,255,.75)'}" stroke-width="${s.on ? 3 : 1.2}"/>
+      <text x="${cx}" y="${y0 + ra + 14}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${tc}" opacity=".9">${esc(s.label)}</text>
+      <text x="${cx}" y="${y0 + ra + 40}" text-anchor="middle" font-size="24" font-weight="800" fill="${tc}">${s.n}<tspan font-size="12" font-weight="600" dx="2">${s.unit}</tspan></text></g>`;
+  }
+  rates.forEach((r, k) => {
+    if (r.pct == null) return;
+    const i = r.i, y = top + (i + 1) * (H0 + GAP) - GAP / 2 + 2, edge = cx + RX[i + 1] + 8, bad = k === worst, col = bad ? '#E5484D' : '#2B5FC7';
+    body += `<line x1="${edge}" y1="${y}" x2="244" y2="${y}" stroke="${col}" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="${edge}" cy="${y}" r="3" fill="${col}"/>
+      <rect x="246" y="${y - 21}" width="${W - 248}" height="${bad ? 50 : 42}" rx="12" fill="${bad ? '#FDECEC' : '#EEF3FD'}"/>
+      <text x="258" y="${y - 3}" font-size="20" font-weight="800" fill="${col}">${r.pct}<tspan font-size="12" font-weight="700">%</tspan></text>
+      <text x="258" y="${y + 13}" font-size="11" font-weight="600" fill="${bad ? '#B4232A' : '#4A5A78'}">${r.word}</text>${bad ? `<text x="258" y="${y + 25}" font-size="10.5" font-weight="700" fill="#E5484D">가장 많이 빠져요</text>` : ''}`;
+  });
+  return `<svg viewBox="0 0 ${W} ${top + steps.length * (H0 + GAP) + 10}" class="w-full block select-none mx-auto" style="max-width:${side ? 420 : 300}px" font-family="Pretendard, sans-serif"><defs>${defs}</defs>${body}</svg>`;
 }
 // ── 고리 퍼널: 유입 → 등록 → 유지 → 재등록 대상 → 이탈, 재등록·복귀로 다시 돌아온다 (전부 자동 계산) ──
 let loopLost = false, loopAsk = false;
@@ -1587,12 +1451,12 @@ function renderLoop() {
   const arrow = (pct, red) => `<div class="flex sm:flex-col items-center justify-center gap-1 sm:w-12 shrink-0 text-[11px] font-extrabold ${red ? 'text-rose-600' : 'text-blue-600'}">${pct != null ? `<span>${pct}%</span>` : ''}<i data-lucide="arrow-right" class="hidden sm:block w-4 h-4 ${pct == null ? 'text-slate-300' : ''}"></i><i data-lucide="arrow-down" class="sm:hidden w-4 h-4 ${pct == null ? 'text-slate-300' : ''}"></i></div>`;
   const rr = F ? pc(F.renewed, F.ended) : null;
   box.innerHTML = `<div class="flex items-baseline justify-between gap-2 flex-wrap"><h2 class="text-base font-extrabold">고객 흐름</h2><span class="text-xs text-slate-400">단계는 문의·이용권·결제에서 자동으로 정해져요 · 누르면 그 단계 사람들이 열려요</span></div>
-    <div class="mt-4 flex flex-col sm:flex-row sm:items-stretch gap-1.5">${steps.map(([l, n, sub, st, pct], i) => `<button data-st="${st}" class="lp flex-1 min-w-0 text-left sm:text-center rounded-2xl border ${l === '유지' ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-white'} hover:border-blue-400 px-4 py-2 sm:py-3 flex sm:block items-center justify-between gap-3"><div><div class="text-[13px] font-extrabold text-slate-600">${l}</div><div class="hidden sm:block text-[11px] text-slate-400 truncate">${sub}</div></div><div class="sm:mt-1 text-2xl font-black">${typeof n === 'number' ? fmt(n) : n}<span class="text-xs font-bold text-slate-400">${l === '유입' ? '건' : '명'}</span></div></button>${i < steps.length - 1 ? arrow(pct, i === 3) : ''}`).join('')}</div>
+    <div class="mt-2">${funnel3d(steps.map(([label, n, , st]) => ({ k: st, label: label === '유입' ? '유입 · 이번 달 문의' : label === '등록' ? '등록 · 4주 안' : label, n: typeof n === 'number' ? fmt(n) : n, unit: label === '유입' ? '건' : '명' })), [{ i: 0, pct: steps[0][4], word: '문의 → 등록' }, { i: 1, pct: steps[1][4], word: '1~2달째도 와요' }, { i: 3, pct: steps[3][4], word: '끝나고 안 오심', loss: true }])}</div>
     <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px] font-bold">
       <div class="px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 flex items-center gap-2"><i data-lucide="undo-2" class="w-4 h-4 shrink-0"></i><span>재등록 ${rr == null ? '-' : `${rr}%`} · 유지로 돌아가요 <span class="font-semibold opacity-70">${F && F.ended ? `(이번 달 만료 ${F.ended}명 중 ${F.renewed}명)` : ''}</span></span></div>
       <div class="px-3 py-2.5 rounded-xl bg-blue-50 text-blue-800 flex items-center gap-2"><i data-lucide="undo-2" class="w-4 h-4 shrink-0"></i><span>복귀 ${F ? `${F.returned || 0}명` : '-'} · 떠났던 분이 다시 등록했어요</span></div>
     </div>
-    <p class="mt-2.5 text-[11px] text-slate-400">화살표 숫자: 문의한 분 중 등록 · 시작한 지 1~2달 된 분 중 지금도 오시는 분${D.totals.settle ? ` (${D.totals.settle.n}명 중 ${D.totals.settle.kept}명)` : ''} · 이번 달 끝난 분 중 재등록 안 한 분</p>`;
+    <p class="mt-2.5 text-[11px] text-slate-400">오른쪽 숫자: 문의한 분 중 등록 · 시작한 지 1~2달 된 분 중 지금도 오시는 분${D.totals.settle ? ` (${D.totals.settle.n}명 중 ${D.totals.settle.kept}명)` : ''} · 이번 달 끝난 분 중 재등록 안 한 분 · 모양 폭은 순서만 보여 줘요</p>`;
   // 누르면 그 칸의 숫자와 같은 사람들이 열린다: 유입 = 이번 달 문의 목록, 이탈 = 이번 달 재등록 안 한 분 이름
   const gone = F && F.lists && F.lists['재등록'] ? F.lists['재등록'].filter((x) => x.state === '안 함') : [];
   if (loopLost) box.insertAdjacentHTML('beforeend', `<div class="mt-3 pt-3 border-t border-slate-100"><div class="text-[13px] text-slate-600">이번 달 이용권이 끝났는데 재등록 안 한 <b class="text-slate-900">${gone.length}명</b></div><div class="mt-2 flex flex-wrap gap-1.5">${gone.map((x) => `<button data-m="${x.member_id}" class="lp-m px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[12px] font-bold">${esc(x.name)} <span class="font-semibold text-slate-400">${esc(x.product || '')} · ${md(x.day)}</span></button>`).join('') || '<span class="text-[12px] text-slate-400">없어요</span>'}</div></div>`);
@@ -1901,9 +1765,8 @@ function renderToday() {
 // ── 오늘 할 일 목록 ──
 function setTodoFilter(f) {
   todoFilter = f; renderDash();
-  if (f !== 'all') $('todo-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (f !== 'all' && $('todo-section')) $('todo-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-$('todo-reset').addEventListener('click', () => setTodoFilter('all'));
 const hl = (text, cls) => esc(text).replace(/(D-\d+|\d+일째|\d+일 뒤|오늘|첫 방문)/g, `<span class="${cls}">$1</span>`);
 function catIcon(s) { return /구독/.test(s) ? 'repeat' : /체험/.test(s) ? 'ticket' : /PT/.test(s) ? 'dumbbell' : /GX|VIP|V\.I\.P|줌바|요가|스피닝/.test(s) ? 'music-2' : 'calendar-range'; }
 function renderTodos() {
@@ -2312,16 +2175,7 @@ function renderReport() {
 function renderFunnel2() {
   const F = RP2.funnel;
   const ST = [['유입', '문의', F.inquiries, '#DCE6FB', '#B9CDF6', '#1E3A8A'], ['체험', '체험', F.trial, '#B9CDF6', '#8FAEEE', '#1E3A8A'], ['정규', '정규 등록', F.regular, '#5B83D6', '#2B5FC7', '#fff'], ['재등록', '재등록', F.renewed, '#26375A', '#1A2744', '#fff']];
-  const W = 420, H = 380, top = 22, lh = (H - top - 10) / 4, x0 = (i) => 20 + i * 38, x1 = (i) => W - 20 - i * 38;
-  const layers = ST.map(([k, label, v, c1, c2, tc], i) => {
-    const yA = top + i * lh, yB = yA + lh, a0 = x0(i), a1 = x1(i), b0 = x0(i + 1), b1 = x1(i + 1), on = rpStage === k;
-    return `<g class="fl cursor-pointer" data-k="${k}"><defs><linearGradient id="fg${i}" x1="0" x2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-      <path d="M${a0},${yA} L${a1},${yA} L${b1},${yB} L${b0},${yB} Z" fill="url(#fg${i})" stroke="#fff" stroke-width="2"/>
-      ${on ? `<rect x="${W / 2 - 78}" y="${yA + 10}" width="156" height="${lh - 20}" rx="16" fill="none" stroke="#1A2744" stroke-width="3"/>` : ''}
-      <text x="${W / 2}" y="${yA + lh / 2 - 6}" text-anchor="middle" font-size="16" font-weight="800" fill="${tc}">${label}</text>
-      <text x="${W / 2}" y="${yA + lh / 2 + 26}" text-anchor="middle" font-size="34" font-weight="900" fill="${tc}">${fmt(v)}<tspan font-size="14" font-weight="700" dx="3">명</tspan></text></g>`;
-  }).join('');
-  $('rp2-funnel').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[440px] mx-auto block select-none"><ellipse cx="${W / 2}" cy="${top}" rx="${W / 2 - 20}" ry="12" fill="#EEF3FD"/>${layers}</svg>`;
+  $('rp2-funnel').innerHTML = funnel3d(ST.map(([k, label, v]) => ({ k, label, n: fmt(v), unit: '명', on: rpStage === k })), [], 'fl');
   const PR = F.pendingReg || [];
   $('rp2-funnel-note').innerHTML = `처음 오신 분 <b>${F.regular}명</b> 중 체험 없이 바로 등록 <b>${Math.max(0, F.regular - F.trialConv)}명</b>${F.returned ? ` · 예전 회원 복귀 ${F.returned}명은 따로` : ''}`
     + (PR.length ? `<span class="mt-3 block text-left rounded-xl bg-[#FFF4E5] border border-[#F2D3A6] px-3.5 py-2.5 text-[12.5px] text-[#7A4A10] leading-relaxed"><b>결제 확인 대기 ${PR.length}명</b> · 노션에는 '등록'인데 아직 990crm에 결제 입력 전이에요. 숫자에는 아직 안 들어갔어요.<br>${PR.map((x) => `<b>${esc(x.name)}</b> <span class="opacity-70">${md(x.day)} 문의${x.interest ? ` · ${esc(x.interest)}` : ''}</span>`).join(' · ')}</span>` : '');
