@@ -368,15 +368,15 @@
 .cv-w.done{background:#FFF8F4;border-color:#F8E2D8}.cv-w.done .i{background:#E8590C;border-color:#E8590C;color:#fff}.cv-w.done .t{color:#191F28}.cv-w.done .d{color:#E8590C;font-weight:600}
 .cv-sh{display:flex;align-items:center;gap:8px;margin-top:18px}.cv-sh b{font-size:14px;font-weight:700;color:#191F28}.cv-sh .tg{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#FFF1E8;color:#C2410C}.cv-sh .tg.b{background:#EEF4FF;color:#2B5FC7}.cv-sh span.s{font-size:12px;color:#8B95A1;margin-left:auto}
 .cv-sh+.cv-wk{margin-top:10px}
-.cv-mo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.cv-mw{display:flex;align-items:stretch;gap:8px;margin-top:10px}.cv-mw .cv-mc.now{flex:0 0 108px}.cv-mo{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;scroll-behavior:smooth}.cv-ma{flex:0 0 28px;border-radius:10px;border:1px solid #E5E8EB;background:#fff;color:#4E5968;font-size:12px;cursor:pointer}.cv-ma:hover{border-color:#2B5FC7;color:#2B5FC7}.cv-ma:disabled{opacity:.35;cursor:default}.cv-mo .cv-mc{flex:0 0 108px;scroll-snap-align:end}
 .cv-mc{border-radius:12px;padding:10px;background:#F7F8FA;border:1px solid #EEF0F3;min-width:0;font:inherit;text-align:left}
-.cv-mc .n{font-size:14px;font-weight:700;color:#8B95A1}.cv-mc .d{font-size:12px;color:#8B95A1;margin-top:4px;line-height:1.5}
+.cv-mc .y{font-size:11px;color:#B0B8C1;font-weight:600;line-height:1.2}.cv-mc .n{font-size:14px;font-weight:700;color:#8B95A1}.cv-mc .d{font-size:12px;color:#8B95A1;margin-top:4px;line-height:1.5}
 .cv-mc.done{background:#EEF4FF;border-color:#D6E4FF}.cv-mc.done .n{color:#191F28}.cv-mc.done .d{color:#2B5FC7;font-weight:600}
 .cv-mc.now{background:#fff;border:1.5px solid #2B5FC7}.cv-mc.now .n{color:#191F28}.cv-mc.now .d{color:#2B5FC7;font-weight:700}
 button.cv-mc{cursor:pointer}button.cv-mc:hover{border-color:#2B5FC7;background:#F5F8FF}button.cv-mc:hover .d{color:#2B5FC7}
 .cv-row.mo .i{background:#EEF4FF;color:#2B5FC7}.cv-row.mo .k>span:first-child{color:#2B5FC7}
 .cv-gh{font-size:12px;font-weight:700;color:#8B95A1;margin:14px 0 2px}
-@media (max-width:640px){.cv-mo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 button.cv-w{text-align:left;cursor:pointer;font:inherit}button.cv-w:hover{border-color:#E8590C;background:#FFF8F4;box-shadow:0 2px 8px rgba(232,89,12,.12)}button.cv-w:hover .i{color:#E8590C;border-color:#F6C9B3}
 .cv-w.now{background:#fff;border:1.5px solid #E8590C}.cv-w.now .i{color:#E8590C;border-color:#F6C9B3}.cv-w.now .d{color:#E8590C;font-weight:700}
 .cv-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -1857,17 +1857,20 @@ function careStaffHtml(v) {
     for (let i = 0; i < 36; i++) { mo++; if (mo > 12) { mo = 1; y++; } const k = `${y}-${String(mo).padStart(2, '0')}`; if (k > thisM) break; months.push(k); }
   }
   mChecks.forEach((c) => { if (!months.includes(c.month)) months.push(c.month); });
-  months = months.sort().slice(-12);
+  months = months.sort().slice(-36);
   const canEdit = !VIEW && !CV.view;
   const mo = months.map((k) => {
     const c = mChecks.find((x) => x.month === k), now = v.due && v.due.kind === '월간' && v.due.month === k;
-    if (c) return `<div class="cv-mc done"><div class="n">${+k.slice(5)}월</div><div class="d">✓ ${cvMd(c.day)}<br>${esc(c.coach || '')} T</div></div>`;
-    if (now) return `<${canEdit ? 'button data-cv-mdue' : 'div'} class="cv-mc now"><div class="n">${+k.slice(5)}월</div><div class="d">할 차례</div></${canEdit ? 'button' : 'div'}>`;
-    return `<${canEdit && v.active ? `button data-cv-mo="${k}"` : 'div'} class="cv-mc"><div class="n">${+k.slice(5)}월</div><div class="d">기록 없음${canEdit && v.active ? '<br>눌러서 채우기' : ''}</div></${canEdit && v.active ? 'button' : 'div'}>`;
-  }).join('');
+    if (c) return `<div class="cv-mc done"><div class="y">${k.slice(0, 4)}</div><div class="n">${+k.slice(5)}월</div><div class="d">✓ ${+c.day.slice(8)}일<br>${esc(c.coach || '')} T</div></div>`;
+    if (now) return `<${canEdit ? 'button data-cv-mdue' : 'div'} class="cv-mc now"><div class="y">${k.slice(0, 4)}</div><div class="n">${+k.slice(5)}월</div><div class="d">할 차례</div></${canEdit ? 'button' : 'div'}>`;
+    return `<${canEdit && v.active ? `button data-cv-mo="${k}"` : 'div'} class="cv-mc"><div class="y">${k.slice(0, 4)}</div><div class="n">${+k.slice(5)}월</div><div class="d">기록 없음${canEdit && v.active ? '<br>눌러서 채우기' : ''}</div></${canEdit && v.active ? 'button' : 'div'}>`;
+  }).join('\u0001');
+  const moCards = mo.split('\u0001');
+  const nowIdx = months.findIndex((k) => v.due && v.due.kind === '월간' && v.due.month === k && !mChecks.some((x) => x.month === k));
+  const moPast = moCards.filter((_, i) => i !== nowIdx).join(''), moNow = nowIdx >= 0 ? moCards[nowIdx] : '';
   const missN = months.filter((k) => k < thisM && !mChecks.some((x) => x.month === k)).length;
   const obH = `<div class="cv-sh"><span class="tg">첫 달</span><b>4주 온보딩</b><span class="s">${w4 ? `4주 완료 · ${cvMd(w4.day)}` : `${oChecks.length}/4주 · 주 1회 20분`}</span></div>`;
-  const moH = months.length ? `<div class="cv-sh"><span class="tg b">매달</span><b>월간 운동체크</b><span class="s">월 1회 20분${missN ? ` · 빠진 달 ${missN}개` : ''}</span></div><div class="cv-mo">${mo}</div>` : '';
+  const moH = months.length ? `<div class="cv-sh"><span class="tg b">매달</span><b>월간 운동체크</b><span class="s">월 1회 20분${missN ? ` · 빠진 달 ${missN}개` : ''}</span></div><div class="cv-mw"><button class="cv-ma hidden" data-cv-ml aria-label="지난 달">◀</button><div class="cv-mo">${moPast}</div><button class="cv-ma hidden" data-cv-mr aria-label="다음 달">▶</button>${moNow}</div>` : '';
   const goal = v.goal ? `<div class="v">${esc(v.goal.text)}</div>` : '<div class="e">아직 없어요</div>';
   const rt = v.routine;
   const tiles = `<div class="cv-tiles">
@@ -1924,6 +1927,14 @@ function careStaffPop() {
   const b = w.querySelector('#cv-do'); if (b) b.onclick = () => careSheet({ ...CV.data.due, member_id: CV.id, name: CV.name, coach: CV.data.coach });
   const a = w.querySelector('#cv-all'); if (a) a.onclick = () => { CV.all = !CV.all; careStaffPop(); };
   w.querySelectorAll('[data-cv-wk]').forEach((e) => e.onclick = () => careSheet({ kind: '온보딩', week: +e.dataset.cvWk, member_id: CV.id, name: CV.name, coach: CV.data.coach }));
+  const mrow = w.querySelector('.cv-mo');
+  if (mrow) {
+    const toEnd = () => { mrow.style.scrollBehavior = 'auto'; mrow.scrollLeft = mrow.scrollWidth; mrow.style.scrollBehavior = ''; };
+    const ml = w.querySelector('[data-cv-ml]'), mr = w.querySelector('[data-cv-mr]');
+    const upd = () => { const over = mrow.scrollWidth > mrow.clientWidth + 2; ml.classList.toggle('hidden', !over); mr.classList.toggle('hidden', !over); ml.disabled = mrow.scrollLeft <= 2; mr.disabled = mrow.scrollLeft + mrow.clientWidth >= mrow.scrollWidth - 2; };
+    ml.onclick = () => mrow.scrollBy({ left: -348 }); mr.onclick = () => mrow.scrollBy({ left: 348 });
+    mrow.onscroll = upd; toEnd(); upd(); toEnd(); upd(); // 버튼이 생기면 줄이 좁아져서 한 번 더 끝으로
+  }
   w.querySelectorAll('[data-cv-mdue]').forEach((e) => e.onclick = () => careSheet({ ...CV.data.due, member_id: CV.id, name: CV.name, coach: CV.data.coach }));
   // 빠진 달: 그 달 마지막 날로 열고, 실제로 한 날로 바꿔 저장
   w.querySelectorAll('[data-cv-mo]').forEach((e) => e.onclick = () => { const k = e.dataset.cvMo, [y, m] = k.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); careSheet({ kind: '월간', month: k, day: last, member_id: CV.id, name: CV.name, coach: CV.data.coach }); });
