@@ -525,6 +525,7 @@ button.cv-w{text-align:left;cursor:pointer;font:inherit}button.cv-w:hover{border
       <div id="td-head"></div>
       <div id="td-pri" class="mt-8 grid grid-cols-3 gap-2 sm:gap-3"></div>
       <div id="td-hold" class="hidden mt-6"></div>
+      <div id="td-restore" class="hidden mt-6"></div>
       <div id="td-care" class="hidden mt-6"></div>
       <div id="td-list" class="mt-2"></div>
       <div id="td-foot" class="mt-6"></div>
@@ -1711,7 +1712,51 @@ async function holdQueueNo(r, b) {
   catch (e) { b.disabled = false; toast(e.message); }
 }
 const _loadTodayHQ = loadToday;
-loadToday = async function () { await _loadTodayHQ(); holdQueue(); };
+loadToday = async function () { await _loadTodayHQ(); holdQueue(); restoreQueue(); };
+// ── 회원 앱 '예전 카드로 복구 요청' ('오늘' 탭) ──
+// 직원이 '구독 관리 ↗'에서 지금처럼 '복구'(예전 카드로 바로 한 달 결제)를 누른 뒤 '복구했어요'. 결제 서버는 990crm에서 안 부른다.
+let RQ = [];
+const RQ_ADD = { locker: '개인락커', wear: '운동복·수건' };
+async function restoreQueue() {
+  const box = $('td-restore'); if (!box) return;
+  try { RQ = (await my990('staffRestores')).list || []; } catch (e) { RQ = []; }
+  if (!RQ.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="rounded-2xl border border-blue-200 bg-blue-50 p-4">
+    <div class="flex items-center justify-between"><div class="font-extrabold text-blue-800">회원 앱 월구독 복구 요청 ${RQ.length}건</div><div class="text-xs font-bold text-slate-500">구독 관리에서 복구 누르면 예전 카드로 바로 결제돼요</div></div>
+    <div class="mt-2 divide-y divide-blue-200">${RQ.map((r) => {
+      const adds = (Array.isArray(r.addons) ? r.addons : []).map((k) => RQ_ADD[k] || k);
+      const done = r.sub_status === 'active';
+      const oldAdds = (Array.isArray(r.sub_addons) ? r.sub_addons : []).map((k) => RQ_ADD[k] || k);
+      const changed = (r.plan || '') !== (r.sub_plan || '') || [...adds].sort().join() !== [...oldAdds].sort().join();
+      return `<div class="py-3 flex flex-wrap items-center gap-2">
+      <div class="flex-1 min-w-[14rem]"><button class="font-extrabold hover:underline" data-rq-open="${esc(r.member_id)}">${esc(r.name)}</button>
+        <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">${esc(r.plan || '월구독')}</span>${done ? '<span class="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">이미 구독 중</span>' : ''}
+        <div class="text-sm text-slate-600 mt-0.5">예전 카드로 다시 시작 원해요${adds.length ? ' · ' + esc(adds.join(', ')) : ''} <span class="text-xs text-slate-400">(${hqMd(String(r.created_at).slice(0, 10))} 요청)</span></div>
+        ${changed && !done ? `<div class="text-sm font-bold text-amber-700 mt-0.5">플랜·옵션 바꿈: 예전 ${esc(r.sub_plan || '?')}${oldAdds.length ? '+' + esc(oldAdds.join(', ')) : ''} → 구독 관리에서 먼저 바꾸고 복구를 눌러 주세요</div>` : ''}</div>
+      ${VIEW ? '' : `<a href="${adminLink(r)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold">구독 관리 ↗</a>
+      <button class="px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold" data-rq-ok="${esc(r.id)}">복구했어요</button>
+      <button class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold" data-rq-no="${esc(r.id)}">안 됨</button>`}
+    </div>`; }).join('')}</div></div>`;
+  box.querySelectorAll('[data-rq-open]').forEach((b) => b.onclick = () => openMember(b.dataset.rqOpen));
+  box.querySelectorAll('[data-rq-ok]').forEach((b) => b.onclick = () => restoreQueueOk(RQ.find((x) => x.id === b.dataset.rqOk), b));
+  box.querySelectorAll('[data-rq-no]').forEach((b) => b.onclick = () => restoreQueueNo(RQ.find((x) => x.id === b.dataset.rqNo), b));
+}
+async function restoreQueueOk(r, b) {
+  if (!r || b.disabled) return;
+  if (r.sub_status !== 'active' && !confirm(`${r.name}님 구독 관리에서 '복구'를 먼저 누르셨나요?\n아직 구독이 해지 상태로 보여요. 그래도 끝낼까요?`)) return;
+  b.disabled = true;
+  try { await my990('staffRestoreDecide', { id: r.id, ok: true, staff: lastStaff.get() || null }); toast(`${r.name}님 복구 요청을 끝냈어요`); restoreQueue(); }
+  catch (e) { b.disabled = false; toast(e.message); }
+}
+async function restoreQueueNo(r, b) {
+  if (!r || b.disabled) return;
+  const note = prompt(`${r.name}님 복구 요청을 '안 됨'으로 끝낼까요?\n회원 앱에 보일 이유를 짧게 적어 주세요 (예: 예전 카드 결제가 안 돼요)`, '예전 카드 결제가 안 돼요');
+  if (note === null) return;
+  b.disabled = true;
+  try { await my990('staffRestoreDecide', { id: r.id, ok: false, note, staff: lastStaff.get() || null }); toast('안 됨으로 끝냈어요'); restoreQueue(); }
+  catch (e) { b.disabled = false; toast(e.message); }
+}
 // ── 스탠다드 케어 ('오늘' 탭): 첫 달 4주 온보딩 + 월간 운동체크 ──
 // 대표님 결정(12/20): 예약 없이 오시는 날 그날 있는 코치가 20분. 원하는 코치가 있으면 그 코치. 적은 내용은 회원 앱에 그대로 보인다.
 // 서버는 회원 앱 창구(member)의 staffCare* 를 990crm 로그인 그대로 부른다. 결제 서버는 안 건드린다.

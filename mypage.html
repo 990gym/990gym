@@ -254,6 +254,11 @@ details.stepd>summary{list-style:none;margin-bottom:12px}details.stepd>summary::
 .jf .sum{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 14px;font-size:15px}
 .jf .sum b{font-size:22px;font-weight:800}
 .jf .err{color:#E5484D;font-size:14px;margin:10px 2px 0;min-height:0}
+.jf .rps{display:flex;gap:8px;margin-top:12px}
+.jf .rp{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid #E3E6EC;border-radius:14px;background:#fff;padding:10px 12px;cursor:pointer;text-align:left}
+.jf .rp b{font-size:15px;font-weight:800}.jf .rp em{font-style:normal;font-size:12.5px;color:#7A808C;font-weight:600}
+.jf .rp .old{font-size:10.5px;font-weight:800;color:#7A808C;background:#F3F4F7;border-radius:99px;padding:1px 6px}
+.jf .rp.on{border:2px solid #2B5FC7;background:#F5F8FF}.jf .rp.on em{color:#2B5FC7}
 .jf .small{font-size:12.5px;color:#8A909B;line-height:1.6;margin:12px 2px 0;text-align:center}
 </style>
 </head>
@@ -440,7 +445,8 @@ function passTitle(v) {
   const main = v.passes.find((p) => !/PT/i.test(p.name) && p.status === '사용 중') || v.passes.find((p) => !/PT/i.test(p.name)) || null;
   const dLeft = (d) => d ? Math.round((Date.parse(d) - Date.parse(today)) / 864e5) : null;
   let title = '이용 중인 회원권이 없어요', line = '눌러서 월구독을 바로 시작해요';
-  if (sub && (sub.status !== '해지 신청' || !main)) {
+  if (subEnded(v) && !main) { title = `지난 구독 · ${sub.plan || ''}`.trim(); line = v.restore && v.restore.status === '대기' ? '복구 요청 접수 · 센터에서 확인 중이에요' : '눌러서 다시 시작할 수 있어요'; }
+  else if (sub && (sub.status !== '해지 신청' || !main)) {
     title = `${sub.plan || ''} 월구독`.trim();
     line = sub.status === '쉬어가기' ? `쉬어가는 중 · ${md(sub.next)}부터 다시 시작`
       : sub.status === '결제 확인 필요' ? '카드 결제가 안 됐어요 · 센터에 말씀해 주세요'
@@ -467,7 +473,7 @@ function render(v, a) {
   const ptLeft = pts.reduce((s, p) => s + (p.left || 0), 0);
 
   // ── 홈 ──
-  let h = `<div class="pass slim" ${noPass(v) ? 'data-join=""' : 'data-go="pass"'}><div class="wm">990</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div><div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div></div><svg class="ico" width="22" height="22" viewBox="0 0 24 24" style="opacity:.8;flex:none"><path d="M9 6l6 6-6 6"/></svg></div>`;
+  let h = `<div class="pass slim" ${noPass(v) ? 'data-join=""' : canRestore(v) ? 'data-join="__restore"' : 'data-go="pass"'}><div class="wm">990</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span class="tag">MEMBERSHIP</span>${v.holding ? '<span class="chip">홀딩</span>' : ''}</div><div class="nm">${esc(title)}</div><div class="sub">${esc(line)}</div></div><svg class="ico" width="22" height="22" viewBox="0 0 24 24" style="opacity:.8;flex:none"><path d="M9 6l6 6-6 6"/></svg></div>`;
   h += careCard(v);
   const ws = v.attendance.weeks[7].from, names = ['월', '화', '수', '목', '금', '토', '일'];
   const set = new Set(v.attendance.week_days || []);
@@ -490,7 +496,7 @@ function render(v, a) {
   });
   if (!sub && !v.passes.length) p += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
   p += `</div>`;
-  if (noPass(v)) p += joinBlock();
+  if (noPass(v) || canRestore(v)) p += joinBlock();
   p += `<div class="sec"><h2>쉬어가기</h2><span id="hold-used"></span></div><div class="card" id="hold-card"><span class="lab">불러오는 중…</span></div>`;
   if (v.past && v.past.length) {
     const ymd = (d) => d ? `${d.slice(2, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '';
@@ -889,6 +895,9 @@ function noPass(v) {
   const main = v.passes.find((p) => !/PT/i.test(p.name));
   return !main && !sub; // 위 카드에 '이용 중인 회원권이 없어요'가 뜨는 경우와 같게
 }
+// 해지하고 이용 기간도 끝난 월구독 (기간권 없음) → '다시 시작하기'
+function subEnded(v) { const s = v.subscription; return !!s && s.status === '해지 신청' && (!s.next || s.next < v.today); }
+function canRestore(v) { return subEnded(v) && !v.passes.find((p) => !/PT/i.test(p.name)); }
 function joinBlock() {
   return `<div class="sec"><h2>월구독 시작하기</h2><span>약정 없음 · 언제든 해지</span></div><div class="jp">${planRows()}</div>`;
 }
@@ -909,8 +918,14 @@ function joinOpen() {
   $('join').classList.remove('hide');
   loadToss();
 }
-function openJoin(name) {
+function openJoin(name, pre) {
   if (!V) return;
+  if (name === '__restore') return openRestore();
+  if (name === '__newcard') { // 예전 플랜·옵션·이름·번호 그대로 새 카드 (구독 표의 같은 줄로 다시 들어가게)
+    const s = V.subscription || {}, py = s.payer || {};
+    if (!PLANS.find((p) => p.name === s.plan)) return openJoin('');
+    return openJoin(s.plan, { adds: s.addons || [], name: py.name || V.name, phone: py.phone || '', email: py.email || '' });
+  }
   if (!name) { // 파란 카드 누르면: 플랜 고르기부터
     $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">월구독 시작하기</div>${JX}</div>
       <div class="lab" style="margin:6px 2px 16px">약정 없음 · 언제든 해지할 수 있어요</div><div class="jp" style="padding:0">${planRows()}</div>`;
@@ -918,20 +933,22 @@ function openJoin(name) {
   }
   if (name === '기간권') return openConsult();
   const plan = PLANS.find((p) => p.name === name); if (!plan) return;
-  J = { plan, adds: [] };
   const keys = JPLAN_ADD[plan.name] || [];
-  $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">${plan.name} 월구독</div>${JX}</div>
-    <div class="lab" style="margin:6px 2px 0">${esc(plan.pts)}</div>
-    ${keys.length ? `<label class="t">추가 옵션 (매달 같이 결제 · 언제든 빼기)</label>${keys.map((k) => `<label class="ad"><input type="checkbox" value="${k}">${JADD[k].name}<em>+${won(JADD[k].price)}</em></label>`).join('')}` : ''}
-    <label class="t">이름</label><input class="inp2" id="jf-name" value="${esc(V.name)}" autocomplete="name">
-    <label class="t">휴대폰 번호${V.phone ? ' (센터에 등록된 번호)' : ''}</label><input class="inp2" id="jf-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13" value="${esc(fmtPhone(V.phone))}"${V.phone ? ' readonly style="background:#F7F8FA;color:#4A505C"' : ''}>
-    <label class="t">이메일 (결제 영수증 받을 곳)</label><input class="inp2" id="jf-email" type="email" placeholder="example@email.com" autocomplete="email">
+  J = { plan, adds: pre ? (pre.adds || []).filter((k) => keys.includes(k)) : [] };
+  const ro = ' readonly style="background:#F7F8FA;color:#4A505C"';
+  const phoneVal = pre && pre.phone ? pre.phone : fmtPhone(V.phone);
+  $('join-box').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">${pre ? '다시 시작하기' : plan.name + ' 월구독'}</div>${JX}</div>
+    ${pre ? `<div class="lab" style="margin:6px 2px 0;line-height:1.5">예전과 같은 <b style="color:#111318">${plan.name}</b>으로 다시 시작해요 · <a data-join="" style="color:#2B5FC7;font-weight:700;cursor:pointer">다른 플랜 보기</a></div>` : `<div class="lab" style="margin:6px 2px 0">${esc(plan.pts)}</div>`}
+    ${keys.length ? `<label class="t">추가 옵션 (매달 같이 결제 · 언제든 빼기)</label>${keys.map((k) => `<label class="ad"><input type="checkbox" value="${k}"${J.adds.includes(k) ? ' checked' : ''}>${JADD[k].name}<em>+${won(JADD[k].price)}</em></label>`).join('')}` : ''}
+    <label class="t">이름</label><input class="inp2" id="jf-name" value="${esc(pre ? pre.name : V.name)}" autocomplete="name"${pre ? ro : ''}>
+    <label class="t">휴대폰 번호${V.phone ? ' (센터에 등록된 번호)' : ''}</label><input class="inp2" id="jf-phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13" value="${esc(phoneVal)}"${phoneVal ? ro : ''}>
+    <label class="t">이메일 (결제 영수증 받을 곳)</label><input class="inp2" id="jf-email" type="email" placeholder="example@email.com" autocomplete="email" value="${esc(pre ? pre.email : '')}">
     <div class="err" id="jf-err"></div>
     <div class="sum"><span>매달 결제 금액</span><b id="jf-total">${won(plan.price)}</b></div>
-    <button class="btn" id="jf-go">카드 등록하고 구독 시작</button>
+    <button class="btn" id="jf-go">${pre ? '카드 등록하고 다시 시작' : '카드 등록하고 구독 시작'}</button>
     <p class="small">카드 정보는 토스페이먼츠가 보관해요. 첫 결제는 카드 등록 바로 뒤에 되고, 그다음부터 매달 같은 날 자동으로 결제돼요. 해지는 언제든 센터에 말씀해 주세요.</p>`;
   const sumUp = () => { J.adds = [...$('join-box').querySelectorAll('.ad input:checked')].map((x) => x.value); $('jf-total').textContent = won(J.plan.price + J.adds.reduce((s, k) => s + JADD[k].price, 0)); };
-  $('join-box').querySelectorAll('.ad input').forEach((x) => x.onchange = sumUp);
+  $('join-box').querySelectorAll('.ad input').forEach((x) => x.onchange = sumUp); sumUp();
   $('jf-phone').oninput = (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
   $('jf-go').onclick = startJoin;
   joinOpen();
@@ -939,6 +956,54 @@ function openJoin(name) {
 // 기간권 상담 요청: 홈페이지 '상담 신청'과 같은 곳(inquiries)에 남김 → 990crm 문의 목록
 const INQ_URL = 'https://twwpxtveupsqwenkprdw.supabase.co/rest/v1/inquiries';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3d3B4dHZldXBzcXdlbmtwcmR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2NTcyNjYsImV4cCI6MjA4OTIzMzI2Nn0.uoDrUFNiLhDVTHDeGOWPBeQCeI5kzTOP678r9rLbioM';
+// 해지한 월구독 '다시 시작하기': 예전 카드로 복구 요청(직원이 구독 관리에서 복구) 또는 새 카드로 바로 시작
+function openRestore() {
+  const s = V.subscription || {}, rq = V.restore || null, py = s.payer || {};
+  const okAdd = (pl, list) => (list || []).filter((k) => JADD[k] && (JPLAN_ADD[pl] || []).includes(k));
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:800">다시 시작하기</div>${JX}</div>`;
+  const totalOf = (pl, adds) => { const p = PLANS.find((x) => x.name === pl); return p ? p.price + adds.reduce((t, k) => t + JADD[k].price, 0) : 0; };
+  if (rq && rq.status === '대기') {
+    const pl = rq.plan || s.plan, adds = okAdd(pl, rq.addons), total = totalOf(pl, adds);
+    $('join-box').innerHTML = `${head}
+      <div class="ad" style="margin-top:14px;display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">${esc(pl || '월구독')}</b>${total ? `<b style="font-size:17px">${won(total)}<small style="font-size:12px;color:#7A808C;font-weight:600"> /월</small></b>` : ''}</div>
+      <div class="lab" style="margin-top:4px">${adds.length ? adds.map((k) => JADD[k].name).join(' · ') + ' 포함 · ' : ''}예전 카드로 복구 요청함</div></div>
+      <div class="note" style="margin-top:14px">복구 요청을 받았어요. 센터에서 확인하고 예전 카드로 다시 시작해 드릴게요.</div>
+      <div class="err" id="jr-err"></div>
+      <button class="btn" id="jr-new" style="margin-top:14px;background:#EEF3FD;color:#2B5FC7">새 카드로 지금 바로 시작</button>
+      <p class="small"><a id="jr-cancel" style="color:#7A808C;font-weight:600;cursor:pointer;text-decoration:underline">복구 요청 취소</a></p>`;
+    $('jr-cancel').onclick = async () => { try { await call('restoreCancel', {}, A.token); V.restore = null; $('join').classList.add('hide'); openHome(); } catch (e) { $('jr-err').textContent = e.message; } };
+    $('jr-new').onclick = () => openJoin(pl, { adds, name: py.name || V.name, phone: py.phone || '', email: py.email || '' });
+    return joinOpen();
+  }
+  // 플랜은 예전 것이 먼저 골라져 있고, 바꿀 수 있다
+  const R = { plan: PLANS.find((p) => p.name === s.plan) ? s.plan : 'BASIC', adds: [] };
+  if (R.plan === 'BASIC') R.plan = PLANS[0].name;
+  R.adds = okAdd(R.plan, s.addons);
+  const draw = () => {
+    const total = totalOf(R.plan, R.adds), keys = JPLAN_ADD[R.plan] || [];
+    $('join-box').innerHTML = `${head}
+      <div class="lab" style="margin:6px 2px 0">플랜은 바꿔서 시작해도 돼요</div>
+      <div class="rps">${PLANS.map((p) => `<button class="rp${p.name === R.plan ? ' on' : ''}" data-rp="${p.name}"><b>${p.name}</b>${p.name === s.plan ? '<span class="old">예전</span>' : ''}<em>${won(p.price)}</em></button>`).join('')}</div>
+      ${keys.length ? `<label class="t">추가 옵션 (매달 같이 결제)</label>${keys.map((k) => `<label class="ad"><input type="checkbox" value="${k}"${R.adds.includes(k) ? ' checked' : ''}>${JADD[k].name}<em>+${won(JADD[k].price)}</em></label>`).join('')}` : ''}
+      ${rq && rq.status === '안 됨' ? `<div class="note" style="margin-top:12px;background:#FFF4E5;color:#8A5300">지난 복구 요청은 처리되지 않았어요${rq.note ? ` · ${esc(rq.note)}` : ''}. 새 카드로 시작해 주세요.</div>` : ''}
+      <div class="sum"><span>매달 결제 금액</span><b>${won(total)}</b></div>
+      <div class="err" id="jr-err"></div>
+      <button class="btn" id="jr-go">예전 카드로 복구 요청</button>
+      <button class="btn" id="jr-new" style="margin-top:10px;background:#EEF3FD;color:#2B5FC7">새 카드로 바로 시작</button>
+      <p class="small">예전 카드로 하면 센터에서 확인한 뒤 ${won(total)}이 결제되고 바로 다시 시작돼요. 카드가 바뀌었으면 새 카드로 시작해 주세요.</p>`;
+    $('join-box').querySelectorAll('[data-rp]').forEach((x) => x.onclick = () => { R.plan = x.dataset.rp; R.adds = okAdd(R.plan, R.adds.length ? R.adds : s.addons); draw(); });
+    $('join-box').querySelectorAll('.ad input').forEach((x) => x.onchange = () => { R.adds = [...$('join-box').querySelectorAll('.ad input:checked')].map((y) => y.value); draw(); });
+    $('jf-x').onclick = () => $('join').classList.add('hide');
+    $('jr-new').onclick = () => openJoin(R.plan, { adds: R.adds, name: py.name || V.name, phone: py.phone || '', email: py.email || '' });
+    $('jr-go').onclick = async () => {
+      const b = $('jr-go'); b.disabled = true; b.textContent = '보내는 중…';
+      try { await call('restoreRequest', { plan: R.plan, addons: R.adds }, A.token); V.restore = { status: '대기', plan: R.plan, addons: R.adds }; openRestore(); openHome(); }
+      catch (e) { $('jr-err').textContent = e.message; b.disabled = false; b.textContent = '예전 카드로 복구 요청'; }
+    };
+  };
+  draw();
+  joinOpen();
+}
 function fmtPhone(p) { const d = String(p || '').replace(/\D/g, ''); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d; }
 async function sendConsult(name, phone) {
   const r = await fetch(INQ_URL, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
@@ -996,7 +1061,7 @@ async function startJoin() {
   err('');
   for (let i = 0; i < 30 && !window.TossPayments; i++) await new Promise((r) => setTimeout(r, 100));
   if (!window.TossPayments) return err('카드 등록창을 못 열었어요. 잠시 뒤에 다시 해 주세요');
-  const btn = $('jf-go'); btn.disabled = true; btn.textContent = '카드 등록창 여는 중…';
+  const btn = $('jf-go'); btn.dataset.l = btn.textContent; btn.disabled = true; btn.textContent = '카드 등록창 여는 중…';
   const customerKey = 'cust-' + Date.now() + '-' + Math.random().toString(36).slice(2, 11);
   const pend = { plan: J.plan.name, name, phone, email, customerKey, addons: J.adds, at: Date.now() };
   try { localStorage.setItem(JOIN_KEY, JSON.stringify(pend)); } catch (e) {}
@@ -1010,7 +1075,7 @@ async function startJoin() {
     });
   } catch (e) {
     if (e && e.code !== 'USER_CANCEL') err('카드 등록창에서 문제가 생겼어요: ' + (e.message || ''));
-    btn.disabled = false; btn.textContent = '카드 등록하고 구독 시작';
+    btn.disabled = false; btn.textContent = btn.dataset.l;
   }
 }
 // 토스 카드 등록창에서 돌아왔을 때

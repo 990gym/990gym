@@ -135,7 +135,7 @@ async function memberView(id) {
   if (!m.data) return null;
   let sub = null, subRow = null;
   if (m.data.subscriber_id) {
-    const s = await db.from("subscribers").select("plan,addons,status,next_billing_date,monthly_price,paused_at,pause_from_date,start_date,created_at").eq("id", m.data.subscriber_id).maybeSingle();
+    const s = await db.from("subscribers").select("plan,addons,status,next_billing_date,monthly_price,paused_at,pause_from_date,start_date,created_at,name,phone,email").eq("id", m.data.subscriber_id).maybeSingle();
     subRow = s.data;
     if (s.data) {
       const x = s.data;
@@ -144,7 +144,7 @@ async function memberView(id) {
         plan: x.plan,
         addons: Array.isArray(x.addons) ? x.addons : x.addons ? [x.addons] : [],
         status: paused ? "\uC26C\uC5B4\uAC00\uAE30" : x.status === "active" ? "\uAD6C\uB3C5 \uC911" : x.status === "payment_failed" ? "\uACB0\uC81C \uD655\uC778 \uD544\uC694" : x.status === "cancelled" ? "\uD574\uC9C0 \uC2E0\uCCAD" : x.status,
-        next: x.next_billing_date,
+        next: x.next_billing_date, payer: { name: x.name, phone: x.phone, email: x.email },
         price: x.monthly_price
       };
     }
@@ -476,7 +476,7 @@ async function home(b, c) {
   const [v, h] = await Promise.all([memberView(k.member_id), history(b, c, k)]);
   if (!v) return [404, { error: "\uD68C\uC6D0 \uC815\uBCF4\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC5B4\uC694" }];
   await log(k.member_id, "open", c, { key_id: k.id });
-  return [200, { ...v, history: h[0] === 200 ? h[1] : null }];
+  return [200, { ...v, restore: await restoreInfo(k.member_id).catch(() => null), history: h[0] === 200 ? h[1] : null }];
 }
 async function lockerCode(b, c) {
   const k = await findKey(c.auth, "device");
@@ -981,7 +981,75 @@ async function staffCareView(b, c) {
     edited_at: x.edited_at || null
   })) } }];
 }
+
+// ── 해지한 월구독 '예전 카드로 복구 요청' (대표님 12/21) ──
+// 회원은 요청만 하고, 직원이 구독 관리 페이지(admin.html)에서 지금처럼 '복구'를 누른다(예전 카드로 바로 한 달 결제). 결제 서버는 부르지 않는다.
+async function restoreInfo(member_id) {
+  const { data } = await db.from("member_restore_requests").select("status,note,created_at,decided_at,plan,addons").eq("member_id", member_id).order("created_at", { ascending: false }).limit(1);
+  const r = (data || [])[0];
+  if (!r) return null;
+  if (r.status === "대기") return { status: "대기", at: r.created_at, plan: r.plan, addons: r.addons || [] };
+  // 처리된 건 14일 동안만 보여 준다
+  if (r.decided_at && Date.now() - Date.parse(r.decided_at) < 14 * 864e5 && r.status === "안 됨") return { status: "안 됨", note: r.note, at: r.decided_at };
+  return null;
+}
+const RESTORE_ADDONS = { "베이직": ["locker", "wear"], "스탠다드": ["locker"], "프리미엄": ["locker"] };
+async function restoreRequest(b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "다시 들어와 주세요" }];
+  const { data: m } = await db.from("crm_members").select("id,subscriber_id").eq("id", k.member_id).maybeSingle();
+  if (!m || !m.subscriber_id) return [400, { error: "예전 월구독을 찾지 못했어요. 센터에 말씀해 주세요" }];
+  const { data: s } = await db.from("subscribers").select("id,plan,addons,status").eq("id", m.subscriber_id).maybeSingle();
+  if (!s || s.status !== "cancelled") return [400, { error: "지금은 복구할 월구독이 없어요" }];
+  const { data: open } = await db.from("member_restore_requests").select("id").eq("member_id", m.id).eq("status", "대기").limit(1);
+  if (open && open.length) return [200, { ok: true, already: true }];
+  // 회원이 고른 플랜·옵션(예전과 다를 수 있음). 직원이 구독 관리에서 플랜을 바꾼 뒤 복구한다.
+  const old = Array.isArray(s.addons) ? s.addons : s.addons ? [s.addons] : [];
+  const plan = RESTORE_ADDONS[b.plan] ? b.plan : s.plan;
+  const allow = RESTORE_ADDONS[plan] || [];
+  const addons = Array.isArray(b.addons) ? [...new Set(b.addons.map(String))].filter((a) => allow.includes(a)) : old.filter((a) => allow.includes(a));
+  const { error } = await db.from("member_restore_requests").insert({ member_id: m.id, subscriber_id: s.id, plan, addons });
+  if (error) throw error;
+  await db.from("crm_events").insert({ member_id: m.id, kind: "복구 요청", body: `회원 앱에서 예전 카드로 월구독 복구 요청 · ${plan}${plan !== s.plan ? ` (예전 ${s.plan || "?"})` : ""}`, staff_name: "회원 앱" });
+  await log(m.id, "restore_request", c, { key_id: k.id });
+  return [200, { ok: true }];
+}
+async function restoreCancel(_b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "다시 들어와 주세요" }];
+  await db.from("member_restore_requests").update({ status: "취소", decided_at: new Date().toISOString(), decided_by: "회원" }).eq("member_id", k.member_id).eq("status", "대기");
+  return [200, { ok: true }];
+}
+// 990crm '오늘' 탭: 처리할 복구 요청
+async function staffRestores(_b, c) {
+  const s = await staffOf(c); if (!s) return [401, { error: "990crm 로그인이 필요해요" }];
+  const { data, error } = await db.from("member_restore_requests").select("id,member_id,subscriber_id,plan,addons,created_at").eq("status", "대기").order("created_at").limit(50);
+  if (error) throw error;
+  const ids = [...new Set((data || []).map((r) => r.member_id))];
+  const sids = [...new Set((data || []).map((r) => r.subscriber_id).filter(Boolean))];
+  const ms = ids.length ? await db.from("crm_members").select("id,name,phone").in("id", ids) : { data: [] };
+  const ss = sids.length ? await db.from("subscribers").select("id,status,plan,addons").in("id", sids) : { data: [] };
+  const by = Object.fromEntries((ms.data || []).map((m) => [m.id, m]));
+  const st = Object.fromEntries((ss.data || []).map((x) => [x.id, x]));
+  return [200, { list: (data || []).map((r) => ({ ...r, name: by[r.member_id]?.name || "?", phone: by[r.member_id]?.phone || null, sub_status: st[r.subscriber_id]?.status || null, sub_plan: st[r.subscriber_id]?.plan || null, sub_addons: st[r.subscriber_id]?.addons || [] })) }];
+}
+// 직원이 구독 관리에서 복구한 뒤 '완료', 카드가 안 되거나 못 하면 '안 됨'(이유는 회원 앱에 보임)
+async function staffRestoreDecide(b, c) {
+  const s = await staffOf(c); if (!s) return [401, { error: "990crm 로그인이 필요해요" }];
+  const ok = !!b.ok, by = s.name(b), note = String(b.note || "").trim().slice(0, 100) || null;
+  const { data, error } = await db.from("member_restore_requests").update({ status: ok ? "완료" : "안 됨", decided_at: new Date().toISOString(), decided_by: by, note }).eq("id", b.id).eq("status", "대기").select("member_id");
+  if (error) throw error;
+  if (!data || !data.length) return [400, { error: "이미 처리된 요청이에요" }];
+  await db.from("crm_events").insert({ member_id: data[0].member_id, kind: "복구 요청", body: ok ? "예전 카드로 월구독 복구 완료" : `복구 요청 처리 안 됨${note ? ` · ${note}` : ""}`, staff_name: by });
+  await log(data[0].member_id, ok ? "restore_ok" : "restore_no", c, { by_staff: by });
+  return [200, { ok: true }];
+}
+
 const ACTIONS = {
+  restoreRequest,
+  restoreCancel,
+  staffRestores,
+  staffRestoreDecide,
   linkLogin,
   sendCode,
   verifyCode,
