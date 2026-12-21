@@ -386,6 +386,37 @@ button.cv-w{text-align:left;cursor:pointer;font:inherit}button.cv-w:hover{border
 .cv-tile .v small{font-size:12px;font-weight:600;color:#8B95A1}
 .cv-tile .e{font-size:13px;color:#A4A9B3;margin-top:4px}
 .dn{color:#2B5FC7}.up{color:#E5484D}
+.cv-tiles{grid-template-columns:1.35fr 1fr 1fr}
+.cv-tile{background:#fff;border:1px solid #EEF0F3;padding:12px 14px}
+.cv-tile .c{align-items:center;color:#4E5968}.cv-tile .c .h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#191F28}
+.cv-tile .c .h i{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.cv-tile .c .dt{font-size:11px;font-weight:600;color:#A4A9B3}
+.cv-tile .c .h i{background:#E3F5F1;color:#1F9A85}
+.cv-sum .cv-w,.cv-sum .cv-mc{background:#fff;border:0;box-shadow:0 1px 2px rgba(25,31,40,.06),0 6px 16px -6px rgba(25,31,40,.14)}
+.cv-sum .cv-w.done,.cv-sum .cv-mc.done{background:#fff;border:0}
+.cv-sum .cv-w.now{box-shadow:0 0 0 1.5px #E8590C,0 6px 16px -6px rgba(232,89,12,.3)}
+.cv-sum .cv-mc.now{border:0;box-shadow:0 0 0 1.5px #2B5FC7,0 6px 16px -6px rgba(43,95,199,.3)}
+.cv-sum .cv-mc:not(.done):not(.now),.cv-sum .cv-w:not(.done):not(.now){background:rgba(255,255,255,.55);box-shadow:none;outline:1px dashed #C9CED6;outline-offset:-1px}
+.cv-sum button.cv-mc:hover,.cv-sum button.cv-w:hover{background:#fff;outline-color:#8B95A1;transform:translateY(-2px)}
+.cv-sum .cv-mc.done .d{color:#2B5FC7}
+.cv-sum .cv-wk,.cv-sum .cv-mw{margin-top:10px}
+.cv-sum+.cv-sum{margin-top:12px}
+.cv-sum{margin-top:18px;border-radius:16px;background:#F2F4F6;padding:12px}
+.cv-sum .cv-tile,.cv-sum .cv-rt{border:0;box-shadow:0 1px 2px rgba(25,31,40,.06),0 6px 16px -6px rgba(25,31,40,.14);transition:transform .15s,box-shadow .15s}
+.cv-sum .cv-tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(25,31,40,.06),0 12px 24px -8px rgba(25,31,40,.2)}
+.cv-sum .cv-st div{background:linear-gradient(180deg,#F7FCFB,#EFF8F6);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(25,31,40,.04)}
+.cv-sum .cv-sh{margin-top:0}.cv-sum .cv-tiles{margin-top:10px}.cv-sum .cv-rt{background:#fff;border-color:#E5E8EB}.cv-sh .tg.k{background:#E3F5F1;color:#1A8A77}
+.cv-tile .c .h i svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.cv-mo{flex:0 1 auto}
+
+.cv-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.cv-st div{border-radius:10px;background:#F7F8FA;padding:7px 8px;min-width:0}
+.cv-st small{display:block;font-size:11px;color:#8B95A1;font-weight:600}
+.cv-st b{font-size:17px;font-weight:800;color:#191F28;font-variant-numeric:tabular-nums}.cv-st b em{font-style:normal;font-size:11px;font-weight:600;color:#8B95A1;margin-left:1px}
+.cv-st span{display:block;font-size:11px;font-weight:700;margin-top:1px}
+.cv-tile.gl .v{font-size:15px;margin-top:10px;color:#191F28}
+.cv-rd{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.cv-rd span{font-size:12px;font-weight:700;color:#4E5968;background:#F2F4F6;border-radius:999px;padding:3px 9px}
+.cv-tile .sm{font-size:12px;color:#8B95A1;margin-top:6px}
 .cv-rt{margin-top:8px;border-radius:12px;border:1px solid #EEF0F3;padding:10px 13px;font-size:13px;color:#4E5968}
 .cv-rt b{color:#191F28;font-weight:700}
 .cv-lh{display:flex;align-items:baseline;justify-content:space-between;margin-top:20px;margin-bottom:6px}
@@ -1817,6 +1848,9 @@ const CV_ICO = {
   2: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
   3: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   4: '<path d="M4 17l5-5 4 4 7-7"/><path d="M15 9h5v5"/>',
+  body: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9a5 5 0 0 1 8 0"/><path d="M12 9l1.5-1.5"/>',
+  goal: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  rt: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   m: '<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3h5v3h-5z"/><path d="M9 13.5l2 2 4-4"/>',
 };
 const CV_SHORT = ['내 몸 알기', '제대로 배우기', '나에게 맞게 조정', '습관으로 이어가기'];
@@ -1826,6 +1860,10 @@ const cvCo = (n) => n ? `<span class="cv-co">${esc(n)}<i>T</i></span>` : '';
 const CV = { id: null, data: null, all: false };
 function cvBody(b, last) {
   if (!b) return '<div class="e">아직 없어요</div>';
+  if (last === 'big') {
+    const one = (k, u, nm) => { const x = b[k]; const d = x && x.diff; return `<div><small>${nm}</small><b>${x ? x.v : '-'}<em>${x ? u : ''}</em></b>${d ? `<span class="${d < 0 ? 'dn' : 'up'}">${d < 0 ? '▼' : '▲'}${Math.abs(d)}</span>` : '<span>&nbsp;</span>'}</div>`; };
+    return `<div class="cv-st">${one('w', 'kg', '체중')}${one('m', 'kg', '골격근')}${one('f', '%', '체지방')}</div>`;
+  }
   const one = (k, u, nm) => { const x = b[k]; if (!x) return ''; const d = x.diff; return `${nm} <b>${x.v}</b><small>${u}</small>${d ? ` <small class="${d < 0 ? 'dn' : 'up'}">${d < 0 ? '▼' : '▲'}${Math.abs(d)}</small>` : ''}`; };
   return `<div class="v">${[one('w', 'kg', '체중'), one('m', 'kg', '골격근'), one('f', '%', '체지방')].filter(Boolean).join(' · ')}</div>`;
 }
@@ -1873,10 +1911,11 @@ function careStaffHtml(v) {
   const moH = months.length ? `<div class="cv-sh"><span class="tg b">매달</span><b>월간 운동체크</b><span class="s">월 1회 20분${missN ? ` · 빠진 달 ${missN}개` : ''}</span></div><div class="cv-mw"><button class="cv-ma hidden" data-cv-ml aria-label="지난 달">◀</button><div class="cv-mo">${moPast}</div><button class="cv-ma hidden" data-cv-mr aria-label="다음 달">▶</button>${moNow}</div>` : '';
   const goal = v.goal ? `<div class="v">${esc(v.goal.text)}</div>` : '<div class="e">아직 없어요</div>';
   const rt = v.routine;
+  const th = (cls, ico, t, d) => `<div class="c"><span class="h"><i>${cvIco(ico, 15)}</i>${t}</span><span class="dt">${d ? cvMd(d) : ''}</span></div>`;
   const tiles = `<div class="cv-tiles">
-    <div class="cv-tile"><div class="c"><span>인바디</span><span>${v.body ? cvMd(v.body.day) : ''}</span></div>${cvBody(v.body)}</div>
-    <div class="cv-tile"><div class="c"><span>목표</span><span>${v.goal ? cvMd(v.goal.day) : ''}</span></div>${goal}</div>
-    ${!rt && !v.active ? '' : `<div class="cv-tile"><div class="c"><span>루틴표</span><span>${rt ? cvMd(rt.made) : ''}</span></div>${rt ? `<div class="v">${rt.days.length}일 루틴${cvCo(rt.coach)}</div>` : '<div class="e">아직 없어요</div>'}</div>`}</div>`;
+    <div class="cv-tile ib">${th('ib', 'body', '인바디', v.body && v.body.day)}${cvBody(v.body, 'big')}</div>
+    <div class="cv-tile gl">${th('gl', 'goal', '목표', v.goal && v.goal.day)}${goal}</div>
+    ${!rt && !v.active ? '' : `<div class="cv-tile rt">${th('rt', 'rt', '루틴표', rt && rt.made)}${rt ? `<div class="cv-rd">${rt.days.map((d) => `<span>${esc(d.name || '루틴')}</span>`).join('')}</div><div class="sm">${rt.days.length}일 루틴 · ${esc(rt.coach || '')} T</div>` : '<div class="e">아직 없어요</div>'}</div>`}</div>`;
   const rtBox = rt ? `<div class="cv-rt">${rt.days.map((d) => `<div style="padding:2px 0"><b>${esc(d.name || '')}</b> ${(d.items || []).map((x) => esc([x.ex, x.set].filter(Boolean).join(' '))).join(' · ')}</div>`).join('')}</div>` : '';
   // 체크 기록: 최신 먼저, 5개까지 (더 보기)
   const list = CV.all ? v.checks : v.checks.slice(0, 5);
@@ -1895,7 +1934,7 @@ function careStaffHtml(v) {
   };
   return `<section class="cv">
     <div class="cv-h"><div style="min-width:0"><h3><span class="cv-ic">${cvIco(v.due && v.due.kind === '온보딩' ? v.due.week : 'm', 16)}</span>스탠다드 케어 ${pill}</h3><div class="cv-sub">${sub}</div></div>${go}</div>
-    ${obH}<div class="cv-wk">${wk}</div>${moH}${tiles}${rtBox}
+    <div class="cv-sum">${obH}<div class="cv-wk">${wk}</div></div>${moH ? `<div class="cv-sum">${moH}</div>` : ''}<div class="cv-sum"><div class="cv-sh"><span class="tg k">지금</span><b>몸 상태 · 목표 · 루틴</b><span class="s">가장 최근 기록</span></div>${tiles}${rtBox}</div>
     <div class="cv-lh"><b>체크 기록 ${v.checks.length}개</b><span>회원 앱에도 같은 내용이 보여요</span></div>
     <div>${(() => { const lm = list.filter((c) => c.kind === '월간'), lo = list.filter((c) => c.kind !== '월간'); return (lm.length ? `<div class="cv-gh">월간 운동체크 ${mChecks.length}개</div>${lm.map(row).join('')}` : '') + (lo.length ? `<div class="cv-gh">4주 온보딩 ${oChecks.length}개</div>${lo.map(row).join('')}` : ''); })()}</div>
     ${v.checks.length > 5 ? `<button class="cv-more" id="cv-all">${CV.all ? '접기' : `${v.checks.length - 5}개 더 보기`}</button>` : ''}
