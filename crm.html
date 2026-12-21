@@ -366,6 +366,17 @@
 .cv-w .t{font-size:13.5px;font-weight:700;color:#4E5968;margin-top:1px;word-break:keep-all;line-height:1.35}
 .cv-w .d{font-size:12px;color:#8B95A1;margin-top:4px;font-variant-numeric:tabular-nums}
 .cv-w.done{background:#FFF8F4;border-color:#F8E2D8}.cv-w.done .i{background:#E8590C;border-color:#E8590C;color:#fff}.cv-w.done .t{color:#191F28}.cv-w.done .d{color:#E8590C;font-weight:600}
+.cv-sh{display:flex;align-items:center;gap:8px;margin-top:18px}.cv-sh b{font-size:14px;font-weight:700;color:#191F28}.cv-sh .tg{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#FFF1E8;color:#C2410C}.cv-sh .tg.b{background:#EEF4FF;color:#2B5FC7}.cv-sh span.s{font-size:12px;color:#8B95A1;margin-left:auto}
+.cv-sh+.cv-wk{margin-top:10px}
+.cv-mo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.cv-mc{border-radius:12px;padding:10px;background:#F7F8FA;border:1px solid #EEF0F3;min-width:0;font:inherit;text-align:left}
+.cv-mc .n{font-size:14px;font-weight:700;color:#8B95A1}.cv-mc .d{font-size:12px;color:#8B95A1;margin-top:4px;line-height:1.5}
+.cv-mc.done{background:#EEF4FF;border-color:#D6E4FF}.cv-mc.done .n{color:#191F28}.cv-mc.done .d{color:#2B5FC7;font-weight:600}
+.cv-mc.now{background:#fff;border:1.5px solid #2B5FC7}.cv-mc.now .n{color:#191F28}.cv-mc.now .d{color:#2B5FC7;font-weight:700}
+button.cv-mc{cursor:pointer}button.cv-mc:hover{border-color:#2B5FC7;background:#F5F8FF}button.cv-mc:hover .d{color:#2B5FC7}
+.cv-row.mo .i{background:#EEF4FF;color:#2B5FC7}.cv-row.mo .k>span:first-child{color:#2B5FC7}
+.cv-gh{font-size:12px;font-weight:700;color:#8B95A1;margin:14px 0 2px}
+@media (max-width:640px){.cv-mo{grid-template-columns:repeat(3,minmax(0,1fr))}}
 button.cv-w{text-align:left;cursor:pointer;font:inherit}button.cv-w:hover{border-color:#E8590C;background:#FFF8F4;box-shadow:0 2px 8px rgba(232,89,12,.12)}button.cv-w:hover .i{color:#E8590C;border-color:#F6C9B3}
 .cv-w.now{background:#fff;border:1.5px solid #E8590C}.cv-w.now .i{color:#E8590C;border-color:#F6C9B3}.cv-w.now .d{color:#E8590C;font-weight:700}
 .cv-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -1837,6 +1848,26 @@ function careStaffHtml(v) {
     const can = !c && !VIEW && !CV.view;
     return `<${can ? `button data-cv-wk="${n}"` : 'div'} class="cv-w${c ? ' done' : now ? ' now' : ''}"><div class="i">${cvIco(n, 17)}</div><div class="n">${n}주차</div><div class="t">${CV_SHORT[n - 1]}</div><div class="d">${d}</div></${can ? 'button' : 'div'}>`;
   }).join('');
+  // 매달 칸: 4주차 끝낸 다음 달부터 이번 달까지 (지난 회원은 기록 있는 달만)
+  const w4 = ob(4), thisM = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 7);
+  const mChecks = v.checks.filter((c) => c.kind === '월간'), oChecks = v.checks.filter((c) => c.kind !== '월간');
+  let months = [];
+  if (w4 && [1, 2, 3].every((n) => ob(n)) && v.active) { // 서버와 같게: 4주 다 끝낸 뒤 4주차 다음 달부터
+    let [y, mo] = w4.day.slice(0, 7).split('-').map(Number);
+    for (let i = 0; i < 36; i++) { mo++; if (mo > 12) { mo = 1; y++; } const k = `${y}-${String(mo).padStart(2, '0')}`; if (k > thisM) break; months.push(k); }
+  }
+  mChecks.forEach((c) => { if (!months.includes(c.month)) months.push(c.month); });
+  months = months.sort().slice(-12);
+  const canEdit = !VIEW && !CV.view;
+  const mo = months.map((k) => {
+    const c = mChecks.find((x) => x.month === k), now = v.due && v.due.kind === '월간' && v.due.month === k;
+    if (c) return `<div class="cv-mc done"><div class="n">${+k.slice(5)}월</div><div class="d">✓ ${cvMd(c.day)}<br>${esc(c.coach || '')} T</div></div>`;
+    if (now) return `<${canEdit ? 'button data-cv-mdue' : 'div'} class="cv-mc now"><div class="n">${+k.slice(5)}월</div><div class="d">할 차례</div></${canEdit ? 'button' : 'div'}>`;
+    return `<${canEdit && v.active ? `button data-cv-mo="${k}"` : 'div'} class="cv-mc"><div class="n">${+k.slice(5)}월</div><div class="d">기록 없음${canEdit && v.active ? '<br>눌러서 채우기' : ''}</div></${canEdit && v.active ? 'button' : 'div'}>`;
+  }).join('');
+  const missN = months.filter((k) => k < thisM && !mChecks.some((x) => x.month === k)).length;
+  const obH = `<div class="cv-sh"><span class="tg">첫 달</span><b>4주 온보딩</b><span class="s">${w4 ? `4주 완료 · ${cvMd(w4.day)}` : `${oChecks.length}/4주 · 주 1회 20분`}</span></div>`;
+  const moH = months.length ? `<div class="cv-sh"><span class="tg b">매달</span><b>월간 운동체크</b><span class="s">월 1회 20분${missN ? ` · 빠진 달 ${missN}개` : ''}</span></div><div class="cv-mo">${mo}</div>` : '';
   const goal = v.goal ? `<div class="v">${esc(v.goal.text)}</div>` : '<div class="e">아직 없어요</div>';
   const rt = v.routine;
   const tiles = `<div class="cv-tiles">
@@ -1850,7 +1881,7 @@ function careStaffHtml(v) {
     const k = c.kind === '월간' ? 'm' : c.week;
     const extra = [...(c.todo || []).map((t) => `✓ ${esc(t)}`), c.body ? [c.body.w && `체중 ${c.body.w}kg`, c.body.m && `골격근 ${c.body.m}kg`, c.body.f && `체지방 ${c.body.f}%`].filter(Boolean).join(' · ') : '', c.goal ? `목표 ${esc(c.goal)}` : ''].filter(Boolean);
     const more = [c.posture ? `자세 · ${esc(c.posture)}` : '', c.workout ? `운동 · ${esc(c.workout)}` : ''].filter(Boolean);
-    return `<div class="cv-row"><div class="i">${cvIco(k, 17)}</div><div style="flex:1;min-width:0">
+    return `<div class="cv-row${c.kind === '월간' ? ' mo' : ''}"><div class="i">${cvIco(k, 17)}</div><div style="flex:1;min-width:0">
       <div class="k"><span>${c.kind === '월간' ? `${+String(c.month).slice(5)}월 체크` : `${c.week}주차`}${c.from_notion ? '<span class="cv-tag">노션에서 옮김</span>' : ''}</span>${!VIEW && !CV.view && c.id ? `<button class="cv-ed" data-cv-edit="${esc(c.id)}">수정</button>` : ''}</div>
       <div class="tt"><b>${c.kind === '월간' ? '월간 운동체크' : CV_SHORT[c.week - 1]}</b><span>${cvMd(c.day)}${cvCo(c.coach)}</span></div>
       ${c.edited_at ? `<div class="edl">${cvMd(new Date(Date.parse(c.edited_at) + 9 * 36e5).toISOString().slice(0, 10))} ${esc(c.edited_by || '')} T 고침</div>` : ''}
@@ -1861,9 +1892,9 @@ function careStaffHtml(v) {
   };
   return `<section class="cv">
     <div class="cv-h"><div style="min-width:0"><h3><span class="cv-ic">${cvIco(v.due && v.due.kind === '온보딩' ? v.due.week : 'm', 16)}</span>스탠다드 케어 ${pill}</h3><div class="cv-sub">${sub}</div></div>${go}</div>
-    <div class="cv-wk">${wk}</div>${tiles}${rtBox}
+    ${obH}<div class="cv-wk">${wk}</div>${moH}${tiles}${rtBox}
     <div class="cv-lh"><b>체크 기록 ${v.checks.length}개</b><span>회원 앱에도 같은 내용이 보여요</span></div>
-    <div>${list.map(row).join('')}</div>
+    <div>${(() => { const lm = list.filter((c) => c.kind === '월간'), lo = list.filter((c) => c.kind !== '월간'); return (lm.length ? `<div class="cv-gh">월간 운동체크 ${mChecks.length}개</div>${lm.map(row).join('')}` : '') + (lo.length ? `<div class="cv-gh">4주 온보딩 ${oChecks.length}개</div>${lo.map(row).join('')}` : ''); })()}</div>
     ${v.checks.length > 5 ? `<button class="cv-more" id="cv-all">${CV.all ? '접기' : `${v.checks.length - 5}개 더 보기`}</button>` : ''}
   </section>`;
 }
@@ -1893,6 +1924,9 @@ function careStaffPop() {
   const b = w.querySelector('#cv-do'); if (b) b.onclick = () => careSheet({ ...CV.data.due, member_id: CV.id, name: CV.name, coach: CV.data.coach });
   const a = w.querySelector('#cv-all'); if (a) a.onclick = () => { CV.all = !CV.all; careStaffPop(); };
   w.querySelectorAll('[data-cv-wk]').forEach((e) => e.onclick = () => careSheet({ kind: '온보딩', week: +e.dataset.cvWk, member_id: CV.id, name: CV.name, coach: CV.data.coach }));
+  w.querySelectorAll('[data-cv-mdue]').forEach((e) => e.onclick = () => careSheet({ ...CV.data.due, member_id: CV.id, name: CV.name, coach: CV.data.coach }));
+  // 빠진 달: 그 달 마지막 날로 열고, 실제로 한 날로 바꿔 저장
+  w.querySelectorAll('[data-cv-mo]').forEach((e) => e.onclick = () => { const k = e.dataset.cvMo, [y, m] = k.split('-').map(Number); const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); careSheet({ kind: '월간', month: k, day: last, member_id: CV.id, name: CV.name, coach: CV.data.coach }); });
   w.querySelectorAll('[data-cv-edit]').forEach((e) => e.onclick = () => { const k = CV.data.checks.find((x) => x.id === e.dataset.cvEdit); if (k) careSheet({ id: k.id, kind: k.kind, week: k.week, month: k.month, member_id: CV.id, name: CV.name }); });
 }
 function careStaffPopClose() { const w = document.getElementById('cv-pop'); if (w) w.classList.add('hidden'); }
@@ -1916,8 +1950,10 @@ async function careSheet(x) {
   const F = G.fields, names = G.coaches.map((c) => c.name), E = G.edit || null;
   if (E && E.coach && !names.includes(E.coach)) names.push(E.coach); // 고칠 땐 원래 코치(퇴사한 분 포함)도 고를 수 있게
   const me = lastStaff.get();
-  const st = { coach: E ? E.coach : names.includes(me) ? me : (G.pref && names.includes(G.pref) ? G.pref : null), todo: new Set(E ? E.todo : []), pref: G.pref || '', rd: 0,
-    day: E ? E.done_on : G.today, days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
+  // 고친 사람: 990crm 직원 명단 전체(인포·대표 포함), 없으면 코치 명단
+  const eds = [...new Set([...((D && D.staff) || (TD && TD.staff) || []).map((s) => s.name || s), ...G.coaches.map((c) => c.name), me].filter(Boolean))];
+  const st = { editor: null, coach: E ? E.coach : names.includes(me) ? me : (G.pref && names.includes(G.pref) ? G.pref : null), todo: new Set(E ? E.todo : []), pref: G.pref || '', rd: 0,
+    day: E ? E.done_on : (x.day && x.day <= G.today ? x.day : G.today), days: (G.routine && G.routine.length ? G.routine : [{ name: 'A', items: [] }]).map((d) => ({ name: d.name, items: d.items.map((i) => ({ ...i })) })), rOpen: x.kind === '온보딩' && x.week === 1 };
   const lb = G.last_body || {};
   const w = document.createElement('div'); w.className = 'cs-w';
   const routineHtml = () => {
@@ -1928,8 +1964,9 @@ async function careSheet(x) {
       <button class="add" data-add-ex>+ 운동 추가</button>`;
   };
   const draw = () => {
-    w.innerHTML = `<div class="cs"><div class="flex items-start justify-between gap-2"><div><h3>${esc(G.name)}님 · ${esc(G.title)}${E ? ' 고치기' : ''}</h3><div class="sub">${esc(G.sub)}${G.last && !E ? ` · 지난 체크 ${+G.last.day.slice(5, 7)}월 ${+G.last.day.slice(8)}일 ${esc(G.last.coach)} 코치` : ''}</div></div><button class="t-14 t-g shrink-0 whitespace-nowrap" data-x>닫기</button></div>
-      <div class="lb">한 날 <span>· 예전에 한 걸 채울 땐 그날로 바꿔 주세요</span></div><input type="date" class="in" data-day value="${st.day}" max="${G.today}" min="${G.min_day}" style="padding:10px 12px">
+    w.innerHTML = `<div class="cs"><div class="flex items-start justify-between gap-2"><div><h3>${esc(G.name)}님 · ${G.kind === '월간' ? `${+st.day.slice(5, 7)}월 운동체크` : esc(G.title)}${E ? ' 고치기' : ''}</h3><div class="sub">${esc(G.sub)}${G.last && !E ? ` · 지난 체크 ${+G.last.day.slice(5, 7)}월 ${+G.last.day.slice(8)}일 ${esc(G.last.coach)} 코치` : ''}</div></div><button class="t-14 t-g shrink-0 whitespace-nowrap" data-x>닫기</button></div>
+      ${E ? `<div class="lb">고친 사람 <span>· 센터 컴퓨터는 같이 쓰니까 고르고 저장해 주세요</span></div><div>${eds.map((n) => `<button class="chip ${st.editor === n ? 'on' : ''}" data-editor="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+      <div class="lb">한 날 <span>· ${G.kind === '월간' ? '빠진 달을 채울 땐 그 달에 한 날을 골라 주세요' : '예전에 한 걸 채울 땐 그날로 바꿔 주세요'}</span></div><input type="date" class="in" data-day value="${st.day}" max="${G.today}" min="${G.min_day}" style="padding:10px 12px">
       <div class="lb">누가 했나요</div><div>${names.map((n) => `<button class="chip ${st.coach === n ? 'on' : ''}" data-coach="${esc(n)}">${esc(n)}</button>`).join('')}</div>
       <div class="lb">할 일 <span>· 한 것만 눌러 주세요</span></div>${G.todo.map((t) => `<button class="todo ${st.todo.has(t) ? 'on' : ''}" data-todo="${esc(t)}"><i>${st.todo.has(t) ? '✓' : ''}</i>${esc(t)}</button>`).join('')}
       ${F.body ? `<div class="lb">인바디 <span>· 안 했으면 비워 두세요${lb.day ? ` · 지난번 ${+lb.day.slice(5, 7)}월 ${+lb.day.slice(8)}일` : ''}</span></div><div class="b3"><label><small>체중 kg</small><input data-b="w" inputmode="decimal" placeholder="${lb.w || ''}"></label><label><small>골격근 kg</small><input data-b="m" inputmode="decimal" placeholder="${lb.m || ''}"></label><label><small>체지방률 %</small><input data-b="f" inputmode="decimal" placeholder="${lb.f || ''}"></label></div>` : ''}
@@ -1958,6 +1995,7 @@ async function careSheet(x) {
     const q = (s) => w.querySelectorAll(s);
     q('[data-x]').forEach((b) => b.onclick = () => w.remove());
     q('[data-coach]').forEach((b) => b.onclick = () => { st.coach = b.dataset.coach; rgrab(); redraw(); });
+    q('[data-editor]').forEach((b) => b.onclick = () => { st.editor = b.dataset.editor; rgrab(); redraw(); });
     q('[data-todo]').forEach((b) => b.onclick = () => { const t = b.dataset.todo; st.todo.has(t) ? st.todo.delete(t) : st.todo.add(t); rgrab(); redraw(); });
     q('[data-ropen]').forEach((b) => b.onclick = () => { st.rOpen = true; redraw(); });
     q('[data-rd]').forEach((b) => b.onclick = () => { rgrab(); st.rd = +b.dataset.rd; redraw(); });
@@ -1965,14 +2003,19 @@ async function careSheet(x) {
     q('[data-add-ex]').forEach((b) => b.onclick = () => { rgrab(); st.days[st.rd].items.push({ ex: '', set: '', tip: '' }); redraw(); const ins = w.querySelectorAll('[data-ex]'); if (ins.length) ins[ins.length - 1].focus(); });
     q('[data-rm]').forEach((b) => b.onclick = () => { rgrab(); st.days[st.rd].items.splice(+b.dataset.rm, 1); redraw(); });
     q('[data-pref]').forEach((s) => s.onchange = () => { st.pref = s.value; });
-    q('[data-day]').forEach((s) => s.onchange = () => { st.day = s.value || G.today; });
+    q('[data-day]').forEach((s) => s.onchange = () => { st.day = s.value || G.today; if (G.kind === '월간') { rgrab(); redraw(); } });
     q('[data-save]').forEach((b) => b.onclick = async () => {
       const err = w.querySelector('[data-err]'), say = (m) => { err.textContent = m; err.classList.toggle('hidden', !m); };
+      if (E && !st.editor) return say('고친 사람을 골라 주세요');
       if (!st.coach) return say('체크한 코치를 골라 주세요');
       rgrab(); grab();
       const v = (k) => (keep[k] || '').trim();
       if (st.day > G.today) return say('앞날짜는 고를 수 없어요');
-      const body = { id: E ? E.id : undefined, staff: lastStaff.get() || null, done_on: st.day, kind: G.kind, week: G.week, month: E ? E.done_on.slice(0, 7) : x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
+      // 고른 달에 이미 월간 체크가 있으면 막기 (서버는 같은 달이면 덮어써서)
+      if (G.kind === '월간' && (!E || E.done_on.slice(0, 7) !== st.day.slice(0, 7))) {
+        try { const V = await my990('staffCareView', { member_id: x.member_id }); if (V.care && (V.care.checks || []).some((c) => c.kind === '월간' && c.month === st.day.slice(0, 7) && (!E || c.id !== E.id))) return say(`${+st.day.slice(5, 7)}월 체크가 이미 있어요. 자세히에서 '수정'으로 고쳐 주세요`); } catch (e) { /* 못 읽으면 그냥 진행 */ }
+      }
+      const body = { id: E ? E.id : undefined, staff: (E ? st.editor : lastStaff.get()) || null, done_on: st.day, kind: G.kind, week: G.week, month: E ? E.done_on.slice(0, 7) : x.month, member_id: x.member_id, coach: st.coach, todo: [...st.todo],
         comment: v('comment'), posture: v('posture'), workout: v('workout'), goal: v('goal'), body: { w: v('bw'), m: v('bm'), f: v('bf') }, pref: E ? undefined : (st.pref || null) };
       if (st.rOpen) body.routine = st.days.map((d) => ({ name: d.name, items: d.items.filter((i) => i.ex.trim()) })).filter((d) => d.items.length);
       if (!E && !body.todo.length && !body.comment) return say('한 일을 하나 이상 누르거나 한마디를 적어 주세요');
