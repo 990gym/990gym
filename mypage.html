@@ -487,12 +487,13 @@ function render(v, a) {
   h += `<div class="note" id="a2hs">${/iPhone|iPad/.test(navigator.userAgent) ? 'Safari 아래 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.' : '브라우저 메뉴 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.'}</div>`;
 
   // ── 이용권 ──
+  const ptName = (n) => { const s = String(n || ''), b = s.match(/PT\s*(\d+)\s*회?\s*\+\s*(\d+)\s*회?\s*분할/i); if (b) return `PT ${+b[1] + +b[2]}회권`; const a = s.match(/^PT\s*(\d+)/i); return a ? `PT ${+a[1]}회권` : s; };
   const sub = v.subscription;
   let p = `<div class="ttl">이용권</div><div class="card" style="padding:4px 20px">`;
   if (sub) p += `<div class="li"><div><b>${esc((sub.plan || '') + ' 월구독')}</b><small>${esc(sub.status)}${sub.addons && sub.addons.length ? ' · ' + sub.addons.map((x) => x === 'locker' ? '개인락커' : x === 'wear' ? '운동복·수건' : x).join(', ') : ''}</small></div><span class="lab">${sub.next ? (sub.status === '해지 신청' ? md(sub.next) + '까지' : '다음 ' + dot(sub.next)) : ''}</span></div>`;
   v.passes.forEach((x) => {
-    const right = /PT/i.test(x.name) ? `${x.left ?? 0} / ${x.total ?? '-'}회` : x.ends_on ? `~${dot(x.ends_on)}` : '';
-    p += `<div class="li"><div><b>${esc(x.name)}</b><small>${esc(x.status)}${x.trainer ? ' · ' + esc(x.trainer) + ' T' : ''}${x.status === '예정' ? ' · ' + dot(x.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
+    const right = /^PT\s*\d/i.test(x.name) ? '' : x.ends_on ? `~${dot(x.ends_on)}` : '';
+    p += `<div class="li"><div><b>${esc(ptName(x.name))}</b><small>${esc(x.status)}${x.trainer ? ' · ' + esc(x.trainer) + ' T' : ''}${x.status === '예정' ? ' · ' + dot(x.starts_on) + ' 시작' : ''}</small></div><span class="lab">${right}</span></div>`;
   });
   if (!sub && !v.passes.length) p += `<div class="li"><span class="lab">이용 중인 이용권이 없어요</span></div>`;
   p += `</div>`;
@@ -502,8 +503,8 @@ function render(v, a) {
     const ymd = (d) => d ? `${d.slice(2, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '';
     p += `<details class="past" open><summary><h2>지난 이용권</h2><span>${v.past.length}개</span></summary><div class="card" style="padding:4px 20px">`;
     v.past.forEach((x) => {
-      const used = /PT/i.test(x.name) && x.total ? `${x.total - (x.left ?? 0)} / ${x.total}회 사용` : '';
-      p += `<div class="li"><div><b>${esc(x.name)}</b><small>${x.starts_on ? ymd(x.starts_on) + ' ~ ' : ''}${ymd(x.ends_on)}</small></div><span class="lab">${used}</span></div>`;
+      const used = '';
+      p += `<div class="li"><div><b>${esc(ptName(x.name))}</b><small>${x.starts_on ? ymd(x.starts_on) + ' ~ ' : ''}${ymd(x.ends_on)}</small></div><span class="lab">${used}</span></div>`;
     });
     p += `</div></details>`;
   }

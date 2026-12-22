@@ -347,9 +347,9 @@ function done(r, justSaved) {
     body = `<div class="mt-5 text-3xl font-extrabold">${esc(r.name)}님, ${r.again ? '이미 입실하셨어요' : '환영해요!'}</div>
       <!--GREET-->
       ${justSaved ? '<div class="mt-2 text-base font-bold text-blue-600">사진이 저장됐어요</div>' : ''}
-      <div class="mt-5 grid ${r.pt_total ? 'grid-cols-3' : 'grid-cols-2'} gap-3 tabular-nums">
+      <div class="mt-5 grid ${r.pt_reg ? 'grid-cols-3' : 'grid-cols-2'} gap-3 tabular-nums">
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-sm font-bold text-slate-500">남은 기간</div><div class="mt-1 text-xl font-extrabold">${left || '-'}</div></div>
-        ${r.pt_total ? `<div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-sm font-bold text-slate-500">PT</div><div class="mt-1 text-xl font-extrabold"><span class="text-rose-600">${r.pt_left}</span>회 남음</div></div>` : ''}
+        ${r.pt_reg ? `<div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-sm font-bold text-slate-500">PT</div><div class="mt-1 text-xl font-extrabold"><span class="text-blue-600">${r.pt_reg}</span>회권</div></div>` : ''}
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3"><div class="text-sm font-bold text-slate-500">이번 달</div><div class="mt-1 text-xl font-extrabold">${r.this_month}번째</div></div>
       </div>
       ${r.days_left != null && r.days_left <= 14 && r.days_left >= 0 ? '<div class="mt-4 text-base font-bold text-slate-600">이용권이 곧 끝나요. 연장은 인포에서 도와드릴게요</div>' : ''}`;
