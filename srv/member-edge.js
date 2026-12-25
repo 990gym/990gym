@@ -1045,11 +1045,31 @@ async function staffRestoreDecide(b, c) {
   return [200, { ok: true }];
 }
 
+async function cardCheck(_b, c) {
+  const k = await findKey(c.auth, "device");
+  if (!k) return [401, { error: "다시 들어와 주세요" }];
+  const { data: m, error: me1 } = await db.from("crm_members").select("subscriber_id").eq("id", k.member_id).maybeSingle();
+  if (me1) throw me1;
+  if (!m || !m.subscriber_id) return [404, { error: "월구독을 찾지 못했어요. 센터에 말씀해 주세요" }];
+  const { data: s, error } = await db.from("subscribers").select("id,status,next_billing_date,paused_at").eq("id", m.subscriber_id).maybeSingle();
+  if (error) throw error;
+  if (!s) return [404, { error: "월구독을 찾지 못했어요. 센터에 말씀해 주세요" }];
+  if (s.status === "active" && s.paused_at) {
+    const { data: ev } = await db.from("subscription_events").select("event_type,note,occurred_at").eq("subscriber_id", String(s.id)).order("occurred_at", { ascending: false }).limit(1).maybeSingle();
+    if (ev && ev.event_type === "return" && ev.note === "결제실패 후 재개" && Date.parse(ev.occurred_at) > Date.parse(s.paused_at)) {
+      const { error: e2 } = await db.from("subscribers").update({ paused_at: null, pause_from_date: null, resume_msg_sent_at: null }).eq("id", s.id).eq("status", "active");
+      if (e2) console.error("cardCheck pause clear", e2);
+    }
+  }
+  return [200, { status: s.status, next: s.next_billing_date }];
+}
+
 const ACTIONS = {
   restoreRequest,
   restoreCancel,
   staffRestores,
   staffRestoreDecide,
+  cardCheck,
   linkLogin,
   sendCode,
   verifyCode,
