@@ -1648,7 +1648,7 @@ async function loadFlowPop(more) {
     $('flp-n').textContent = `${fmt(r.total)}명`;
     body.innerHTML = FLP.rows.map((m) => { const [stt, cls] = statusOf(m); const rt = remText(m, true); return `<button data-id="${m.id}" class="flp-m m-row">${avatar(m)}
       <div class="flex-1 min-w-0"><div class="m-l1"><span class="m-nm">${esc(m.name)}</span><span class="m-ph">${esc(m.phone || '')}</span><span class="m-sp"></span>${newTag(m)}<span class="m-st ${cls}">${stt}</span></div>
-      <div class="m-l2">${rt ? `<span class="m-rt">${rt}</span>` : ''}<span class="m-pass">${passDot(m)}${passLabel(m, true)}</span><span class="m-sp"></span><span class="m-last">${lastText(m)}</span></div></div></button>`; }).join('')
+      <div class="m-l2">${rt ? `<span class="m-rt">${rt}</span>` : ''}<span class="m-pass">${passDot(m)}${passLabel(m, true).replace('운동복·수건', '운동복')}</span><span class="m-sp"></span><span class="m-last">${lastText(m)}</span></div></div></button>`; }).join('')
       + (FLP.rows.length < r.total ? '<button id="flp-more" class="w-full py-3 text-sm font-bold text-blue-600 hover:bg-blue-50">더 보기</button>' : '')
       || '<p class="p-8 text-center text-sm text-slate-400">없어요</p>';
     body.querySelectorAll('.flp-m').forEach((b) => b.onclick = () => openMember(b.dataset.id, false, false, true));
@@ -2479,7 +2479,7 @@ async function ledgerXlsx(d) {
     rows.forEach((r, i) => {
       const R = 4 + i, red = r.total < 0;
       const cells = pt ? [i + 1, dt(r.day), r.name, r.sessions && !String(r.product).includes(String(r.sessions)) ? `${r.product} (${r.sessions}회)` : r.product, r.staff, r.card || null, r.cash || null, r.bank || null, r.total, r.kind, r.note]
-        : [i + 1, dt(r.day), r.name, r.product, r.card || null, r.cash || null, r.bank || null, r.total, r.staff, r.kind, r.note];
+        : [i + 1, dt(r.day), r.name, r.sheet === '구독' ? subItem(r.product).replace(/\s*\(첫 달[^)]*\)$/, '') : r.product, r.card || null, r.cash || null, r.bank || null, r.total, r.staff, r.kind, r.note];
       cells.forEach((v, c) => { const cell = w.getCell(R, c + 1); cell.value = v; const money = c + 1 >= mc && c + 1 <= tc; body(cell, { red, al: c === 0 || c === 1 ? 'center' : money ? 'right' : 'left', fmt: c === 1 ? 'm"/"d' : money ? '#,##0;-#,##0' : undefined, bold: c + 1 === tc }); });
     });
     const R = 4 + rows.length; w.mergeCells(R, 1, R, mc - 1); w.getCell(R, 1).value = `합계 (${rows.length}건)`; for (let c = 1; c <= H.length; c++) head(w.getCell(R, c));
@@ -2615,8 +2615,8 @@ function renderSalesDays() {
   $('sd-list').innerHTML = SD.days.map((d) => `
     <div class="px-4 sm:px-5 py-2 bg-slate-50 border-y border-slate-100 flex items-baseline justify-between gap-2 tabular-nums"><span class="text-[13px] font-extrabold ${d.day === SD.today ? 'text-blue-600' : 'text-slate-800'}">${md(d.day)} (${dowK(d.day)})${d.day === SD.today ? ' · 오늘' : ''}</span><span class="text-xs font-bold text-slate-500">${d.count}건 · <b class="text-slate-800">${fmt(d.total)}원</b></span></div>
     ${d.items.map((x) => `<div class="px-4 sm:px-5 py-2.5 flex items-center gap-2.5 sm:gap-3 hover:bg-slate-50 border-b border-slate-50 last:border-0">
-      <div class="flex-1 min-w-0 sm:flex-none sm:w-auto"><div class="flex items-center gap-1.5">${x.member_id ? `<button data-id="${x.member_id}" class="rvl font-extrabold sm:w-20 truncate text-left hover:text-blue-600">${esc(x.name)}</button>` : `<span class="font-extrabold sm:w-20 truncate text-slate-500">${esc(x.name)}</span>`}<span class="shrink-0 whitespace-nowrap text-[11px] font-extrabold px-1.5 py-0.5 rounded ${x.auto ? 'bg-amber-100 text-amber-800' : x.trial ? 'bg-rose-100 text-rose-700' : KIND_CHIP[x.kind] || 'bg-slate-200 text-slate-700'}">${x.auto ? '월구독' : x.trial ? '체험 PT' : esc(x.kind || '')}</span></div><span class="sm:hidden block text-[12px] text-slate-500 truncate">${esc(x.product)}${payDetail(x) ? ` · ${esc(payDetail(x))}` : ''}</span></div>
-      <span class="hidden sm:block text-[13px] text-slate-600 flex-1 min-w-0 truncate">${esc(x.product)}${payDetail(x) ? `<span class="block text-[11px] font-bold text-slate-400 truncate">${esc(payDetail(x))}</span>` : ''}</span>
+      <div class="flex-1 min-w-0 sm:flex-none sm:w-auto"><div class="flex items-center gap-1.5">${x.member_id ? `<button data-id="${x.member_id}" class="rvl font-extrabold sm:w-20 truncate text-left hover:text-blue-600">${esc(x.name)}</button>` : `<span class="font-extrabold sm:w-20 truncate text-slate-500">${esc(x.name)}</span>`}<span class="shrink-0 whitespace-nowrap text-[11px] font-extrabold px-1.5 py-0.5 rounded ${x.auto ? 'bg-amber-100 text-amber-800' : x.trial ? 'bg-rose-100 text-rose-700' : KIND_CHIP[x.kind] || 'bg-slate-200 text-slate-700'}">${x.auto ? '월구독' : x.trial ? '체험 PT' : esc(x.kind || '')}</span></div><span class="sm:hidden block text-[12px] text-slate-500 truncate">${esc(subItem(x.product))}${payDetail(x) ? ` · ${esc(payDetail(x))}` : ''}</span></div>
+      <span class="hidden sm:block text-[13px] text-slate-600 flex-1 min-w-0 truncate">${esc(subItem(x.product))}${payDetail(x) ? `<span class="block text-[11px] font-bold text-slate-400 truncate">${esc(payDetail(x))}</span>` : ''}</span>
       ${x.auto ? '<span class="shrink-0 text-[11px] font-bold text-slate-400 w-[72px] sm:w-24 text-center">자동결제</span>' : methodSel(x)}
       <span class="font-extrabold shrink-0 sm:w-24 text-right whitespace-nowrap tabular-nums ${x.amount < 0 ? 'text-rose-600' : ''}">${fmt(x.amount)}원</span></div>`).join('')}`).join('') || '<p class="p-6 text-center text-sm text-slate-500">결제가 없어요</p>';
   $('sd-more').classList.toggle('hidden', !SD.next);
@@ -3467,7 +3467,7 @@ function lastText(m) {
 }
 // 목록에선 이용권 이름을 줄여 한 줄에 들어가게: '무제한권' 같은 꼬리말을 뗀다 (전체 이름은 회원 창에)
 const passShort = (n) => String(n || '').replace(/\s*무제한권?/g, '').replace(/(\d+개월)권/g, '$1').replace(/\s*구독권/g, ' 구독').replace(/\s*포함$/, '').replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim() || '-';
-const passLabel = (m, short = false) => esc(short ? passShort(m.pass_name || m.usage_tag) : (m.pass_name || m.usage_tag || '-')) + (m.pt_name ? ' <span class="text-rose-500 font-semibold">+PT</span>' : '');
+const passLabel = (m, short = false) => esc(short ? passShort(listPass(m) || m.usage_tag) : (listPass(m) || m.usage_tag || '-')) + (m.pt_name ? ' <span class="text-rose-500 font-semibold">+PT</span>' : '');
 // 처음 등록 2주 안: '신규' 네모 대신 눈에 띄는 동그란 NEW (며칠째인지 함께)
 // NEW 기준일: 처음 시작한 날, 3개월 넘게 쉬다 돌아온 분은 복귀한 날
 const newStart = (m) => (m.back_new && m.back_on ? m.back_on : m.first_started_on);
@@ -3506,7 +3506,7 @@ async function loadList(append = false, silent = false) {
         ${avatar(m)}
         <div class="flex-1 min-w-0">
           <div class="m-l1"><span class="m-nm">${esc(m.name)}</span><span class="m-ph">${esc(m.phone || '')}</span><span class="m-sp"></span>${newTag(m)}<span class="m-st ${cls}">${st}</span></div>
-          <div class="m-l2">${rt ? `<span class="m-rt">${rt}</span>` : ''}<span class="m-pass">${passDot(m)}${passLabel(m, true)}</span><span class="m-sp"></span><span class="m-last">${lastText(m)}</span></div>
+          <div class="m-l2">${rt ? `<span class="m-rt">${rt}</span>` : ''}<span class="m-pass">${passDot(m)}${passLabel(m, true).replace('운동복·수건', '운동복')}</span><span class="m-sp"></span><span class="m-last">${lastText(m)}</span></div>
         </div>
       </button>`; }).join('') || '<p class="p-6 text-center text-sm text-slate-500">조건에 맞는 회원이 없어요</p>';
     $('list-count').textContent = `${fmt(r.total)}명`;
@@ -3561,7 +3561,7 @@ $('m-export').addEventListener('click', async () => {
     let rows = [], off = 0, total = 1;
     while (rows.length < total && off < 3000) { const r = await crm('members', { stage: listState.stage, seg: listState.seg || '', q: listState.q, offset: off, limit: 100 }); rows = rows.concat(r.members); total = r.total; off += 100; if (!r.members.length) break; }
     const head = ['이름', '전화', '상태', '이용권', '끝나는 날', '남은 일', '마지막 출석', '총 방문', '담당'];
-    const csv = [head].concat(rows.map((m) => [m.name, m.phone, statusOf(m)[0], m.pass_name || m.usage_tag || '', isSubM(m) ? `월구독(${m.next_billing || ''})` : m.ends_on || '', m.days_left ?? '', m.last_attended_on || '', m.total_visits ?? '', m.trainer || '']))
+    const csv = [head].concat(rows.map((m) => [m.name, m.phone, statusOf(m)[0], listPass(m) || m.usage_tag || '', isSubM(m) ? `월구독(${m.next_billing || ''})` : m.ends_on || '', m.days_left ?? '', m.last_attended_on || '', m.total_visits ?? '', m.trainer || '']))
       .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
     a.download = `990회원_${(CHIPS.find((c) => c[0] === listState.stage) || CHIPS[0])[1]}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
@@ -3583,6 +3583,18 @@ function pastHoldHtml(r, pid, pc) { const L = pastHolds(r, pid); if (!L.length) 
   return `<div class="${pc ? 'mt-1.5' : 'mt-1'} text-[12px] leading-[1.55] tabular-nums" style="color:#7C6AA8"><span class="font-semibold">지난 홀딩 ${L.length}번 · ${tot}일</span>${top.map(line).join('')}${rest.length ? `<details onclick="event.stopPropagation()"><summary style="list-style:none;cursor:pointer;font-weight:600;color:#6D28D9">더보기 ${rest.length}건 ›</summary><div>${rest.map(line).join('').replace(/^<br>/, '')}</div></details>` : ''}</div>`; }
 // PT 3회 9.9만 = 체험 PT (이름에 '체험'이 있어도)
 const isTrialPT = (p) => /PT|피티/.test(p.product_name || '') && (p.price_paid === 99000 || /체험/.test(p.product_name || ''));
+// 월구독 애드온 이름: 결제할 때 기록된 이름(item)에서 읽는다. 지금 구독 상태가 아니라 그 결제 때의 애드온이라 예전 달에는 안 붙는다
+const ADD_KO = { locker: '락커', wear: '운동복·수건' };
+const addSplit = (t) => String(t || '').replace(/운동복\s*·\s*수건/g, '운동복').split(/\s*[·+]\s*/).filter(Boolean).map((x) => (x === '운동복' ? '운동복·수건' : x));
+const addOf = (item) => { const m = String(item || '').match(/구독권?\s*\+\s*([^()]+)/); return m ? addSplit(m[1].trim()) : []; };
+const subItem = (t) => String(t || '').replace(/(구독권?)\s*\+\s*([^()]+?)(\s*\(|$)/, (_, a, b, c) => `${a} + ${addSplit(b).join(' + ')}${c}`); // '베이직 구독권 + 운동복' → '베이직 구독권 + 운동복·수건'
+const evSub = (e) => (e.kind === '월구독 결제' ? String(e.body || '').replace(/(· [^·+]+?) \+ (.+?)( · [\d,]+원)/, (_, a, b, c) => `${a} + ${addSplit(b).join(' + ')}${c}`) : e.body);
+const passNames = (r) => { const it = {}; (r.payments || []).forEach((x) => { if (x.pass_id && x.kind !== '환불' && addOf(x.item).length) it[x.pass_id] = addOf(x.item); });
+  return Object.fromEntries((r.passes || []).map((p) => [p.id, it[p.id] && kindOf(p) === '월구독' && !/\+/.test(p.product_name || '') ? `${p.product_name} + ${it[p.id].join(' + ')}` : p.product_name])); };
+const SUB_ADD_OK = { 베이직: ['locker', 'wear'], 스탠다드: ['locker'], 프리미엄: ['locker'] }; // 플랜마다 따로 결제되는 애드온 (관리자 페이지와 같음)
+const subAdds = (plan, a) => (SUB_ADD_OK[plan] || []).filter((k) => (a || []).includes(k));
+const subPlanNm = (m) => [m.sub_plan, ...subAdds(m.sub_plan, m.sub_detail && m.sub_detail.addons).map((k) => ADD_KO[k])].join(' + '); // 지금 구독: '베이직 + 락커'
+const listPass = (m) => (m.sub_plan && /구독권$/.test(m.pass_name || '') ? [m.pass_name, ...subAdds(m.sub_plan, m.sub_detail && m.sub_detail.addons).map((k) => ADD_KO[k])].join(' + ') : m.pass_name);
 function kindOf(p) {
   if (p.category !== '이전 상품') return p.category;
   return /PT/.test(p.product_name) ? 'PT' : /구독/.test(p.product_name) ? '월구독' : /GX|VIP|V\.I\.P|줌바|요가|스피닝|전종목/.test(p.product_name) ? 'GX' : '헬스 기간권';
@@ -3713,12 +3725,13 @@ function renderDetail(r) {
   const lockNoOf = (p) => { if (!/락커/.test(p.product_name || '') || pendSet.has(p.id)) return null; const l = (r.lockers || []).find((x) => x.billing !== '구독 애드온' && ['사용 중', '예정', '홀딩'].includes(x.status) && (!x.ends_on || !p.starts_on || x.ends_on >= p.starts_on) && (!p.ends_on || !x.starts_on || x.starts_on <= p.ends_on)); return l ? l.locker_no : null; };
   const dHoldable = new Set(r.hold && r.hold.can ? (r.hold.passes || []).map((x) => x.id) : []), dHeld = new Set(r.hold && r.hold.now ? (r.hold.held || (r.hold.passes || []).map((x) => x.id)) : []);
   const trGot = trIn(r); // 양도로 받은 이용권은 '등록 취소' 대신 양도 기록의 '양도 취소'로
+  const passName = passNames(r);
   const passLi = (p, i, n) => { const k = kindOf(p); const days = spanDays(p.starts_on, p.ends_on); return `
           <li class="relative pl-5 pb-3 last:pb-0${(H.now && dHeld.has(p.id)) || p.status === '예정' ? ' pt-2 pr-2.5 rounded-xl' : ''}"${H.now && dHeld.has(p.id) ? ' style="background:#F5F0FF;box-shadow:inset 0 0 0 1px #DDD0FB;padding-bottom:10px;margin-bottom:10px"' : p.status === '예정' ? ' style="background:#F5F9FF;border:1.5px dashed #A9C4F2;padding-bottom:10px;margin-bottom:10px"' : ''}>
             ${i < n - 1 ? '<span class="absolute left-[5px] top-3 bottom-0 w-px bg-slate-200"></span>' : ''}
             <span class="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full border-2 border-white ring-1 ring-slate-300 ${['사용 중', '예정', '홀딩'].includes(p.status) ? 'bg-blue-600' : 'bg-slate-300'}"></span>
             <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-bold text-slate-500 tabular-nums">${ymd(p.registered_on || p.starts_on)}</span><span class="hchip ${k === 'PT' && isTrialPT(p) ? 'bg-rose-50 text-rose-600 border border-rose-200' : HIST_CHIP[k] || HIST_CHIP['이전 상품']}">${k === 'PT' && isTrialPT(p) ? '체험 PT' : k}</span>${H.now && dHeld.has(p.id) ? `<span class="hchip text-white" style="background:#7C3AED">${H.now.started ? '홀딩 중' : '홀딩 예정'}</span>` : p.status === '예정' && p.starts_on ? `<span class="hchip" style="background:#EAF1FD;color:#2B5FC7;border:1px solid #C9DAF8">${mdy(p.starts_on)} 시작 예정</span>` : p.status !== '만료' ? `<span class="hchip bg-white text-slate-600 border border-slate-300">${esc(p.status)}</span>` : ''}${promoOf[p.id] ? `<span class="hchip bg-amber-50 text-amber-700 border border-amber-200">${esc(promoOf[p.id].why)}</span>` : ''}${k !== '월구독' && methodOf[p.id] ? `<span class="hchip bg-slate-100 text-slate-700">${esc(methodOf[p.id])}</span>` : ''}${lockNoOf(p) ? `<span class="hchip bg-purple-900 text-white">${lockNoOf(p)}번</span>` : pendSet.has(p.id) ? `<span class="hchip bg-amber-50 text-amber-700 border border-amber-200">번호 없음</span>` : ''}<span class="ml-auto flex items-center gap-3">${pendSet.has(p.id) ? `<button data-pid="${p.id}" class="plock text-[11px] font-extrabold hover:underline" style="color:#B45309">락커 배정</button>` : ''}${!p.legacy_id && !trGot.has(p.id) ? `<button data-pid="${p.id}" class="pundo text-[11px] font-bold text-slate-500 hover:underline">등록 취소</button>` : ''}${!H.now && dHoldable.has(p.id) ? '<button class="d-hold1 text-[11px] font-bold text-purple-700 hover:underline">홀딩</button>' : ''}${isLive(p) && k !== '월구독' && !/구독|락커|운동복|수건/.test(p.product_name || '') ? `<button data-pid="${p.id}" class="ptrans text-[11px] font-bold text-blue-700 hover:underline">양도</button>` : ''}${isLive(p) ? `<button data-pid="${p.id}" class="prefund text-[11px] font-bold text-rose-600 hover:underline">환불</button>` : ''}<button data-pid="${p.id}" class="pedit text-[11px] font-bold text-blue-600 hover:underline">수정</button></span></div>
-            <div class="mt-0.5 flex items-baseline justify-between gap-2"><span class="text-[13px] font-semibold text-slate-800">${esc(p.product_name)}${p.total_count ? ` <span class="text-slate-500">· ${p.remaining_count ?? '-'}/${p.total_count}회</span>` : ''}</span>${p.price_paid ? `<span class="text-[13px] font-extrabold tabular-nums shrink-0">${promoOf[p.id] ? `<span class="mr-1 text-[11px] font-semibold text-slate-400 line-through">${fmt(promoOf[p.id].list)}</span>` : ''}${fmt(p.price_paid)}원</span>` : ''}</div>
+            <div class="mt-0.5 flex items-baseline justify-between gap-2"><span class="text-[13px] font-semibold text-slate-800 break-keep">${esc(passName[p.id])}${p.total_count ? ` <span class="text-slate-500">· ${p.remaining_count ?? '-'}/${p.total_count}회</span>` : ''}</span>${p.price_paid ? `<span class="text-[13px] font-extrabold tabular-nums shrink-0">${promoOf[p.id] ? `<span class="mr-1 text-[11px] font-semibold text-slate-400 line-through">${fmt(promoOf[p.id].list)}</span>` : ''}${fmt(p.price_paid)}원</span>` : ''}</div>
             ${H.now && H.now.ends_on && dHeld.has(p.id) ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11.5px] font-semibold tabular-nums" style="background:#EDE4FF;color:#6D28D9"><i data-lucide="pause" class="w-3 h-3"></i>홀딩 ${mdy(H.now.starts_on)} ~ ${mdy(H.now.ends_on)} (${spanDays(H.now.starts_on, H.now.ends_on)}일)</div>` : ''}${pastHoldHtml(r, p.id)}
             ${p.starts_on ? `<div class="mt-0.5 flex items-center gap-1 text-xs font-semibold text-slate-500 tabular-nums"><i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>${k === 'PT' ? `${ymd(p.starts_on)} 시작${p.ends_on ? ` · 환불 기한 ${ymd(p.ends_on)}` : ''}` : `${ymd(p.starts_on)} ~ ${ymd(p.ends_on)}${days ? ` · ${days}일` : ''}`}</div>` : ''}
           </li>`; };
@@ -3730,7 +3743,7 @@ function renderDetail(r) {
   const dLiveG = new Set(liveH.map(dgk));
   const dOrph = (r.lockers || []).filter((l) => l.billing !== '구독 애드온' && !r.passes.some((p) => /락커/.test(p.product_name || '') && p.starts_on === l.starts_on && p.ends_on === l.ends_on));
   const dLkOn = (l) => ['사용 중', '홀딩', '예정'].includes(l.status || '사용 중') && (!l.ends_on || l.ends_on >= todayK);
-  const dPrev = (g) => { const it = pastH.filter((p) => dgk(p) === g).map((p) => ({ s: p.starts_on, e: p.ends_on, t: `${esc(p.product_name)}${p.price_paid ? ` · ${won(p.price_paid)}` : ''}`, st: p.status, on: false }));
+  const dPrev = (g) => { const it = pastH.filter((p) => dgk(p) === g).map((p) => ({ s: p.starts_on, e: p.ends_on, t: `${esc(passName[p.id])}${p.price_paid ? ` · ${won(p.price_paid)}` : ''}`, st: p.status, on: false }));
     if (g === 'L') it.push(...dOrph.map((l) => ({ s: l.starts_on, e: l.ends_on, t: `${l.locker_no}번 락커${l.price_paid ? ` · ${won(l.price_paid)}` : ''}`, st: dLkOn(l) ? (l.status || '사용 중') : '만료', on: dLkOn(l) })));
     if (!it.length) return ''; it.sort((a, b) => String(b.s || '').localeCompare(String(a.s || '')));
     const ln = (x) => `<div class="flex items-baseline justify-between gap-2 py-[1px]"><span class="min-w-0 truncate">${x.t}</span><span class="shrink-0 tabular-nums">${x.s ? mdy(x.s) : ''}${x.e ? ` ~ ${mdy(x.e)}` : ''} <b class="${x.on ? 'text-blue-700' : 'text-slate-400 font-semibold'}">${x.on ? `${esc(x.st)}` : esc(x.st || '')}</b></span></div>`;
@@ -3739,10 +3752,9 @@ function renderDetail(r) {
   const pastLeft = pastH.filter((p) => !dLiveG.has(dgk(p)));
   // 이력 한 줄: 결제 · 방문 · 연락 · 문의를 날짜순으로 합친다
   const kd = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString();
-  const passName = Object.fromEntries(r.passes.map((p) => [p.id, p.product_name]));
   const TL = [
-    ...r.payments.map((x) => ({ t: '결제', at: kd(x.paid_at), text: `${x.kind === '환불' ? '<span class="hchip bg-rose-50 text-rose-600">환불</span> ' : ''}${esc(passName[x.pass_id] || x.item || '결제')}${x.kind === '환불' && x.method_note ? ` <span class="text-slate-400">· ${esc(String(x.method_note).replace(/브로제이/g, '예전 기록'))}</span>` : ''}${x.sales_excluded ? ' <span class="hchip bg-slate-100 text-slate-500">매출 제외</span>' : ''}`, right: `${x.amount < 0 ? '-' : ''}${fmt(Math.abs(x.amount))}원`, who: x.staff_name })),
-    ...(r.events || []).filter((e) => !(e.kind === '환불' && r.payments.some((x) => x.kind === '환불' && kd(x.paid_at).slice(0, 10) === kd(e.at).slice(0, 10)))).map((e) => ({ t: evGroup(e.kind), at: kd(e.at), text: esc(e.body), who: e.staff_name, id: e.kind !== '환불' ? e.id : null, raw: e.body, kind: e.kind, edit: EV_TEXT.includes(e.kind) })),
+    ...r.payments.map((x) => ({ t: '결제', at: kd(x.paid_at), text: `${x.kind === '환불' ? '<span class="hchip bg-rose-50 text-rose-600">환불</span> ' : ''}${esc(passName[x.pass_id] || subItem(x.item) || '결제')}${x.kind === '환불' && x.method_note ? ` <span class="text-slate-400">· ${esc(String(x.method_note).replace(/브로제이/g, '예전 기록'))}</span>` : ''}${x.sales_excluded ? ' <span class="hchip bg-slate-100 text-slate-500">매출 제외</span>' : ''}`, right: `${x.amount < 0 ? '-' : ''}${fmt(Math.abs(x.amount))}원`, who: x.staff_name })),
+    ...(r.events || []).filter((e) => !(e.kind === '환불' && r.payments.some((x) => x.kind === '환불' && kd(x.paid_at).slice(0, 10) === kd(e.at).slice(0, 10)))).map((e) => ({ t: evGroup(e.kind), at: kd(e.at), text: esc(evSub(e)), who: e.staff_name, id: e.kind !== '환불' ? e.id : null, raw: e.body, kind: e.kind, edit: EV_TEXT.includes(e.kind) })),
     ...r.inquiries.map((q) => ({ t: '문의', at: kd(q.inquired_at), text: `${esc(q.raw_note || '문의')}${q.result ? ` · ${esc(q.result)}` : ''}` })),
   ].sort((a, b) => b.at.localeCompare(a.at));
   const TLC = { 결제: 'bg-blue-50 text-blue-700', 등록: 'bg-blue-50 text-blue-700', 수정: 'bg-slate-100 text-slate-600', 방문: 'bg-emerald-50 text-emerald-700', 연락: 'bg-amber-50 text-amber-800', 문의: 'bg-violet-50 text-violet-700', 메모: 'bg-[#FFF6DA] text-[#8A6100]', 기록: 'bg-slate-100 text-slate-500' };
@@ -3774,7 +3786,7 @@ function renderDetail(r) {
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0"><span class="text-xs font-extrabold ${T[1]}">${hero.label}</span>
           <div class="mt-0.5 flex items-baseline gap-1 flex-wrap"><span class="text-4xl font-extrabold tracking-tight ${T[2]}">${hero.big}</span><span class="text-sm font-bold ${T[1]}">${hero.unit}</span></div></div>
-        <div class="text-right shrink-0 max-w-[50%]"><span class="text-[11px] font-bold text-slate-500">이용권</span><div class="text-sm font-extrabold">${(m.sub === '구독 중' || m.sub === '쉬어가기') && m.sub_plan ? esc(m.sub_plan) : main ? esc(main.product_name) : '-'}</div></div>
+        <div class="text-right shrink-0 max-w-[50%]"><span class="text-[11px] font-bold text-slate-500">이용권</span><div class="text-sm font-extrabold break-keep">${(m.sub === '구독 중' || m.sub === '쉬어가기') && m.sub_plan ? esc(subPlanNm(m)) : main ? esc(main.product_name) : '-'}</div></div>
       </div>
       ${hero.pct != null ? `<div class="mt-3 h-2.5 rounded-full bg-white border border-slate-200/70 overflow-hidden"><div class="h-full rounded-full ${T[3]}" style="width:${hero.pct}%"></div></div>
       <div class="mt-1.5 flex justify-between text-xs font-semibold text-slate-500"><span>${ymd(hero.s)}</span><span>${ymd(hero.e)}</span></div>` : ''}
@@ -3900,7 +3912,7 @@ async function refundSheet(r, pid) {
     w.innerHTML = `<div class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto" style="padding-bottom:max(20px, env(safe-area-inset-bottom))">
       <div class="text-lg font-extrabold">${esc(m.name)}님 환불</div>
       <div class="mt-3 px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-200 text-[13px] leading-relaxed tabular-nums">
-        <div class="font-extrabold text-slate-900">${esc(P.product_name)}</div>
+        <div class="font-extrabold text-slate-900">${esc(passNames(r)[P.id] || P.product_name)}</div>
         <div class="text-slate-600">결제 ${won(F.paid)}${F.refunded ? ` · 이미 환불 ${won(F.refunded)}` : ''}${usedTxt ? ` · ${usedTxt}` : ''}</div>
       </div>
       <div class="mt-4 text-[11px] font-bold text-slate-500">환불 금액</div>
@@ -4321,7 +4333,7 @@ function mpRender(r) {
   const main = lives.filter((p) => kindOf(p) !== 'PT' && !/락커|운동복|수건/.test(p.product_name || '') && p.ends_on).sort((a, b) => String(b.ends_on).localeCompare(String(a.ends_on)))[0];
   const len = main ? spanDays(main.starts_on, main.ends_on) : null, pct = main && len && m.days_left != null ? Math.min(100, Math.max(3, Math.round((1 - m.days_left / len) * 100))) : null;
   const soon = m.days_left != null && m.days_left <= 14 && !expired;
-  const k2 = subOn ? { v: m.next_billing ? md(m.next_billing) : '-', tag: m.sub === '쉬어가기' ? ['쉬어가는 중', 'mp-t-sl'] : m.pause_from ? [`${md(m.pause_from)}부터 쉬어가기`, 'mp-t-sl'] : ['자동결제 중', 'mp-t-bl'], l: '월구독 다음 결제일', a: esc(m.sub_plan || '월구독'), b: '', w: 100, c: '#2B5FC7', ic: 'refresh-cw', bg: '#EAF1FD', fg: '#2B5FC7' }
+  const k2 = subOn ? { v: m.next_billing ? md(m.next_billing) : '-', tag: m.sub === '쉬어가기' ? ['쉬어가는 중', 'mp-t-sl'] : m.pause_from ? [`${md(m.pause_from)}부터 쉬어가기`, 'mp-t-sl'] : ['자동결제 중', 'mp-t-bl'], l: '월구독 다음 결제일', a: esc(m.sub_plan ? subPlanNm(m) : '월구독'), b: '', w: 100, c: '#2B5FC7', ic: 'refresh-cw', bg: '#EAF1FD', fg: '#2B5FC7' }
     : expired ? { v: m.ends_on ? `${Math.max(0, -m.days_left)}일` : '-', tag: ['만료', 'mp-t-sl'], l: '만료 후 지난 날', a: m.ends_on ? `${mpY(m.ends_on)} 만료` : '', b: '', w: 100, c: '#94A3B8', ic: 'clock', bg: '#F1F3F6', fg: '#64748B' }
     : m.days_left != null ? { v: m.days_left === 0 ? '오늘' : `${m.days_left}일`, tag: soon ? ['만료 임박', 'mp-t-am'] : null, l: `${main ? esc(kindOf(main) === 'GX' ? 'GX' : '헬스') : '이용권'} 남은 기간`, a: main ? `${md(main.starts_on)} ~ ${md(main.ends_on)}` : (m.ends_on ? `${md(m.ends_on)} 만료` : ''), b: pct != null ? `${pct}%` : '', w: pct ?? 0, c: soon ? '#E8A23A' : '#2B5FC7', ic: 'clock', bg: soon ? '#FFF6E5' : '#EAF1FD', fg: soon ? '#B45309' : '#2B5FC7' }
     : { v: '-', tag: null, l: '기간권 없음', a: '', b: '', w: 0, c: '#CBD5E1', ic: 'clock', bg: '#F1F3F6', fg: '#64748B' };
@@ -4337,13 +4349,14 @@ function mpRender(r) {
     ${kpi(total >= 10000 ? `${fmt(Math.round(total / 10000))}만원` : won(total), null, `누적 결제 · ${nPay}번`, 'wallet', '#F1F3F6', '#4E5968', reN ? `재등록 ${reN}회` : '재등록 없음', lastPay ? `최근 ${md(mpKst(lastPay.paid_at))}` : '', 100, '#CBD5E1')}</section>`;
   // 이용 중인 회원권
   const trGot = trIn(r);
+  const passName = passNames(r);
   const row = (p, past) => { const k = kindOf(p), pay = payOf[p.id], rk = trGot.has(p.id) ? ['양도받음', 'mp-t-am'] : mpRank(r, p), ln = lockOf(p), isPT = k === 'PT';
     const d = p.ends_on ? Math.round((Date.parse(p.ends_on) - Date.parse(today)) / 864e5) : null;
     const rem = past ? `<span class="mp-rem mp-t-sl">${esc(p.status)}</span>` : isPT ? `<span class="mp-rem mp-t-gr tabular-nums">${p.remaining_count ?? '-'}회</span>` : p.status === '예정' ? `<span class="mp-rem mp-t-bl tabular-nums">${md(p.starts_on)} 시작</span>` : d == null ? '' : `<span class="mp-rem ${d <= 14 ? 'mp-t-am' : 'mp-t-bl'} tabular-nums">${d <= 0 ? '오늘' : `${d}일`}</span>`;
     const sub = [ln ? `${ln}번` : pendSet.has(p.id) ? '<span style="color:#B45309;font-weight:600">락커 번호 없음</span>' : '', isPT && p.trainer ? esc(p.trainer) : '', p.price_paid ? won(p.price_paid) : '', pay && pay.method ? esc(pay.method) : ''].filter(Boolean).join(' · ');
     const held = !past && HN && heldIds.has(p.id);
     const pend = !past && !held && p.status === '예정';
-    return `<div class="mp-tr r3${past ? ' past' : ''}${held ? ' held' : ''}"${pend ? ' style="background:#F5F9FF;outline:1.5px dashed #A9C4F2;outline-offset:-3px;border-radius:12px"' : ''}><div style="min-width:0"><div class="t"><span class="nm">${esc(p.product_name)}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}</span>${held ? `<span class="mp-hb" style="background:#7C3AED;color:#fff;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${HN.started ? '홀딩 중' : '홀딩 예정'}</span>` : pend ? '<span class="mp-pb" style="background:#EAF1FD;color:#2B5FC7;border:1px solid #C9DAF8;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700">시작 예정</span>' : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div>${past ? '' : holdLine(p)}${isPT ? '' : pastHoldHtml(r, p.id, true)}</div>
+    return `<div class="mp-tr r3${past ? ' past' : ''}${held ? ' held' : ''}"${pend ? ' style="background:#F5F9FF;outline:1.5px dashed #A9C4F2;outline-offset:-3px;border-radius:12px"' : ''}><div style="min-width:0"><div class="t"><span class="nm">${esc(passName[p.id])}${isPT && p.total_count ? ` <span style="font-weight:500;color:#6B7684;font-size:13px">${p.total_count}회 중</span>` : ''}</span>${held ? `<span class="mp-hb" style="background:#7C3AED;color:#fff;margin-left:6px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700">${HN.started ? '홀딩 중' : '홀딩 예정'}</span>` : pend ? '<span class="mp-pb" style="background:#EAF1FD;color:#2B5FC7;border:1px solid #C9DAF8;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700">시작 예정</span>' : ''}<span class="mp-tag ${rk[1]}">${rk[0]}</span></div><div class="s tabular-nums">${sub}</div>${past ? '' : holdLine(p)}${isPT ? '' : pastHoldHtml(r, p.id, true)}</div>
       <div class="p tabular-nums">${isPT ? `<span class="pa">${mpY(p.starts_on)}</span> <span class="pb">시작</span>` : `<span class="pa">${mpY(p.starts_on)}</span> <span class="pb">~ ${mpY(p.ends_on)}</span>`}</div>
       <div class="e">${past ? '' : `<span class="mp-btns">${pendSet.has(p.id) ? `<button class="mp-mini mp-plock" data-pid="${p.id}" style="opacity:1;color:#2B5FC7">락커 배정</button>` : `${!HN && canHold.has(p.id) ? '<button class="mp-mini mp-hold1">홀딩</button>' : ''}${k !== '월구독' && !/구독|락커|운동복|수건/.test(p.product_name || '') ? `<button class="mp-mini mp-ptr" data-pid="${p.id}">양도</button>` : ''}<button class="mp-mini mp-pedit" data-pid="${p.id}">수정</button>`}</span>`}${rem}</div></div>`; };
   // 홀딩: 같이 미뤄진 회원권 줄마다 기간·사유를 붙인다
@@ -4356,7 +4369,7 @@ function mpRender(r) {
   const liveG = new Set(lives.map(gk));
   const lkOrph = (r.lockers || []).filter((l) => !r.passes.some((p) => /락커/.test(p.product_name || '') && p.starts_on === l.starts_on && p.ends_on === l.ends_on));
   const lkOn = (l) => ['사용 중', '홀딩', '예정'].includes(l.status || '사용 중') && (!l.ends_on || l.ends_on >= today);
-  const prevItems = (g) => { const it = pasts.filter((p) => gk(p) === g).map((p) => ({ s: p.starts_on, e: p.ends_on, t: esc(p.product_name), x: [p.price_paid ? won(p.price_paid) : '', payOf[p.id] && payOf[p.id].method ? esc(payOf[p.id].method) : ''].filter(Boolean).join(' · '), st: p.status, on: false }));
+  const prevItems = (g) => { const it = pasts.filter((p) => gk(p) === g).map((p) => ({ s: p.starts_on, e: p.ends_on, t: esc(passName[p.id]), x: [p.price_paid ? won(p.price_paid) : '', payOf[p.id] && payOf[p.id].method ? esc(payOf[p.id].method) : ''].filter(Boolean).join(' · '), st: p.status, on: false }));
     if (g === 'L') it.push(...lkOrph.map((l) => ({ s: l.starts_on, e: l.ends_on, t: `${l.locker_no}번 락커`, x: [l.price_paid ? won(l.price_paid) : '', l.billing ? esc(l.billing) : ''].filter(Boolean).join(' · '), st: lkOn(l) ? (l.status || '사용 중') : '만료', on: lkOn(l) })));
     return it.sort((a, b) => String(b.s || '').localeCompare(String(a.s || ''))); };
   const prevLine = (x) => `<div class="mp-pv tabular-nums"><span class="t">${x.t}${x.x ? ` · ${x.x}` : ''}</span><span class="d">${x.s ? mpY(x.s) : ''}${x.e ? ` ~ ${mpY(x.e)}` : x.s ? ' 시작' : ''}</span><span class="st${x.on ? ' on' : ''}">${x.on ? `${esc(x.st)}${x.e ? ` · ${md(x.e)}까지` : ''}` : esc(x.st || '')}</span></div>`;
@@ -4372,10 +4385,9 @@ function mpRender(r) {
     <div class="mp-th"><div>이용권 · 결제</div><div>이용 기간</div><div style="text-align:right">남음</div></div>
     ${liveBody || '<p class="mp-empty">지금 쓰는 이용권이 없어요</p>'}${MP.past ? pastsLeft.map((p) => row(p, true)).join('') : ''}${transferLines(r)}<div id="mp-care" class="hidden"></div></section>`;
   // 이력
-  const passName = Object.fromEntries(r.passes.map((p) => [p.id, p.product_name]));
   const CAN_DEL = { includes: (k) => k !== '환불' }; // 환불 기록만 못 지운다
   const TL = [
-    ...r.payments.map((x) => ({ k: x.kind === '환불' ? '환불' : '결제', at: mpKst(x.paid_at), text: `${esc(x.kind || '')}${x.kind ? ' · ' : ''}${esc(passName[x.pass_id] || x.item || '결제')}${x.method ? ` · ${esc(x.method)}` : ''}`, amt: `${x.amount < 0 ? '-' : ''}${won(Math.abs(x.amount))}`, who: x.staff_name })),
+    ...r.payments.map((x) => ({ k: x.kind === '환불' ? '환불' : '결제', at: mpKst(x.paid_at), text: `${esc(x.kind || '')}${x.kind ? ' · ' : ''}${esc(passName[x.pass_id] || subItem(x.item) || '결제')}${x.method ? ` · ${esc(x.method)}` : ''}`, amt: `${x.amount < 0 ? '-' : ''}${won(Math.abs(x.amount))}`, who: x.staff_name })),
     ...(r.events || []).filter((e) => !['등록', '환불', '월구독 결제'].includes(e.kind)).map((e) => ({ k: ['연락', '할 일'].includes(e.kind) ? '연락' : EV_EDIT.includes(e.kind) ? '수정' : e.kind || '메모', at: mpKst(e.at), text: esc(e.body), who: e.staff_name, id: CAN_DEL.includes(e.kind) ? e.id : null, raw: e.body, edit: ['메모', '연락', '할 일'].includes(e.kind), ed: e.edited_at ? `${md(mpKst(e.edited_at))} ${e.edited_by || ''} 수정`.replace(/\s+/g, ' ').trim() : '' })),
     ...(r.inquiries || []).map((q) => ({ k: '문의', at: mpKst(q.inquired_at), text: `${esc(q.raw_note || '문의')}${q.result ? ` · ${esc(q.result)}` : ''}` })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -4637,7 +4649,7 @@ function openPassEdit(r, pid) {
   const p = r.passes.find((x) => x.id === pid); if (!p) return;
   const pay = r.payments.find((x) => x.pass_id === pid);
   PE = { r, p, status: p.status, method: (pay && pay.method) || '', method0: (pay && pay.method) || '', detail: payDetail(pay) };
-  $('pm-sub').textContent = `${r.member.name} · ${p.product_name}`;
+  $('pm-sub').textContent = `${r.member.name} · ${passNames(r)[p.id]}`;
   $('pm-name').value = p.product_name || '';
   $('pm-start').value = p.starts_on || ''; $('pm-end').value = p.ends_on || '';
   PE.startPrev = p.starts_on || ''; PE.shift = 0; $('pm-shift').classList.add('hidden');
@@ -5026,7 +5038,7 @@ $('rg-save').onclick = async () => {
 // 990crm에서 넣은 등록 지우기 (잘못 넣었을 때)
 async function undoRegister(r, pid) {
   const p = r.passes.find((x) => x.id === pid); if (!p) return;
-  if (!confirm(`${r.member.name}님 '${p.product_name}' 등록을 지울까요?\n이용권과 결제 기록이 함께 지워져요.`)) return;
+  if (!confirm(`${r.member.name}님 '${passNames(r)[p.id]}' 등록을 지울까요?\n이용권과 결제 기록이 함께 지워져요.`)) return;
   try {
     const out = await crm('registerUndo', { pass_id: pid, staff: lastStaff.get() || null });
     D = null; loadDash().catch(() => {}); salesLoaded = false; rpLoaded = false; loadList();
@@ -5178,7 +5190,7 @@ function renderSubs() {
       <button data-m="${x.member_id || ''}" data-q="${esc(digitsOf(x.phone) || x.name || '')}" class="sub-open shrink-0" aria-label="${esc(x.name || '')}">${avatar({ ...x, photo_url: x.photo_url || subsPhotos[x.id] || null })}</button>
       <button data-m="${x.member_id || ''}" data-q="${esc(digitsOf(x.phone) || x.name || '')}" class="sub-open min-w-0 flex-1 text-left">
         <div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-[15px] ${x.member_id ? 'hover:text-blue-600' : 'text-slate-500'}">${esc(x.name || '-')}</span><span class="text-xs text-slate-400 tabular-nums">${esc(String(x.phone || '').slice(-4))}</span>${x.member_id ? '' : '<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-extrabold">회원 미연결</span>'}</div>
-        <div class="mt-0.5 text-[13px] text-slate-500"><span class="font-bold text-slate-700">${esc(x.plan || '월구독')}</span>${x.addons && x.addons.length ? ` +${x.addons.map(esc).join(' +')}` : ''}${x.monthly_price ? ` · 월 ${won(x.monthly_price)}` : ''} · ${subStatusText(x)}${x.member_id ? ` · 이번 달 ${x.month_visits}회` : ''}</div>
+        <div class="mt-0.5 text-[13px] text-slate-500"><span class="font-bold text-slate-700">${esc(x.plan || '월구독')}</span>${subAdds(x.plan, x.addons).map((k) => ` + ${ADD_KO[k]}`).join('')}${x.monthly_price ? ` · 월 ${won(x.monthly_price + subAdds(x.plan, x.addons).length * 10000)}` : ''} · ${subStatusText(x)}${x.member_id ? ` · 이번 달 ${x.month_visits}회` : ''}</div>
       </button>
       <span class="shrink-0 px-2 py-0.5 rounded-md text-[12px] font-extrabold ${SUB_CHIP[x.status] || 'bg-slate-100 text-slate-600'}">${esc(x.status)}</span>
       <a href="${adminLink(x)}" target="_blank" rel="noopener" class="hidden sm:inline-flex shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 whitespace-nowrap">관리자 ↗</a>
